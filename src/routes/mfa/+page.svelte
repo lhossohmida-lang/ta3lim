@@ -52,7 +52,7 @@
 
 	async function done() {
 		await session.refresh();
-		await goto('/admin', { replaceState: true });
+		await goto('/admin', { replace: true });
 	}
 </script>
 

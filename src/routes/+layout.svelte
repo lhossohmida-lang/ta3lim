@@ -55,7 +55,7 @@
 
 	$effect(() => {
 		const target = guard(path, session.status, session.me);
-		if (target && target !== path) void goto(target, { replaceState: true });
+		if (target && target !== path) void goto(target, { replace: true });
 	});
 
 	// unread notifications badge (realtime)

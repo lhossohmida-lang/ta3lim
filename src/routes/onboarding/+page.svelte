@@ -35,7 +35,7 @@
 			await api.updateProfile({ full_name: name, locale: i18n.locale, level, stream: level.endsWith('AS') ? stream || null : null, wilaya: wilaya || null });
 			await api.followSubjects(chosen.length ? chosen : visibleSubjects.map((s) => s.id));
 			await session.reloadMe();
-			await goto('/home', { replaceState: true });
+			await goto('/home', { replace: true });
 		} catch (e) {
 			toasts.error(e);
 		} finally {

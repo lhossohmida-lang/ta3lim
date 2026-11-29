@@ -45,7 +45,7 @@ async function listenDeepLinks() {
 		}
 		if (ok) {
 			await session.refresh();
-			await goto('/', { replaceState: true });
+			await goto('/', { replace: true });
 		}
 	};
 	if (isCapacitor) {

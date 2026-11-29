@@ -29,7 +29,7 @@
 			await b.auth.updatePassword(password);
 			toasts.success(t('common.saved'));
 			await session.refresh();
-			await goto('/', { replaceState: true });
+			await goto('/', { replace: true });
 		} catch (err) {
 			error = errorMessage(toApiError(err).code);
 		} finally {

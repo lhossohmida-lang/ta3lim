@@ -14,7 +14,7 @@
 		} catch (e) {
 			toasts.error(e);
 		}
-		await goto('/', { replaceState: true });
+		await goto('/', { replace: true });
 	});
 </script>
 
