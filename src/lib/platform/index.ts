@@ -79,7 +79,7 @@ export const can = {
 export function deviceName(): string {
 	if (!w) return 'unknown';
 	const ua = navigator.userAgent;
-	if (kind === 'windows') return 'Windows (تطبيق)';
+	if (kind === 'windows') return 'Windows'; // the desktop app (browsers are named «Chrome · Windows»)
 	if (kind === 'android_tv') return 'Android TV';
 	if (kind === 'android') return (ua.match(/Android [\d.]+; ([^;)]+)/)?.[1] ?? 'Android').trim();
 	if (kind === 'ios_pwa') return /iPad/.test(ua) ? 'iPad' : 'iPhone';

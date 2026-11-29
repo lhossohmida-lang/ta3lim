@@ -18,7 +18,7 @@
 
 <div class="welcome">
 	<section class="hero enter">
-		<span class="logo">ت</span>
+		<span class="logo" aria-hidden="true">ت</span>
 		<h1>{t('auth.welcomeTitle')}</h1>
 		<p class="muted">{t('auth.welcomeBody')}</p>
 		<div class="cta">
@@ -27,7 +27,8 @@
 		</div>
 		{#if isIos && !isStandalone}
 			<p class="ios footnote">
-				📲 Safari: <strong>مشاركة ⇐ إضافة إلى الشاشة الرئيسية</strong> لتثبيت التطبيق وتفعيل الإشعارات.
+				📲 Safari: <strong>{t('auth.iosInstallSteps')}</strong>
+				{t('auth.iosInstallWhy')}
 			</p>
 		{/if}
 	</section>

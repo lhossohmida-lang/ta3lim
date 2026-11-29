@@ -36,7 +36,7 @@
 
 <div class="page">
 	<PageHeader
-		title="{t('home.greeting')}{firstName ? `، ${firstName}` : ''}"
+		title="{t('home.greeting')}{firstName ? `${t('common.comma')}${firstName}` : ''}"
 		subtitle={t('app.tagline')}
 	/>
 

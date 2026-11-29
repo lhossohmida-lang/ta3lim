@@ -14,7 +14,7 @@
 <div class="auth">
 	<div class="panel enter">
 		<a class="brand touch" href="/welcome">
-			<span class="logo">ت</span><span>{t('app.name')}</span>
+			<span class="logo" aria-hidden="true">ت</span><span>{t('app.name')}</span>
 		</a>
 		<div class="head">
 			<h1>{title}</h1>

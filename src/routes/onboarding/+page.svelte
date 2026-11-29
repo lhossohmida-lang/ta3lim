@@ -11,7 +11,7 @@
 	import { toasts } from '#lib/stores/toasts.svelte.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
 	import { ar } from '#lib/i18n/ar.ts';
-	import { WILAYAS } from '#lib/domain/wilayas.ts';
+	import { WILAYAS, WILAYAS_FR } from '#lib/domain/wilayas.ts';
 
 	const subjects = query(() => api.subjects());
 	let level = $state(session.me?.level ?? '3AS');
@@ -72,7 +72,10 @@
 		<Select
 			label={t('onboarding.wilaya')}
 			bind:value={wilaya}
-			options={WILAYAS.map((w) => ({ value: w, label: w }))}
+			options={WILAYAS.map((w, i) => ({
+				value: w,
+				label: i18n.locale === 'fr' ? WILAYAS_FR[i] : w
+			}))}
 			placeholder="—"
 		/>
 	</div>

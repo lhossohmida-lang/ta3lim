@@ -1,4 +1,4 @@
-/** Arabic (default) dictionary. Every key here is the reference; fr.ts may omit keys (falls back to Arabic). */
+/** Arabic (default) dictionary: the reference. fr.ts is typed `Dict`, so every key here must exist there too. */
 export const ar = {
 	app: { name: 'تعلّم', tagline: 'دروسك، اختباراتك وأساتذتك في مكان واحد' },
 	nav: {
@@ -76,7 +76,8 @@ export const ar = {
 		hide: 'إخفاء',
 		show: 'إظهار',
 		visible: 'ظاهر',
-		hidden: 'مخفي'
+		hidden: 'مخفي',
+		comma: '، '
 	},
 	auth: {
 		welcomeTitle: 'تعلّم بهدوء، وتقدّم بثقة',
@@ -112,7 +113,9 @@ export const ar = {
 		mfaCode: 'رمز التحقق',
 		mfaLocalHint: 'وضع التجربة: الرمز هو 123456',
 		checkEmail: 'تحقق من بريدك لتأكيد الحساب ثم سجّل الدخول.',
-		terms: 'بإنشاء الحساب فإنك توافق على شروط الاستعمال وسياسة الخصوصية.'
+		terms: 'بإنشاء الحساب فإنك توافق على شروط الاستعمال وسياسة الخصوصية.',
+		iosInstallSteps: 'مشاركة ⇐ إضافة إلى الشاشة الرئيسية',
+		iosInstallWhy: 'لتثبيت التطبيق وتفعيل الإشعارات.'
 	},
 	onboarding: {
 		title: 'لنجهّز حسابك',
@@ -504,6 +507,10 @@ export const ar = {
 	},
 	admin: {
 		roleFilter: 'الدور',
+		nameAr: 'الاسم بالعربية',
+		nameFr: 'الاسم بالفرنسية',
+		icon: 'الأيقونة',
+		order: 'الترتيب',
 		dashboard: 'لوحة المدير',
 		subjects: 'المواد',
 		teachers: 'الأساتذة',

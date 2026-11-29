@@ -40,7 +40,7 @@
 	<PageHeader title={t('settings.about')} back="/settings" />
 	<Card pad="lg">
 		<div class="stack center">
-			<span class="logo">ت</span>
+			<span class="logo" aria-hidden="true">ت</span>
 			<h2>{t('app.name')}</h2>
 			<p class="muted num">
 				{t('settings.version')}

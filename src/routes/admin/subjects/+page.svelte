@@ -111,11 +111,11 @@
 </div>
 
 <Sheet bind:open title={form.id ? t('common.edit') : t('common.add')}>
-	<Input label="الاسم بالعربية" bind:value={form.name_ar} maxlength={80} />
-	<Input label="Nom (FR)" bind:value={form.name_fr} maxlength={80} ltr />
+	<Input label={t('admin.nameAr')} bind:value={form.name_ar} maxlength={80} />
+	<Input label={t('admin.nameFr')} bind:value={form.name_fr} maxlength={80} ltr />
 	<Input label="slug" bind:value={form.slug} hint="a-z, 0-9, -" ltr />
 	<Select
-		label="Icon"
+		label={t('admin.icon')}
 		bind:value={form.icon}
 		options={icons.map((i) => ({ value: i, label: i }))}
 	/>
@@ -125,7 +125,7 @@
 		hint={Object.keys(ar.levels).join(', ')}
 		ltr
 	/>
-	<Input label="#" type="number" bind:value={form.order_index} ltr />
+	<Input label={t('admin.order')} type="number" bind:value={form.order_index} ltr />
 	<Toggle label={t('teacher.publish')} bind:checked={form.is_published} />
 	{#snippet footer()}<Button
 			loading={save.busy}

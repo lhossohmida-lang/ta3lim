@@ -103,7 +103,7 @@
 
 {#if session.status === 'loading' && !bare}
 	<div class="splash" aria-busy="true">
-		<span class="logo">ت</span>
+		<span class="logo" aria-hidden="true">ت</span>
 		<Spinner size={22} />
 	</div>
 {:else if bare || session.status !== 'ready'}

@@ -52,3 +52,20 @@ test('French switches the layout to LTR', async ({ page }) => {
 	await page.getByRole('button', { name: 'العربية' }).click();
 	expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
 });
+
+test('French covers the signed-in screens too (no Arabic UI text)', async ({ page }) => {
+	await page.goto('/welcome');
+	await page.getByRole('button', { name: 'Français' }).click();
+	await page.goto('/login');
+	await page.getByLabel('E-mail').fill('student@demo.local');
+	await page.getByLabel('Mot de passe').fill('demo12345');
+	await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
+	await expect(page).toHaveURL(/\/home/, { timeout: 60_000 });
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Bonjour, ');
+	await expect(page.getByRole('heading', { name: 'Tes matières' })).toBeVisible();
+	await page.goto('/settings');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Réglages');
+	await expect(page.getByRole('button', { name: 'Se déconnecter' })).toBeVisible();
+	await page.goto('/subscription');
+	await expect(page.getByText('Ton abonnement est actif')).toBeVisible();
+});

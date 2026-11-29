@@ -2,7 +2,7 @@
 
 الحالات: ⬜ لم يبدأ · 🟨 منفذ، ينقصه تحقق على جهاز حقيقي · ✅ منفذ ومختبر · 🔑 منفذ ويعمل بـ Mock، ينتظر مفتاحاً/حساباً · ⛔ محظور بقيد خارجي (موثق)
 التفاصيل والشروط في `MASTER_PRD.md`. الاختصارات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`, C = `src/lib/components`.
-اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (28) · `tests/e2e/*` (Playwright، 20 سيناريو: 11 وظيفية + 7 للوصول + 2 للتلفاز؛ 36 تشغيلاً على الحاسوب والهاتف، بعضها لمقاس واحد فقط).
+اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (34) · `tests/e2e/*` (Playwright، 21 سيناريو: 12 وظيفية + 7 للوصول + 2 للتلفاز؛ 38 تشغيلاً على الحاسوب والهاتف، بعضها لمقاس واحد فقط).
 آخر تحديث: 2026-11-29
 
 ## الأساس
@@ -10,7 +10,7 @@
 |----|--------|--------|---------|-----------|
 | FND-01 | SvelteKit 3 SPA + TS strict | ✅ | `vite.config.ts`, `src/app.html`, `src/routes/+layout.*` | `pnpm check`, `pnpm build` |
 | FND-02 | رموز التصميم + مكونات UI | ✅ | `src/lib/design/tokens.css`, `C/ui/*` | e2e، `scripts/lint-rtl.mjs` |
-| FND-03 | i18n عربي/فرنسي + RTL | ✅ | `src/lib/i18n/*` | e2e «French switches the layout to LTR» |
+| FND-03 | i18n عربي/فرنسي + RTL (الفرنسية كاملة) | ✅ | `src/lib/i18n/*` (`fr` من النوع `Dict`)، `src/lib/domain/wilayas.ts` (`WILAYAS_FR`) | `tests/unit/i18n.test.ts` (المفاتيح، القوائم، المتغيرات، لا نص عربي في الفرنسية ولا في المكونات)، e2e «French switches the layout to LTR» و«French covers the signed-in screens» |
 | FND-04 | مشغل محلي PGlite (نفس migrations) | ✅ | `S/driver/local/*`, `supabase/local/bootstrap.sql`, `supabase/seed/dev_seed.sql` | `tests/db/seed.test.ts`، كل e2e |
 | FND-05 | مشغل Supabase | 🟨 | `S/driver/supabase/index.ts` | يتطلب `pnpm db:push` على المشروع |
 | FND-06 | الاختبارات (Vitest + PGlite + Playwright) | ✅ | `vite.config.ts`, `playwright.config.ts`, `tests/` | `pnpm verify`, `pnpm test:e2e` |
