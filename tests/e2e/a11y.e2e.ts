@@ -7,12 +7,37 @@ import { login } from './helpers';
  * desktop and mobile projects. Fails on serious/critical violations. Axe cannot judge everything
  * (meaningful alt text, focus order, TV D-pad navigation): the manual checks of TESTING_STRATEGY.md §5 stay.
  */
-async function audit(page: Page, path?: string) {
+/** Navigates and waits until the screen has rendered its data: no splash/skeleton, DOM quiet for 400 ms. */
+async function settle(page: Page, path?: string) {
 	if (path) await page.goto(path);
 	await expect(page.locator('.splash')).toHaveCount(0, { timeout: 30_000 });
-	await expect(page.locator('main .sk').first()).toBeHidden({ timeout: 30_000 }); // data loaded
+	await expect(page.locator('main .sk').first()).toBeHidden({ timeout: 30_000 });
+	await page.evaluate(
+		() =>
+			new Promise<void>((resolve) => {
+				// style/attribute changes (moving watermark, timers) do not count as rendering
+				const done = () => {
+					observer.disconnect();
+					clearTimeout(cap);
+					resolve();
+				};
+				let quiet = setTimeout(done, 400);
+				const observer = new MutationObserver(() => {
+					clearTimeout(quiet);
+					quiet = setTimeout(done, 400);
+				});
+				const cap = setTimeout(done, 5_000);
+				observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+			})
+	);
 	await page.evaluate(() => document.fonts.ready);
+}
+
+async function audit(page: Page, path?: string) {
+	await settle(page, path);
 	const { violations } = await new AxeBuilder({ page })
+		// the moving watermark is deliberately faint, aria-hidden security text (WCAG 1.4.3 incidental text)
+		.exclude('.wm')
 		.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
 		.analyze();
 	const blocking = violations
@@ -46,7 +71,19 @@ test('student screens are accessible', async ({ page }) => {
 		'/search',
 		'/notifications',
 		'/subscription',
-		'/settings'
+		'/settings',
+		'/settings/about',
+		'/settings/devices',
+		'/settings/notifications',
+		'/settings/security',
+		'/spaces/20000000-0000-4000-a000-000000000001',
+		'/lessons/40000000-0000-4000-a000-000000000009/submit',
+		'/live/60000000-0000-4000-a000-000000000001',
+		'/chat',
+		'/chat/b0000000-0000-4000-a000-000000000001',
+		'/bank/70000000-0000-4000-a000-000000000001',
+		'/games/leaderboard',
+		'/downloads'
 	])
 		await audit(page, path);
 });
@@ -54,14 +91,41 @@ test('student screens are accessible', async ({ page }) => {
 test('teacher screens are accessible', async ({ page }) => {
 	await login(page, 'teacher');
 	await audit(page);
-	for (const path of ['/teacher/grading', '/teacher/stats', '/teacher/live'])
+	for (const path of [
+		'/teacher/grading',
+		'/teacher/grading/90000000-0000-4000-a000-000000000001',
+		'/teacher/stats',
+		'/teacher/live',
+		'/teacher/late',
+		'/teacher/profile',
+		'/teacher/trash',
+		'/teacher/ai',
+		'/teacher/spaces/20000000-0000-4000-a000-000000000001',
+		'/teacher/lessons/40000000-0000-4000-a000-000000000001'
+	])
 		await audit(page, path);
 });
 
 test('admin screens are accessible', async ({ page }) => {
 	await login(page, 'admin');
 	await audit(page);
-	for (const path of ['/admin/payments', '/admin/users', '/admin/subjects'])
+	for (const path of [
+		'/admin/payments',
+		'/admin/users',
+		'/admin/users/00000000-0000-4000-a000-000000000004',
+		'/admin/subjects',
+		'/admin/teachers',
+		'/admin/subscriptions',
+		'/admin/late',
+		'/admin/chats',
+		'/admin/games',
+		'/admin/bank',
+		'/admin/broadcast',
+		'/admin/releases',
+		'/admin/settings',
+		'/admin/audit',
+		'/admin/ai'
+	])
 		await audit(page, path);
 });
 
@@ -97,9 +161,7 @@ test.describe('dark theme', () => {
  * and disabled controls.
  */
 async function smallTargets(page: Page, path?: string): Promise<string[]> {
-	if (path) await page.goto(path);
-	await expect(page.locator('.splash')).toHaveCount(0, { timeout: 30_000 });
-	await expect(page.locator('main .sk').first()).toBeHidden({ timeout: 30_000 });
+	await settle(page, path);
 	return page.evaluate(async (half) => {
 		const out: string[] = [];
 		const controls = [
@@ -156,4 +218,82 @@ test('touch targets are at least 44 px on phones', async ({ page }, testInfo) =>
 		'/settings'
 	])
 		expect.soft(await smallTargets(page, path), path).toEqual([]);
+});
+
+/**
+ * DESIGN_SYSTEM §1.6: keyboard focus is always visible (the Android TV D-pad moves the same focus).
+ * Tabs through a screen: every focused control must be on screen and look different from its
+ * unfocused state (outline, box-shadow, border or background on itself or its field wrapper).
+ */
+async function invisibleFocus(page: Page, path?: string, maxTabs = 40): Promise<string[]> {
+	await settle(page, path);
+	await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+	await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+	const out: string[] = [];
+	const seen = new Set<string>();
+	for (let i = 0; i < maxTabs; i++) {
+		await page.keyboard.press('Tab');
+		const r = await page.evaluate(() => {
+			const el = document.activeElement as HTMLElement | null;
+			if (!el || el === document.body) return null;
+			const look = (n: Element) => {
+				const s = getComputedStyle(n);
+				return [
+					s.outlineStyle,
+					s.outlineWidth,
+					s.outlineColor,
+					s.boxShadow,
+					s.borderColor,
+					s.backgroundColor
+				].join('|');
+			};
+			const nodes = [el, el.parentElement, el.parentElement?.parentElement].filter(
+				(n): n is HTMLElement => !!n
+			);
+			const focused = nodes.map(look);
+			const box = el.getBoundingClientRect();
+			const onScreen =
+				box.width > 0 &&
+				box.height > 0 &&
+				box.bottom > 0 &&
+				box.top < innerHeight &&
+				box.right > 0 &&
+				box.left < innerWidth;
+			const key = el.outerHTML.slice(0, 120);
+			const label = `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}"`;
+			el.blur();
+			const changed = nodes.map(look).some((v, i) => v !== focused[i]);
+			el.focus({ preventScroll: true });
+			return { key, label, onScreen, changed };
+		});
+		if (!r) continue;
+		if (seen.has(r.key)) break; // focus wrapped around
+		seen.add(r.key);
+		if (!r.onScreen) out.push(`${r.label} (focused off-screen)`);
+		else if (!r.changed) out.push(`${r.label} (no visible focus)`);
+	}
+	expect(seen.size, `focusable controls on ${path ?? page.url()}`).toBeGreaterThan(2);
+	return out;
+}
+
+test('keyboard focus is always visible', async ({ page }, testInfo) => {
+	test.skip(
+		testInfo.project.name !== 'desktop',
+		'keyboard navigation is checked on the desktop layout'
+	);
+	expect.soft(await invisibleFocus(page, '/login'), '/login').toEqual([]);
+	await login(page, 'student');
+	for (const path of [
+		'/home',
+		'/lessons/40000000-0000-4000-a000-000000000003/quiz',
+		'/search',
+		'/settings'
+	])
+		expect.soft(await invisibleFocus(page, path), path).toEqual([]);
+	await page.goto('/settings');
+	await page.getByRole('button', { name: 'تسجيل الخروج' }).click();
+	await expect(page).toHaveURL(/\/welcome/, { timeout: 30_000 });
+	await login(page, 'admin');
+	for (const path of ['/admin', '/admin/users'])
+		expect.soft(await invisibleFocus(page, path), path).toEqual([]);
 });

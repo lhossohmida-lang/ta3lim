@@ -124,6 +124,8 @@
 			<form class="composer" onsubmit={send}>
 				<input
 					class="visually-hidden"
+					tabindex="-1"
+					aria-hidden="true"
 					type="file"
 					accept="image/*"
 					bind:this={fileInput}
@@ -209,7 +211,7 @@
 		display: flex;
 		align-items: center;
 		gap: var(--s-2);
-		opacity: 0.7;
+		opacity: 0.9; /* ≥ 4.5:1 on the brand bubble too */
 		font-size: 0.6875rem;
 	}
 	.report {

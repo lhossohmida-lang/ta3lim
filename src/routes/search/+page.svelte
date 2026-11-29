@@ -192,6 +192,11 @@
 		font: var(--t-body);
 		outline: none;
 	}
+	/* the inner input has no outline: the whole field shows the focus ring */
+	.search:has(input:focus-visible) {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
+	}
 	.sugg {
 		display: block;
 		inline-size: 100%;

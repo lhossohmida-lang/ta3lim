@@ -125,6 +125,8 @@
 	<input
 		bind:this={input}
 		class="visually-hidden"
+		tabindex="-1"
+		aria-hidden="true"
 		type="file"
 		multiple
 		{accept}

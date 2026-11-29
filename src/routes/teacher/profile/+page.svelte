@@ -67,6 +67,8 @@
 				<input
 					bind:this={fileInput}
 					class="visually-hidden"
+					tabindex="-1"
+					aria-hidden="true"
 					type="file"
 					accept="image/*"
 					onchange={(e) => upload(e.currentTarget.files)}

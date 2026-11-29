@@ -2,7 +2,7 @@
 
 الحالات: ⬜ لم يبدأ · 🟨 منفذ، ينقصه تحقق على جهاز حقيقي · ✅ منفذ ومختبر · 🔑 منفذ ويعمل بـ Mock، ينتظر مفتاحاً/حساباً · ⛔ محظور بقيد خارجي (موثق)
 التفاصيل والشروط في `MASTER_PRD.md`. الاختصارات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`, C = `src/lib/components`.
-اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (28) · `tests/e2e/*` (Playwright، 17 سيناريو × حاسوب/هاتف = 33 + فحص اللمس للهاتف فقط، منها 6 للوصول).
+اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (28) · `tests/e2e/*` (Playwright، 18 سيناريو منها 7 للوصول: 34 تشغيلاً على الحاسوب والهاتف؛ فحص اللمس للهاتف فقط، فحص لوحة المفاتيح للحاسوب فقط).
 آخر تحديث: 2026-11-29
 
 ## الأساس
@@ -71,7 +71,7 @@
 | PLAT-01/02 | Web + PWA | ✅ | `static/manifest.webmanifest`, icons | e2e |
 | PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link) | APK debug مبني ✅؛ تجربة على الجهاز/المحاكي متبقية |
 | PLAT-05 | Windows | ⛔ | `src-tauri/` | Rust + MSVC غير مثبتين على جهاز التطوير |
-| A11Y-01 | إمكانية الوصول: تباين AA، أسماء العناصر، أهداف لمس 44px، RTL | ✅ | `src/lib/design/tokens.css` (D-035)، `C/ui/{Field,Input,Select,Textarea,ProgressBar,IconButton,Button,Segmented}.svelte`، `.touch` في `src/app.css` (D-036) | `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 AA فاتح/داكن + أهداف اللمس)، `tests/unit/tokens.test.ts` |
+| A11Y-01 | إمكانية الوصول: تباين AA، أسماء العناصر، أهداف لمس 44px، RTL | ✅ | `src/lib/design/tokens.css` (D-035)، `C/ui/{Field,Input,Select,Textarea,ProgressBar,IconButton,Button,Segmented}.svelte`، `.touch` في `src/app.css` (D-036) | `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 AA على ~55 شاشة فاتح/داكن + أهداف اللمس 44px + التركيز المرئي بلوحة المفاتيح)، `tests/unit/tokens.test.ts` |
 | PERF-01 | حزمة الإنتاج: دون PGlite ولا حسابات تجريبية + JS أولي ≤ 250KB gzip | ✅ | `vite.config.ts` (`stubLocalOnly`)، `src/lib/dev/*`، `scripts/check-bundle.mjs`، `src/service-worker.ts` (دون `.woff` القديمة) | `tests/unit/check-bundle.test.ts`، `pnpm check:bundle --production` (195KB، 3.8MB) في CI و`pnpm release` |
 
 ## التحديثات والنشر

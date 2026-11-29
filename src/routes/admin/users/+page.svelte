@@ -95,6 +95,11 @@
 		color: var(--c-text);
 		outline: none;
 	}
+	/* the inner input has no outline: the whole field shows the focus ring */
+	.search:has(input:focus-visible) {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
+	}
 	.line {
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);

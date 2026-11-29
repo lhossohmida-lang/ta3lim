@@ -113,6 +113,8 @@
 	<input
 		bind:this={cameraInput}
 		class="visually-hidden"
+		tabindex="-1"
+		aria-hidden="true"
 		type="file"
 		accept="image/*"
 		capture="environment"
@@ -121,6 +123,8 @@
 	<input
 		bind:this={galleryInput}
 		class="visually-hidden"
+		tabindex="-1"
+		aria-hidden="true"
 		type="file"
 		accept="image/*"
 		multiple

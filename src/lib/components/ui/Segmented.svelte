@@ -43,7 +43,8 @@
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
-		min-block-size: 36px;
+		/* 38 px + the 3 px padding of .seg: the .touch hit area (44 px) stays inside the scroll container */
+		min-block-size: 38px;
 		padding-inline: var(--s-3);
 		border: 0;
 		border-radius: calc(var(--r-md) - 3px);
