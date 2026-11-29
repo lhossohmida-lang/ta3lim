@@ -1,0 +1,36 @@
+import { defineConfig } from '@playwright/test';
+
+/**
+ * E2E against the production build served by `vite preview`, using the LOCAL backend
+ * (PGlite in the browser running the real migrations + dev seed) — no keys required.
+ * Uses the installed Google Chrome (channel) to avoid downloading browsers.
+ */
+export default defineConfig({
+	testDir: 'tests/e2e',
+	testMatch: '**/*.e2e.ts',
+	timeout: 120_000,
+	expect: { timeout: 20_000 },
+	fullyParallel: false,
+	workers: 1,
+	retries: 0,
+	reporter: [['list']],
+	use: {
+		baseURL: 'http://localhost:4173',
+		channel: process.env.PW_CHANNEL ?? 'chrome',
+		locale: 'ar-DZ',
+		timezoneId: 'Africa/Algiers',
+		trace: 'retain-on-failure',
+		serviceWorkers: 'allow'
+	},
+	projects: [
+		{ name: 'desktop', use: { viewport: { width: 1366, height: 800 } } },
+		{ name: 'mobile', use: { viewport: { width: 390, height: 844 }, hasTouch: true } }
+	],
+	webServer: {
+		command: 'pnpm build && pnpm preview --port 4173 --strictPort',
+		port: 4173,
+		reuseExistingServer: true,
+		timeout: 240_000,
+		env: { PUBLIC_BACKEND: 'local' }
+	}
+});

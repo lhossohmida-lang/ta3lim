@@ -6,23 +6,32 @@
 </script>
 
 {#if lives.length}
-	<div class="circles" role="list" aria-label={t('live.title')}>
+	<ul class="circles" aria-label={t('live.title')}>
 		{#each lives as l (l.id)}
-			<a class="circle" role="listitem" href="/live/{l.id}" title={l.title}>
-				<Avatar name={l.teacher_name} path={l.teacher_photo} size={64} live={l.status === 'live'} />
-				<span class="name">{l.teacher_name.replace(/^أ\.\s*/, '')}</span>
-				{#if l.status === 'live'}
-					<span class="tag live">{t('live.now')}</span>
-				{:else}
-					<span class="tag">{fmtTime(l.scheduled_at)}</span>
-				{/if}
-			</a>
+			<li>
+				<a class="circle" href="/live/{l.id}" title={l.title}>
+					<Avatar
+						name={l.teacher_name}
+						path={l.teacher_photo}
+						size={64}
+						live={l.status === 'live'}
+					/>
+					<span class="name">{l.teacher_name.replace(/^أ\.\s*/, '')}</span>
+					{#if l.status === 'live'}
+						<span class="tag live">{t('live.now')}</span>
+					{:else}
+						<span class="tag">{fmtTime(l.scheduled_at)}</span>
+					{/if}
+				</a>
+			</li>
 		{/each}
-	</div>
+	</ul>
 {/if}
 
 <style>
 	.circles {
+		list-style: none;
+		margin: 0;
 		display: flex;
 		gap: var(--s-4);
 		overflow-x: auto;

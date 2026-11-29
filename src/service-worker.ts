@@ -26,11 +26,18 @@ const PRECACHE = [
 	FALLBACK
 ];
 
+async function cacheIfOk(cache: Cache, url: string): Promise<void> {
+	const res = await fetch(url, { cache: 'reload' });
+	if (res.status === 200) await cache.put(url, res);
+}
+
 self.addEventListener('install', (event) => {
 	event.waitUntil(
 		(async () => {
 			const cache = await caches.open(APP_CACHE);
-			await cache.addAll(PRECACHE);
+			// one missing file must not abort the whole install; only genuine 200 responses are stored
+			await Promise.allSettled(PRECACHE.map((url) => cacheIfOk(cache, url)));
+			if (!(await cache.match(FALLBACK))) await cacheIfOk(cache, '/').catch(() => undefined);
 		})()
 	);
 });
@@ -63,7 +70,7 @@ self.addEventListener('fetch', (event) => {
 					return await fetch(req);
 				} catch {
 					const cache = await caches.open(APP_CACHE);
-					return (await cache.match(FALLBACK)) ?? Response.error();
+					return (await cache.match(FALLBACK)) ?? (await cache.match('/')) ?? Response.error();
 				}
 			})()
 		);
@@ -75,12 +82,12 @@ self.addEventListener('fetch', (event) => {
 			const app = await caches.open(APP_CACHE);
 			if (PRECACHE.includes(url.pathname)) {
 				const hit = await app.match(url.pathname);
-				if (hit) return hit;
+				if (hit && hit.status === 200) return hit;
 			}
 			const runtime = await caches.open(RUNTIME_CACHE);
 			try {
 				const res = await fetch(req);
-				if (res.ok && !res.headers.get('cache-control')?.includes('no-store'))
+				if (res.status === 200 && !res.headers.get('cache-control')?.includes('no-store'))
 					void runtime.put(req, res.clone());
 				return res;
 			} catch (e) {

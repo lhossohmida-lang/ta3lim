@@ -94,6 +94,7 @@ if (!arg('skip-verify', false)) {
 step('build web bundle (PUBLIC_BACKEND=supabase)');
 sh('pnpm', ['build'], { env: { ...process.env, PUBLIC_BACKEND: 'supabase' } });
 rmSync(join(root, 'build', 'demo'), { recursive: true, force: true }); // demo files never ship
+rmSync(join(root, 'build', 'pglite'), { recursive: true, force: true }); // local-backend only
 scanForSecrets(join(root, 'build'));
 mkdirSync(out, { recursive: true });
 

@@ -18,7 +18,7 @@
 	const id = $derived(page.params.id ?? '');
 	const conv = query(() => api.conversation(id));
 	const msgs = query(() => api.messages(id), {
-		watch: [{ table: 'messages', filter: `conversation_id=eq.${id}` }]
+		watch: () => [{ table: 'messages', filter: `conversation_id=eq.${id}` }]
 	});
 	const sorted = $derived([...(msgs.data ?? [])].reverse());
 

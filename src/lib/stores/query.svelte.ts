@@ -12,7 +12,7 @@ interface Watch {
  */
 export function query<T>(
 	fn: () => Promise<T>,
-	opts: { watch?: Watch[]; poll?: number; enabled?: () => boolean } = {}
+	opts: { watch?: Watch[] | (() => Watch[]); poll?: number; enabled?: () => boolean } = {}
 ) {
 	let data = $state<T | undefined>(undefined);
 	let error = $state<ApiError | null>(null);
@@ -41,10 +41,12 @@ export function query<T>(
 		const stops: (() => void)[] = [];
 		let timer: ReturnType<typeof setInterval> | undefined;
 		let alive = true;
-		if (opts.watch?.length) {
+		// evaluated inside the effect: watch lists that read route params re-subscribe when they change
+		const watches = typeof opts.watch === 'function' ? opts.watch() : (opts.watch ?? []);
+		if (watches.length) {
 			void backend().then((b) => {
 				if (!alive) return;
-				for (const w of opts.watch ?? [])
+				for (const w of watches)
 					stops.push(b.realtime.watch(w.table, w.filter ?? null, () => void load(true)));
 			});
 		}

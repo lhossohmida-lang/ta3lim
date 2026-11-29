@@ -4,7 +4,26 @@
  * NEVER used in production builds (PUBLIC_BACKEND=supabase).
  */
 import { PGlite, types, type Transaction } from '@electric-sql/pglite';
-import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+import { pg_trgm as pgTrgmBundle } from '@electric-sql/pglite/contrib/pg_trgm';
+import type { Extension } from '@electric-sql/pglite';
+
+/**
+ * pg_trgm loaded from /pglite/pg_trgm.tar.gz.bin (copied by `pnpm icons`): a `.gz` URL makes many
+ * static servers add `Content-Encoding: gzip`, which breaks PGlite's own gunzip (worst under the SW).
+ */
+const pg_trgm: Extension = {
+	name: 'pg_trgm',
+	setup: async (pg, opts) => {
+		const r = await pgTrgmBundle.setup(pg, opts);
+		return {
+			...r,
+			bundlePath: new URL(
+				'/pglite/pg_trgm.tar.gz.bin',
+				globalThis.location?.origin ?? 'http://localhost'
+			)
+		};
+	}
+};
 import bootstrapSql from '../../../../../supabase/local/bootstrap.sql?raw';
 import seedSql from '../../../../../supabase/seed/dev_seed.sql?raw';
 
@@ -36,6 +55,7 @@ function isoTimestamp(v: string): string {
 async function open(): Promise<PGlite> {
 	const pg = await PGlite.create(DATA_DIR, {
 		extensions: { pg_trgm },
+		// fast path: reads/writes don't wait for IndexedDB; mutations call flush() explicitly (see index.ts)
 		relaxedDurability: true,
 		parsers: {
 			[types.TIMESTAMPTZ]: isoTimestamp,
@@ -65,6 +85,8 @@ async function open(): Promise<PGlite> {
 		.sort((a, b) => a.name.localeCompare(b.name));
 	for (const m of ordered) if (!done.has(m.name)) await step(m.name, m.sql);
 	if (!done.has('seed')) await step('seed', seedSql);
+	await pg.syncToFs();
+	if (typeof window !== 'undefined') window.addEventListener('pagehide', () => void pg.syncToFs());
 	return pg;
 }
 
@@ -86,6 +108,12 @@ export async function asCaller<T>(claims: Claims, fn: (tx: Transaction) => Promi
 		await tx.exec(`set local role ${claims.role}`);
 		return fn(tx);
 	});
+}
+
+/** Persist pending writes to IndexedDB before resolving (a reload/navigation must never lose data). */
+export async function flush(): Promise<void> {
+	const pg = await engine();
+	await pg.syncToFs();
 }
 
 /** Superuser access (local auth emulation only). */

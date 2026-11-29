@@ -36,11 +36,11 @@
 
 	const id = $derived(page.params.id ?? '');
 	const live = query(() => api.liveJoin(id), {
-		watch: [{ table: 'live_sessions', filter: `id=eq.${id}` }],
+		watch: () => [{ table: 'live_sessions', filter: `id=eq.${id}` }],
 		poll: 30_000
 	});
 	const messages = query(() => api.liveMessages(id), {
-		watch: [{ table: 'live_messages', filter: `live_id=eq.${id}` }],
+		watch: () => [{ table: 'live_messages', filter: `live_id=eq.${id}` }],
 		enabled: () => !!live.data
 	});
 

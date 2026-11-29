@@ -1,80 +1,81 @@
 # FEATURES — سجل الميزات
 
-الحالات: ⬜ لم يبدأ · 🟨 قيد التنفيذ · ✅ منفذ ومختبر · 🔑 منفذ وينتظر مفتاحاً/حساباً خارجياً (يعمل بـ Mock) · ⛔ محظور بقيد خارجي (موثق)
-التفاصيل والشروط في `MASTER_PRD.md`. الملفات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`.
+الحالات: ⬜ لم يبدأ · 🟨 منفذ، ينقصه تحقق على جهاز حقيقي · ✅ منفذ ومختبر · 🔑 منفذ ويعمل بـ Mock، ينتظر مفتاحاً/حساباً · ⛔ محظور بقيد خارجي (موثق)
+التفاصيل والشروط في `MASTER_PRD.md`. الاختصارات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`, C = `src/lib/components`.
+اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (19) · `tests/e2e/*` (Playwright، 10 سيناريو).
+آخر تحديث: 2026-11-29
 
 ## الأساس
-| ID | الميزة | الحالة | التنفيذ | الاختبارات | الاعتماديات |
-|----|--------|--------|---------|-----------|-------------|
-| FND-01 | مشروع SvelteKit SPA + TS strict | ⬜ | `vite.config.ts`, `src/app.html` | `pnpm check` | — |
-| FND-02 | رموز التصميم + المكونات الأساسية | ⬜ | `src/lib/design`, `src/lib/components/ui` | e2e smoke | FND-01 |
-| FND-03 | i18n عربي/فرنسي + RTL | ⬜ | `src/lib/i18n` | `tests/unit/i18n.test.ts` | FND-01 |
-| FND-04 | واجهات المشغلات + المشغل المحلي PGlite | ⬜ | `S/driver/*` | `tests/db/*` | FND-01 |
-| FND-05 | مشغل Supabase | ⬜ | `S/driver/supabase` | تكامل يدوي (يتطلب المشروع) | FND-04 |
-| FND-06 | الاختبارات (Vitest + PGlite + Playwright) | ⬜ | `vitest.config.ts`, `tests/` | — | FND-01 |
+| ID | الميزة | الحالة | التنفيذ | الاختبارات |
+|----|--------|--------|---------|-----------|
+| FND-01 | SvelteKit 3 SPA + TS strict | ✅ | `vite.config.ts`, `src/app.html`, `src/routes/+layout.*` | `pnpm check`, `pnpm build` |
+| FND-02 | رموز التصميم + مكونات UI | ✅ | `src/lib/design/tokens.css`, `C/ui/*` | e2e، `scripts/lint-rtl.mjs` |
+| FND-03 | i18n عربي/فرنسي + RTL | ✅ | `src/lib/i18n/*` | e2e «French switches the layout to LTR» |
+| FND-04 | مشغل محلي PGlite (نفس migrations) | ✅ | `S/driver/local/*`, `supabase/local/bootstrap.sql`, `supabase/seed/dev_seed.sql` | `tests/db/seed.test.ts`، كل e2e |
+| FND-05 | مشغل Supabase | 🟨 | `S/driver/supabase/index.ts` | يتطلب `pnpm db:push` على المشروع |
+| FND-06 | الاختبارات (Vitest + PGlite + Playwright) | ✅ | `vite.config.ts`, `playwright.config.ts`, `tests/` | `pnpm verify`, `pnpm test:e2e` |
 
 ## المستخدمون والصلاحيات
-| ID | الميزة | الحالة | التنفيذ | الاختبارات | الاعتماديات |
-|----|--------|--------|---------|-----------|-------------|
-| AUTH-01/02 | تسجيل ودخول | ⬜ | SQL `0002`, S `auth.ts`, R `login`, `register` | `tests/db/auth.test.ts` | FND-04 |
-| AUTH-03 | Google Sign-In | ⬜ | S `auth.ts` | يدوي | AUTH-01، إعداد Google OAuth |
-| AUTH-04 | تأكيد الهاتف | ⬜ | R `verify-phone` | mock OTP | مزود SMS |
-| AUTH-05/06/07 | الأجهزة + حد 3 + إخراج جهاز | ⬜ | SQL `register_device`, R `settings/devices`, `devices/limit` | `tests/db/devices.test.ts` | AUTH-01 |
-| AUTH-08 | استعادة الحساب | ⬜ | R `recover`, `reset-password` | يدوي/mock | AUTH-01 |
-| AUTH-09 | MFA المدير + التدقيق | ⬜ | SQL `private.is_admin`, R `mfa` | `tests/db/admin.test.ts` | AUTH-01 |
-| AUTH-10 | RLS لكل الجداول | ⬜ | SQL `*` | `tests/db/rls.test.ts` | كل الجداول |
+| ID | الميزة | الحالة | التنفيذ | الاختبارات |
+|----|--------|--------|---------|-----------|
+| AUTH-01/02 | تسجيل ودخول | ✅ | SQL `0001`, R `login`, `register` | `identity.test.ts`، e2e |
+| AUTH-03 | Google Sign-In | 🔑 | `C/GoogleButton.svelte`, deep links Android/Windows | يتطلب Google OAuth في Supabase |
+| AUTH-04 | تأكيد الهاتف OTP | 🔑 | R `settings/security` | محلياً الرمز 123456؛ يتطلب مزود SMS |
+| AUTH-05/06/07 | الأجهزة + حد 3 + إخراج جهاز | ✅ | SQL `register_device`, `revoke_device`, R `devices/limit`, `settings/devices` | `identity.test.ts` |
+| AUTH-08 | استعادة الحساب | ✅ | R `recover`, `reset-password` | يدوي (البريد من Supabase) |
+| AUTH-09 | MFA المدير + التدقيق | ✅ | `private.is_admin` (aal2), R `mfa`, `admin/audit` | `identity.test.ts`، e2e (المدير) |
+| AUTH-10 | RLS لكل الجداول | ✅ | SQL `*` | `migrations.test.ts` (RLS + search_path)، كل اختبارات DB |
 
 ## المحتوى
-| ID | الميزة | الحالة | التنفيذ | الاختبارات | الاعتماديات |
-|----|--------|--------|---------|-----------|-------------|
-| CAT-01 | إدارة المواد | ⬜ | R `admin/subjects` | `tests/db/catalog.test.ts` | AUTH-10 |
-| CAT-02/03/06 | واجهة الأستاذ + إخفاء + بياناته | ⬜ | R `admin/teachers`, `teacher` | catalog.test | CAT-01 |
-| CAT-04/05 | الفصول والدروس + السحب | ⬜ | R `teacher/spaces/[id]`, SQL `reorder_*` | catalog.test | CAT-02 |
-| CAT-07 | إحصائيات الأستاذ | ⬜ | SQL `teacher_stats`, R `teacher/stats` | stats.test | LES-07 |
-| LES-01/04 | أنواع الدروس + العارضات | ⬜ | `components/lesson/*` | e2e | CAT-05 |
-| LES-02/03 | رفع بتقدم + استئناف (TUS) | ⬜ | `components/Uploader.svelte`, S `files` | unit (chunking) | FND-05 |
-| LES-05/06/07 | التقدم + الإكمال + الإحصائيات | ⬜ | SQL `save_progress` | progress.test | CAT-05 |
-| LES-08 | المحذوفات والاسترجاع | ⬜ | R `teacher/trash` | catalog.test | CAT-05 |
-| QCM-01..04 | QCM كامل | ⬜ | SQL `quiz_*`, `components/QuizRunner.svelte` | quiz.test | CAT-05 |
-| EXM-01..05 | امتحان ورقي + تصحيح فوق الصور + صوت | ⬜ | SQL `exam_*`, `components/Annotator.svelte`, `VoiceRecorder.svelte` | exam.test | CAT-05 |
-| DL-01..07 | الآجال | ⬜ | SQL `deadline_state`, `my_deadlines`, `late_students` | deadlines.test | QCM, EXM |
+| ID | الميزة | الحالة | التنفيذ | الاختبارات |
+|----|--------|--------|---------|-----------|
+| CAT-01 | إدارة المواد | ✅ | R `admin/subjects` | `content.test.ts` |
+| CAT-02/03/06 | واجهة الأستاذ + إخفاء + بياناته | ✅ | R `admin/teachers`, `teacher/profile`, `spaces/[id]` | `content.test.ts` (الإخفاء) |
+| CAT-04/05 | الفصول والدروس + السحب | ✅ | R `teacher/spaces/[id]`, SQL `reorder_*` | `content.test.ts`، e2e (إضافة فصل ودرس) |
+| CAT-07 | إحصائيات الأستاذ | ✅ | SQL `teacher_stats`, R `teacher/stats` | يدوي |
+| LES-01/04 | أنواع الدروس + العارضات | ✅ | `C/lesson/*`, R `lessons/[id]` | e2e (فيديو + علامة مائية) |
+| LES-02/03 | رفع بتقدم + استئناف TUS | 🟨 | `C/teacher/Uploader.svelte`, Supabase driver (tus-js-client) | محلياً محاكاة التقدم؛ الاستئناف الحقيقي على Supabase |
+| LES-05/06/07 | التقدم + الإكمال + الإحصائيات | ✅ | SQL `save_progress` | `content.test.ts` |
+| LES-08 | المحذوفات والاسترجاع | ✅ | R `teacher/trash` | `content.test.ts` |
+| QCM-01..04 | QCM كامل | ✅ | SQL `quiz_*`, R `lessons/[id]/quiz`, `C/teacher/QuizBuilder.svelte` | `content.test.ts`، e2e |
+| EXM-01..05 | امتحان ورقي + تصحيح فوق الصور + صوت | ✅ | SQL `exam_*`, R `lessons/[id]/submit`, `teacher/grading/[id]`, `C/Annotator.svelte`, `C/teacher/VoiceRecorder.svelte` | `content.test.ts` |
+| DL-01..07 | الآجال | ✅ | SQL `deadline_state`, `my_deadlines`, `late_students`, R `deadlines` | `content.test.ts`، e2e (البطاقة الحمراء) |
 
 ## الاشتراكات والإدارة
-| ID | الميزة | الحالة | التنفيذ | الاختبارات | الاعتماديات |
-|----|--------|--------|---------|-----------|-------------|
-| PAY-01..06 | الدفع اليدوي | ⬜ | SQL `payment_*`, R `subscription`, `admin/payments` | payments.test | AUTH |
-| SUB-01..03 | الاشتراكات + التذكير + التحقق | ⬜ | SQL `has_active_subscription`, `run_scheduled_jobs` | payments.test | PAY |
-| ADM-01..11 | لوحة المدير | ⬜ | SQL `admin_dashboard`, R `admin/*` | admin.test | الكل |
-| NOTIF-01 | إشعارات داخلية | ⬜ | SQL `private.notify`, R `notifications` | notify.test | AUTH |
-| NOTIF-02/03 | Push Android/Web | 🔑 | `supabase/functions/push-dispatch`, `platform/push.ts` | mock | FCM service account |
-| NOTIF-04..09 | أنواع + تفضيلات | ⬜ | SQL `notification_prefs` | notify.test | NOTIF-01 |
+| ID | الميزة | الحالة | التنفيذ | الاختبارات |
+|----|--------|--------|---------|-----------|
+| PAY-01..06 | الدفع اليدوي | ✅ | SQL `payment_*`, R `subscription`, `admin/payments` | `interaction.test.ts`، e2e (قبول وصل) |
+| SUB-01..03 | الاشتراكات + التذكير + التحقق | ✅ | SQL `has_active_subscription`, `run_scheduled_jobs` | `interaction.test.ts` |
+| ADM-01..11 | لوحة المدير | ✅ | SQL `admin_dashboard`, R `admin/*` | `seed.test.ts`، e2e |
+| NOTIF-01, 04..09 | إشعارات داخلية + أنواع + تفضيلات | ✅ | SQL `private.notify`, R `notifications`, `settings/notifications` | `interaction.test.ts`، e2e |
+| NOTIF-02/03 | Push Android/Web | 🔑 | `supabase/functions/push-dispatch`, `src/lib/platform/services.ts` | يتطلب FCM service account + VAPID |
 
 ## التفاعل
-| ID | الميزة | الحالة | التنفيذ | الاختبارات | الاعتماديات |
-|----|--------|--------|---------|-----------|-------------|
-| LIVE-01..08 | اللايفات | ⬜ | SQL `live_*`, R `live`, `teacher/live`, fn `live-provider` | live.test | SUB |
-| LIVE-04 | بث RTMPS حقيقي | 🔑 | fn `live-provider` | mock provider | حساب Cloudflare Stream |
-| CHAT-01..08 | الدردشة | ⬜ | SQL `chat_*`, R `chat` | chat.test | SUB |
-| GAME-01..08 | الألعاب | ⬜ | SQL `game_*`, R `games` | games.test | AUTH |
-| BANK-01..08 | بنك الامتحانات | ⬜ | SQL `exam_bank`, R `bank`, `admin/bank` | bank.test | SUB |
-| AI-01..04 | المساعد الذكي | 🔑 | fn `ai-assistant`, SQL `ai_context`, R `teacher/ai`, `admin/ai` | ai_context.test | مفتاح OpenRouter |
-| SRCH-01..08 | البحث والتوصيات | ⬜ | SQL `search_all`, `recommendations` | search.test | CAT |
+| ID | الميزة | الحالة | التنفيذ | الاختبارات |
+|----|--------|--------|---------|-----------|
+| LIVE-01..08 | اللايفات (جدولة، دوائر، دردشة، تثبيت، حذف، كتم، بطيء، إعادة، إحصائيات) | ✅ | SQL `0005`, R `live`, `live/[id]`, `teacher/live` | `interaction.test.ts` |
+| LIVE-04 | بث RTMPS حقيقي | 🔑 | `supabase/functions/live-provider` | مزود mock محلياً؛ يتطلب Cloudflare Stream |
+| CHAT-01..08 | الدردشة | ✅ | SQL `0006`, R `chat`, `chat/[id]`, `admin/chats` | `interaction.test.ts` |
+| GAME-01..08 | الألعاب | ✅ | SQL `0007`, `0008`, R `games/*` | `interaction.test.ts`، e2e (مباراة ضد الشبح) |
+| BANK-01..08 | بنك الامتحانات | ✅ | SQL `0009`, R `bank`, `bank/[id]`, `admin/bank` | `content.test.ts` (البحث) |
+| AI-01..04 | المساعد الذكي | 🔑 | `supabase/functions/ai-assistant`, SQL `ai_context`, `C/AiChat.svelte` | مزود محلي من الإحصائيات؛ يتطلب مفتاح OpenRouter |
+| SRCH-01..08 | البحث والتوصيات | ✅ | SQL `search_all`, `recommendations`, R `search` | `content.test.ts` |
 
 ## الحماية والمنصات
-| ID | الميزة | الحالة | التنفيذ | الاختبارات | الاعتماديات |
-|----|--------|--------|---------|-----------|-------------|
-| PROT-01 | علامة مائية | ⬜ | `components/Watermark.svelte` | e2e | — |
-| PROT-02 | منع الالتقاط | ⬜ | `platform/secure-screen.ts`, Android plugin, Tauri | يدوي على الجهاز | PLAT |
-| PROT-03..05 | تحميل مشفر + رخصة + قفل | ⬜ | `offline/downloads.ts`, SQL `issue_offline_license` | `tests/unit/crypto.test.ts` | SUB |
-| OFF-01..06 | دون إنترنت + مزامنة | ⬜ | `service-worker.ts`, `offline/outbox.ts` | `tests/unit/outbox.test.ts` | — |
-| PLAT-01/02 | Web + PWA | ⬜ | `static/manifest.webmanifest` | e2e | FND |
-| PLAT-03/04 | Android + TV | ⬜ | `android/` | بناء APK | FND |
-| PLAT-05 | Windows | ⛔ | `src-tauri/` | بناء EXE | Rust + MSVC غير مثبتين على جهاز التطوير الحالي |
+| ID | الميزة | الحالة | التنفيذ | الاختبارات |
+|----|--------|--------|---------|-----------|
+| PROT-01 | علامة مائية متحركة | ✅ | `C/Watermark.svelte` | e2e |
+| PROT-02 | منع الالتقاط | 🟨 | `SecureScreenPlugin.java`, Tauri `contentProtected` | يتطلب تجربة على جهاز Android/Windows |
+| PROT-03..05 | تحميل مشفر + رخصة + قفل | ✅ | `src/lib/offline/downloads.ts`, `crypto.ts`, SQL `issue_offline_license` | `tests/unit/offline.test.ts`, `domain.test.ts` |
+| OFF-01..06 | دون إنترنت + طابور + مزامنة | ✅ | `src/service-worker.ts`, `src/lib/offline/outbox.ts`, `C/ConnectivityBar.svelte` | `offline.test.ts`، e2e (فتح التطبيق دون اتصال) |
+| PLAT-01/02 | Web + PWA | ✅ | `static/manifest.webmanifest`, icons | e2e |
+| PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link) | APK debug مبني ✅؛ تجربة على الجهاز/المحاكي متبقية |
+| PLAT-05 | Windows | ⛔ | `src-tauri/` | Rust + MSVC غير مثبتين على جهاز التطوير |
 
 ## التحديثات والنشر
-| ID | الميزة | الحالة | التنفيذ | الاختبارات | الاعتماديات |
-|----|--------|--------|---------|-----------|-------------|
-| UPD-01 | تحديث Windows | ⬜ | `src-tauri`, `platform/updater.ts` | يدوي | PLAT-05 |
-| UPD-02 | تحديث Android | ⬜ | `AppUpdaterPlugin.java`, `platform/updater.ts` | `tests/unit/version.test.ts` + يدوي | PLAT-03 |
-| UPD-03 | تحديث PWA | ⬜ | `service-worker.ts`, `components/UpdatePrompt.svelte` | e2e | PLAT-01 |
-| UPD-04/05 | نشر موحد + تراجع | ⬜ | `scripts/release.mjs`, `scripts/rollback.mjs` | `tests/unit/manifest.test.ts` | UPD-01..03 |
+| ID | الميزة | الحالة | التنفيذ | الاختبارات |
+|----|--------|--------|---------|-----------|
+| UPD-01 | تحديث Windows | ⛔ | `src-tauri` updater, `src/lib/platform/updater.svelte.ts` | يتطلب بناء Windows + `pnpm keys:tauri` |
+| UPD-02 | تحديث Android | 🟨 | `AppUpdaterPlugin.java`, `updater.svelte.ts`, `domain/version.ts` | `domain.test.ts` (manifests/قرارات)؛ اختبار على جهاز متبقٍ |
+| UPD-03 | تحديث PWA | ✅ | `src/service-worker.ts`, `C/UpdatePrompt.svelte` | e2e (SW نشط) |
+| UPD-04/05 | نشر موحد + تراجع | 🟨 | `scripts/release.mjs`, `scripts/rollback.mjs` | `--dry` محلياً؛ النشر الفعلي يتطلب service role key |

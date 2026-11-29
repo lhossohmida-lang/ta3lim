@@ -3,7 +3,7 @@
  * Demo files referenced by supabase/seed/dev_seed.sql (local driver only). Removed from production
  * builds by scripts/release.mjs (build/demo is deleted when PUBLIC_BACKEND=supabase).
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -109,3 +109,12 @@ writeFileSync(
 	`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="800" height="1000" fill="#fff"/><rect x="40" y="40" width="720" height="920" fill="none" stroke="#333" stroke-dasharray="8 6"/><text x="400" y="140" font-size="44" text-anchor="middle" font-family="Tahoma">وصل تجريبي — DEMO</text><text x="400" y="260" font-size="32" text-anchor="middle" font-family="Tahoma">CCP / BaridiMob</text><text x="400" y="360" font-size="40" text-anchor="middle" font-family="Tahoma">4 500 DA</text><text x="400" y="460" font-size="26" text-anchor="middle" font-family="monospace">REF: CCP-DEMO</text></svg>`
 );
 console.log('demo assets written to', dir);
+
+// PGlite extension bundle for the local backend, served without a .gz extension (see local/engine.ts)
+const pgliteDir = join(dir, '..', 'pglite');
+mkdirSync(pgliteDir, { recursive: true });
+copyFileSync(
+	join(dir, '..', '..', 'node_modules', '@electric-sql', 'pglite', 'dist', 'pg_trgm.tar.gz'),
+	join(pgliteDir, 'pg_trgm.tar.gz.bin')
+);
+console.log('pglite extension bundle copied to', pgliteDir);
