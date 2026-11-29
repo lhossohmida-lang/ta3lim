@@ -21,7 +21,8 @@ const RUNTIME_CACHE = 'runtime-v1';
 const FALLBACK = resolve('index.html');
 
 const PRECACHE = [
-	...immutable.map((a) => resolve(a.path)),
+	// every browser that runs a service worker supports woff2: the legacy .woff twins are dead weight
+	...immutable.map((a) => resolve(a.path)).filter((p) => !p.endsWith('.woff')),
 	...assets.map((a) => resolve(a.path)).filter((p) => !p.includes('/demo/')),
 	FALLBACK
 ];

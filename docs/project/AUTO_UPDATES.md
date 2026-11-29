@@ -73,7 +73,7 @@ pnpm release -- --version 1.2.0 --platforms web,android,windows --channel stable
 1. التحقق: شجرة Git نظيفة، الفرع `main`، الإصدار أكبر من الحالي.
 2. تحديث الإصدار في `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `android/app/build.gradle`.
 3. `pnpm verify`.
-4. البناء: `pnpm build` ⇐ `cap sync` + `gradlew assembleRelease` ⇐ `tauri build` (حسب المنصات المختارة والأدوات المتاحة).
+4. البناء: `pnpm build` (بمشغل Supabase) ⇐ فحص الأسرار + `check-bundle --production` (لا PGlite ولا بيانات تجريبية، JS أولي ≤ 250KB gzip) ⇐ `cap sync` + `gradlew assembleRelease` ⇐ `tauri build` (حسب المنصات المختارة والأدوات المتاحة).
 5. التوقيع: Android عبر keystore (Gradle)، Windows عبر `TAURI_SIGNING_PRIVATE_KEY` (يولد `.sig`).
 6. حساب SHA-256 والحجم + استخراج بصمة شهادة APK (`apksigner verify --print-certs`).
 7. الرفع إلى `releases/<channel>/…` (أو GitHub Releases).

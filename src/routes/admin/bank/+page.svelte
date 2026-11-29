@@ -159,7 +159,7 @@
 			/>
 		</label>
 	{/each}
-	{#if progress}<ProgressBar value={progress} />{/if}
+	{#if progress}<ProgressBar value={progress} label={t('teacher.uploading')} />{/if}
 	{#snippet footer()}<Button
 			loading={save.busy}
 			disabled={!form.subject_id || !String(form.title ?? '').trim()}

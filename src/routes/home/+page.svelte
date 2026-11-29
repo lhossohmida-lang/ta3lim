@@ -73,7 +73,7 @@
 			<section class="stack">
 				<div class="section-head">
 					<h2>{t('home.deadlines')}</h2>
-					<a href="/deadlines" class="footnote">{t('common.seeAll')}</a>
+					<a href="/deadlines" class="footnote touch">{t('common.seeAll')}</a>
 				</div>
 				<Card pad="none">
 					{#each h.deadlines.slice(0, 4) as d (d.id)}
@@ -102,7 +102,7 @@
 								<LessonIcon type={c.type} />
 								<strong class="clamp">{c.title}</strong>
 								<span class="footnote muted">{c.subject_name}</span>
-								<ProgressBar value={c.percent} />
+								<ProgressBar value={c.percent} label={t('common.progress')} />
 							</div>
 						</Card>
 					{/each}

@@ -168,7 +168,7 @@
 				</Card>
 			{/each}
 		</div>
-		{#if busy && progress > 0}<ProgressBar value={progress} />{/if}
+		{#if busy && progress > 0}<ProgressBar value={progress} label={t('teacher.uploading')} />{/if}
 		<Button size="lg" block loading={busy} onclick={submit}>
 			{t('exam.submit')} ({shots.length})
 		</Button>

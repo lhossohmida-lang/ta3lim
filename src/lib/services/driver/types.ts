@@ -108,6 +108,8 @@ export interface Backend {
 	files: FilesDriver;
 	realtime: RealtimeDriver;
 	functions: FunctionsDriver;
+	/** Local driver only: wipe the in-browser demo database. */
+	reset?: () => Promise<void>;
 }
 
 /** Normalised error. `code` is the SQL exception code word (e.g. SUBSCRIPTION_REQUIRED) when available. */

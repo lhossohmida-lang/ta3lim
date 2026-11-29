@@ -50,6 +50,7 @@ One shared Supabase backend (Postgres + Auth + Storage + Realtime + Edge Functio
 | Everything CI runs | `pnpm verify` |
 | Apply migrations to Supabase | `pnpm db:push` (needs `SUPABASE_DB_URL` in `.env.local`) |
 | Build web/PWA | `pnpm build` |
+| Production bundle guard (no PGlite/demo data, JS budget) | `PUBLIC_BACKEND=supabase pnpm build` then `pnpm check:bundle --production` |
 | Android APK | `pnpm android:build` |
 | Windows EXE | `pnpm tauri:build` (needs Rust + MSVC) |
 | Unified release | `pnpm release -- --platforms web,android,windows` |

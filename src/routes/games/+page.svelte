@@ -170,7 +170,7 @@
 	}
 	.badge.earned {
 		background: var(--c-accent-soft);
-		color: var(--c-accent);
+		color: var(--c-accent-text);
 	}
 	.game {
 		display: flex;

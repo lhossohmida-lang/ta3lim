@@ -48,6 +48,13 @@ a {
 	color: var(--c-brand);
 	text-decoration: none;
 }
+/* links inside running text are underlined: colour is not the only cue (WCAG 1.4.1) */
+p a:not([class]),
+li a:not([class]),
+.foot a:not([class]) {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
 
 button,
 input,
@@ -93,6 +100,20 @@ svg {
 
 .caption {
 	font: var(--t-caption);
+}
+
+/*
+ * Touch targets ≥ 44px (MASTER_PRD §NFR, DESIGN_SYSTEM §1.6) without changing the visual size: an
+ * invisible hit area centred on the element; logical insets keep it correct in RTL and LTR.
+ */
+.touch {
+	position: relative;
+}
+.touch::after {
+	content: '';
+	position: absolute;
+	inset-block: min(0px, calc(50% - var(--touch) / 2));
+	inset-inline: min(0px, calc(50% - var(--touch) / 2));
 }
 
 .visually-hidden {

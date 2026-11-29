@@ -38,6 +38,18 @@
 - README جذري، FEATURES.md محدث، قرارات D-026..D-031.
 - الدفع إلى GitHub يعمل الآن.
 
+## اكتمل في الجلسة الثالثة (2026-11-29)
+- حزمة الإنتاج نظيفة (D-032، D-034): plugin `stubLocalOnly` في `vite.config.ts` يستبدل المشغل المحلي و`src/lib/dev/*` بوحدات فارغة في بناء Supabase ⇐ `build/` من 21MB إلى 3.8MB، لا PGlite ولا seed ولا كلمة سر الحسابات التجريبية. JS الأولي 195KB gzip (≤ 250KB): الهيكل 110 + supabase-js 71 + `/home` 14؛ hls.js (174KB) وpdf.js (129KB) كسولان.
+- لوحة الحسابات التجريبية في صفحة الدخول انتقلت إلى `src/lib/dev/DemoAccounts.svelte`؛ نص `auth.demoHint` لم يعد يحتوي بيانات الدخول.
+- `scripts/check-bundle.mjs` (`pnpm check:bundle --production`): يفشل إن شُحنت PGlite أو الحسابات التجريبية أو تجاوز JS الأولي الميزانية؛ مُدمج في CI وفي `pnpm release`؛ 4 اختبارات وحدة على بناء مصغر.
+- Service Worker لا يخزن ملفات `.woff` القديمة (كل متصفح يدعم SW يدعم woff2).
+- `pnpm release -- --dry --platforms web --target local` ✅: `release-out/1.0.0/web-1.0.0.zip` (1.7MB) + `stable-web.json`، فحص الأسرار والحزمة ناجحان.
+- إصلاح وثائق: تعليق `playwright.config.ts` وقرار D-033 (الخادم الثابت بدل `vite preview`).
+- **إمكانية الوصول** (D-035، D-036): axe-core كشف مخالفات حقيقية (تباين التلميحات 2.9–3.3:1، شارة الذهب 2.2:1، شريط تقدم دون اسم، أزرار أيقونات تخفي عدد الشارة، رابط أيقونة دون اسم، قائمة منسدلة وحقل ملف دون تسمية، رابط داخل نص يتميز باللون فقط) — كلها أُصلحت:
+  لوحة ألوان AA في السمتين (+ `--c-accent-text`)؛ `label` إلزامي في `Input/Select/Textarea/ProgressBar` (+ `hideLabel`)؛ `IconButton` يُسمّى من محتواه؛ روابط النص مسطرة؛ منطقة لمس `.touch` (44px) لـ `Button sm` والمقاطع والروابط الصغيرة.
+  اختبارات: `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 A/AA على 24 شاشة لكل الأدوار، فاتح + داكن، حاسوب + هاتف؛ فحص أهداف اللمس ≥ 44px على الهاتف — تأكدت أنه يفشل عند إزالة مناطق اللمس) و`tests/unit/tokens.test.ts` (يفشل على اللوحة القديمة).
+- CI يشغل e2e على الحاسوب والهاتف.
+
 ## متبقٍ
 1. اختبار APK على جهاز/محاكي Android حقيقي (لا توجد system images على هذا الجهاز) + Android TV.
 2. بناء Windows (تثبيت Rust + Visual Studio Build Tools) ثم `pnpm keys:tauri` و`pnpm tauri:build`.
@@ -46,7 +58,7 @@
 5. إصدار أول عبر `pnpm release` (يتطلب keystore + service role key).
 
 ## الأخطاء المعروفة
-- github.com غير قابل للوصول من هذه الشبكة (المنفذ 443): الدفع إلى GitHub وتنزيل Gradle من GitHub يفشلان. الحل المؤقت: Gradle 9.3.1 المخزن محلياً.
+- الدفع إلى GitHub يعمل منذ الجلسة الثانية. Gradle wrapper يبقى على 9.3.1 المخزن محلياً (D-027).
 - بناء Windows يتطلب تثبيت Rust + Visual Studio Build Tools.
 
 ## ينتظر من المالك (لا يوقف العمل)
@@ -66,6 +78,12 @@
 | 2026-11-29 | `pnpm build` | ✅ build/ (SPA + SW + manifest) |
 | 2026-11-29 | `pnpm test:e2e` | ✅ 20/20 (desktop + mobile) |
 | 2026-11-29 | `pnpm verify` | ✅ 0 أخطاء · 0 تحذيرات · 65/65 |
+| 2026-11-29 | `PUBLIC_BACKEND=supabase pnpm build` + `pnpm check:bundle --production` | ✅ 3.8MB، JS أولي 195KB gzip، دون PGlite/حسابات تجريبية |
+| 2026-11-29 | `pnpm release -- --dry --platforms web --target local --skip-verify` | ✅ web-1.0.0.zip (1.7MB) + stable-web.json |
+| 2026-11-29 | `pnpm test:e2e` (مع الوصول) | ✅ 33 ناجحة + 1 متخطاة عمداً (فحص اللمس للهاتف فقط) |
+| 2026-11-29 | `pnpm verify` | ✅ 0 أخطاء · 0 تحذيرات · 74/74 (46 DB + 28 وحدة) |
 
 ## الخطوة التالية المحددة
-عند توفر `SUPABASE_DB_URL` في `.env.local`: `pnpm db:push -- --dry` ثم `pnpm db:push`، ثم تشغيل التطبيق بـ `PUBLIC_BACKEND=supabase` والتحقق من تسجيل الدخول والرئيسية. قبل ذلك (لا يحتاج مفاتيح): تحسينات الوصول (a11y) ومراجعة أداء حجم الحزمة (`pnpm build` + تقسيم PGlite/pdf.js) وتجربة `pnpm release -- --dry --platforms web,android --target local`.
+عند توفر `SUPABASE_DB_URL` في `.env.local`: `pnpm db:push -- --dry` ثم `pnpm db:push`، ثم تشغيل التطبيق بـ `PUBLIC_BACKEND=supabase` والتحقق من تسجيل الدخول والرئيسية.
+قبل ذلك (لا يحتاج مفاتيح): (1) توسيع axe إلى بقية الشاشات (محرر الدرس، التصحيح، اللايف، الدردشة، البنك، لوحة المدير الكاملة) وفحص التنقل بلوحة المفاتيح/التلفاز آلياً (ترتيب التركيز وحلقة التركيز المرئية)؛ (2) مراجعة نصوص i18n الفرنسية الناقصة (تعود حالياً للعربية)؛ (3) Lighthouse على بناء الإنتاج (أول عرض < 2.5 ثانية على 4G).
+محظور على المالك: keystore Android (`pnpm keys:android`) لتجربة `release --dry --platforms android`، وRust + MSVC لبناء Windows.

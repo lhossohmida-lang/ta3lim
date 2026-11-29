@@ -96,7 +96,7 @@
 
 <div class="shell">
 	<aside class="sidebar" aria-label="navigation">
-		<a class="brand" href="/">
+		<a class="brand touch" href="/">
 			<span class="logo" aria-hidden="true">ت</span>
 			<span>{t('app.name')}</span>
 		</a>
@@ -130,7 +130,7 @@
 
 	<div class="main">
 		<header class="topbar">
-			<a class="brand small" href="/">
+			<a class="brand small touch" href="/">
 				<span class="logo" aria-hidden="true">ت</span><span>{t('app.name')}</span>
 			</a>
 			<div class="spacer"></div>

@@ -22,6 +22,7 @@ pnpm dev
 | فحص الأنواع + lint + اختبارات الوحدة وقاعدة البيانات | `pnpm verify` |
 | اختبارات الواجهات (Playwright + Chrome المثبت) | `pnpm test:e2e` |
 | بناء الويب/PWA | `pnpm build` |
+| فحص حزمة الإنتاج (دون PGlite/بيانات تجريبية، ميزانية JS) | `PUBLIC_BACKEND=supabase pnpm build` ثم `pnpm check:bundle --production` |
 | تطبيق migrations على Supabase | `pnpm db:push` (يتطلب `SUPABASE_DB_URL` في `.env.local`) |
 | APK تجريبي / إنتاجي | `pnpm android:debug` / `pnpm keys:android` ثم `pnpm android:build` |
 | Windows | `pnpm keys:tauri` ثم `pnpm tauri:build` (يتطلب Rust + MSVC) |

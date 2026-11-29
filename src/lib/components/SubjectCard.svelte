@@ -13,7 +13,7 @@
 	);
 </script>
 
-<Card href="/subjects/{subject.id}" tone={subject.overdue ? 'danger' : 'default'} label={name}>
+<Card href="/subjects/{subject.id}" tone={subject.overdue ? 'danger' : 'default'}>
 	<div class="sc">
 		<div class="top">
 			<span class="icon" class:danger={subject.overdue}>

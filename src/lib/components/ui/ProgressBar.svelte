@@ -1,9 +1,10 @@
 <script lang="ts">
+	/** `label` is required: every progress bar needs an accessible name (WCAG 4.1.2, axe aria-progressbar-name). */
 	let {
 		value = 0,
 		label,
 		tone = 'brand'
-	}: { value?: number; label?: string; tone?: 'brand' | 'success' | 'danger' } = $props();
+	}: { value?: number; label: string; tone?: 'brand' | 'success' | 'danger' } = $props();
 	const pct = $derived(Math.max(0, Math.min(100, Number(value) || 0)));
 </script>
 

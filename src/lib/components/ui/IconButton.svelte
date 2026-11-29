@@ -17,17 +17,22 @@
 		type = 'button',
 		...rest
 	}: Props = $props();
+	// The accessible name comes from the content (hidden label + visible badge), never from an
+	// aria-label that would hide the badge count (WCAG 2.5.3 label in name).
+	const count = $derived(badge > 99 ? '99+' : String(badge));
 </script>
 
 {#if href}
-	<a {href} class="icon-btn {tone}" aria-label={label} title={label}>
+	<a {href} class="icon-btn {tone}" title={label}>
 		{@render children()}
-		{#if badge > 0}<span class="dot num">{badge > 99 ? '99+' : badge}</span>{/if}
+		<span class="visually-hidden">{label}</span>
+		{#if badge > 0}<span class="dot num">{count}</span>{/if}
 	</a>
 {:else}
-	<button {type} class="icon-btn {tone}" aria-label={label} title={label} {...rest}>
+	<button {type} class="icon-btn {tone}" title={label} {...rest}>
 		{@render children()}
-		{#if badge > 0}<span class="dot num">{badge > 99 ? '99+' : badge}</span>{/if}
+		<span class="visually-hidden">{label}</span>
+		{#if badge > 0}<span class="dot num">{count}</span>{/if}
 	</button>
 {/if}
 

@@ -24,7 +24,7 @@
 			{#if lesson.due_at}· {t('deadline.dueAt')}: {fmtDateTime(lesson.due_at)}{/if}
 		</span>
 		{#if lesson.progress && !lesson.progress.completed && lesson.progress.percent > 0}
-			<ProgressBar value={lesson.progress.percent} />
+			<ProgressBar value={lesson.progress.percent} label={t('common.progress')} />
 		{/if}
 	</span>
 	<span class="end">

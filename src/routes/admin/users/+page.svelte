@@ -34,6 +34,8 @@
 		</label>
 		<Select
 			bind:value={role}
+			label={t('admin.roleFilter')}
+			hideLabel
 			placeholder={t('common.all')}
 			options={[
 				{ value: 'student', label: 'student' },

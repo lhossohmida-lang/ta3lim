@@ -144,7 +144,10 @@
 			<div class="center">
 				<Spinner size={32} />
 				<p>{t('games.findingOpponent')}</p>
-				<ProgressBar value={Math.min(100, (waitedMs / 10_000) * 100)} />
+				<ProgressBar
+					value={Math.min(100, (waitedMs / 10_000) * 100)}
+					label={t('games.findingOpponent')}
+				/>
 				<p class="footnote muted">{t('games.vsGhost')}</p>
 			</div>
 		</Card>
@@ -193,7 +196,11 @@
 				{t('games.round')}
 				{round.idx + 1} / {gs.match.rounds}
 			</p>
-			<ProgressBar value={(remaining / total) * 100} tone={remaining < 3000 ? 'danger' : 'brand'} />
+			<ProgressBar
+				value={(remaining / total) * 100}
+				tone={remaining < 3000 ? 'danger' : 'brand'}
+				label={t('games.timeLeft')}
+			/>
 			{#if !started}
 				<Card pad="lg">
 					<div class="center">

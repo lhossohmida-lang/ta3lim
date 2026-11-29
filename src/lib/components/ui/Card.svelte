@@ -7,6 +7,7 @@
 		pad?: 'none' | 'sm' | 'md' | 'lg';
 		children: Snippet;
 		class?: string;
+		/** Only for cards without visible text: an aria-label replaces the content as the accessible name. */
 		label?: string;
 	}
 	let {

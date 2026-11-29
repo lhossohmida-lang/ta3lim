@@ -27,6 +27,10 @@ jobs:
         run: pnpm verify
         env:
           NODE_OPTIONS: --max-old-space-size=4096
+      - name: Production bundle (no demo backend/data, initial JS budget)
+        run: pnpm build && pnpm check:bundle --production
+        env:
+          PUBLIC_BACKEND: supabase
 
   e2e:
     runs-on: ubuntu-latest
@@ -43,8 +47,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: npx playwright install --with-deps chromium
-      - name: E2E (local PGlite backend)
-        run: pnpm test:e2e -- --project=desktop
+      - name: E2E + accessibility (local PGlite backend, desktop and phone)
+        run: pnpm test:e2e
         env:
           PW_CHANNEL: chromium
           PUBLIC_BACKEND: local

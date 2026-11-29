@@ -132,7 +132,10 @@
 		{:else if !q.questions.length}
 			<Card tone="muted"><p class="muted">{t('common.empty')}</p></Card>
 		{:else}
-			<ProgressBar value={(answeredCount / q.questions.length) * 100} />
+			<ProgressBar
+				value={(answeredCount / q.questions.length) * 100}
+				label={t('quiz.answeredProgress')}
+			/>
 		{/if}
 
 		{#each q.questions as question, i (question.id)}

@@ -34,6 +34,8 @@
 	{#if scope === 'week'}
 		<Select
 			bind:value={type}
+			label={t('games.typeFilter')}
+			hideLabel
 			placeholder={t('common.all')}
 			options={GAME_TYPES.map((g) => ({ value: g, label: t(`games.types.${g}`) }))}
 		/>

@@ -2,7 +2,7 @@
 
 الحالات: ⬜ لم يبدأ · 🟨 منفذ، ينقصه تحقق على جهاز حقيقي · ✅ منفذ ومختبر · 🔑 منفذ ويعمل بـ Mock، ينتظر مفتاحاً/حساباً · ⛔ محظور بقيد خارجي (موثق)
 التفاصيل والشروط في `MASTER_PRD.md`. الاختصارات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`, C = `src/lib/components`.
-اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (19) · `tests/e2e/*` (Playwright، 10 سيناريو).
+اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (28) · `tests/e2e/*` (Playwright، 17 سيناريو × حاسوب/هاتف = 33 + فحص اللمس للهاتف فقط، منها 6 للوصول).
 آخر تحديث: 2026-11-29
 
 ## الأساس
@@ -71,6 +71,8 @@
 | PLAT-01/02 | Web + PWA | ✅ | `static/manifest.webmanifest`, icons | e2e |
 | PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link) | APK debug مبني ✅؛ تجربة على الجهاز/المحاكي متبقية |
 | PLAT-05 | Windows | ⛔ | `src-tauri/` | Rust + MSVC غير مثبتين على جهاز التطوير |
+| A11Y-01 | إمكانية الوصول: تباين AA، أسماء العناصر، أهداف لمس 44px، RTL | ✅ | `src/lib/design/tokens.css` (D-035)، `C/ui/{Field,Input,Select,Textarea,ProgressBar,IconButton,Button,Segmented}.svelte`، `.touch` في `src/app.css` (D-036) | `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 AA فاتح/داكن + أهداف اللمس)، `tests/unit/tokens.test.ts` |
+| PERF-01 | حزمة الإنتاج: دون PGlite ولا حسابات تجريبية + JS أولي ≤ 250KB gzip | ✅ | `vite.config.ts` (`stubLocalOnly`)، `src/lib/dev/*`، `scripts/check-bundle.mjs`، `src/service-worker.ts` (دون `.woff` القديمة) | `tests/unit/check-bundle.test.ts`، `pnpm check:bundle --production` (195KB، 3.8MB) في CI و`pnpm release` |
 
 ## التحديثات والنشر
 | ID | الميزة | الحالة | التنفيذ | الاختبارات |
@@ -78,4 +80,4 @@
 | UPD-01 | تحديث Windows | ⛔ | `src-tauri` updater, `src/lib/platform/updater.svelte.ts` | يتطلب بناء Windows + `pnpm keys:tauri` |
 | UPD-02 | تحديث Android | 🟨 | `AppUpdaterPlugin.java`, `updater.svelte.ts`, `domain/version.ts` | `domain.test.ts` (manifests/قرارات)؛ اختبار على جهاز متبقٍ |
 | UPD-03 | تحديث PWA | ✅ | `src/service-worker.ts`, `C/UpdatePrompt.svelte` | e2e (SW نشط) |
-| UPD-04/05 | نشر موحد + تراجع | 🟨 | `scripts/release.mjs`, `scripts/rollback.mjs` | `--dry` محلياً؛ النشر الفعلي يتطلب service role key |
+| UPD-04/05 | نشر موحد + تراجع | 🟨 | `scripts/release.mjs`, `scripts/rollback.mjs` | `release --dry --platforms web --target local` ✅ (zip + `stable-web.json` + فحص الأسرار والحزمة)؛ Android يتطلب keystore؛ النشر الفعلي يتطلب service role key |

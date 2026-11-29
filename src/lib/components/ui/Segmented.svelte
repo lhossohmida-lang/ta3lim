@@ -13,6 +13,7 @@
 		<button
 			type="button"
 			role="tab"
+			class="touch"
 			aria-selected={value === o.value}
 			class:active={value === o.value}
 			onclick={() => {

@@ -29,6 +29,7 @@ export const ar = {
 		back: 'رجوع',
 		retry: 'إعادة المحاولة',
 		loading: 'جارٍ التحميل…',
+		progress: 'التقدم',
 		empty: 'لا يوجد شيء هنا بعد',
 		confirm: 'تأكيد',
 		yes: 'نعم',
@@ -96,8 +97,7 @@ export const ar = {
 		or: 'أو',
 		noAccount: 'ليس لديك حساب؟',
 		haveAccount: 'لديك حساب؟',
-		demoHint:
-			'وضع التجربة المحلي: استعمل admin@demo.local أو teacher@demo.local أو student@demo.local أو free@demo.local وكلمة السر demo12345',
+		demoHint: 'وضع التجربة المحلي: اختر حساباً تجريبياً لملء البيانات',
 		phone: 'رقم الهاتف',
 		phoneHint: 'مثال: 0555123456',
 		sendOtp: 'إرسال الرمز',
@@ -212,6 +212,7 @@ export const ar = {
 		question: 'السؤال',
 		answered: 'أُجيب',
 		unanswered: 'دون إجابة',
+		answeredProgress: 'الأسئلة المجاب عنها',
 		queuedOffline: 'حُفظت إجاباتك وستُرسل عند عودة الاتصال',
 		attempts: 'محاولاتك',
 		confirmSubmit: 'هل تريد تسليم إجاباتك؟ لن تستطيع تعديلها.'
@@ -354,6 +355,8 @@ export const ar = {
 		memorize: 'احفظ الرموز…',
 		getReady: 'استعد…',
 		waitingRound: 'انتظر الجولة التالية',
+		timeLeft: 'الوقت المتبقي',
+		typeFilter: 'نوع اللعبة',
 		matches: 'مباراة',
 		history: 'آخر المباريات',
 		types: {
@@ -500,6 +503,7 @@ export const ar = {
 		editProfile: 'بطاقتي'
 	},
 	admin: {
+		roleFilter: 'الدور',
 		dashboard: 'لوحة المدير',
 		subjects: 'المواد',
 		teachers: 'الأساتذة',

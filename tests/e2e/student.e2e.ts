@@ -55,3 +55,10 @@ test('free student sees locked content and the payment instructions', async ({ p
 	await expect(page.getByText('00799999 0000000000 00')).toBeVisible();
 	await expect(page.getByText('قيد المراجعة').first()).toBeVisible(); // seeded pending receipt
 });
+
+test('local demo build: a demo account button fills the login form', async ({ page }) => {
+	await page.goto('/login');
+	await page.getByRole('button', { name: 'teacher', exact: true }).click();
+	await expect(page.getByLabel('البريد الإلكتروني')).toHaveValue('teacher@demo.local');
+	await expect(page.getByLabel('كلمة السر')).toHaveValue('demo12345');
+});

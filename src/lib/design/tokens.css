@@ -1,4 +1,6 @@
-/* Ta3lim design tokens — single source of truth (docs/project/DESIGN_SYSTEM.md). */
+/* Ta3lim design tokens — single source of truth (docs/project/DESIGN_SYSTEM.md).
+ * Every text colour reaches WCAG AA (≥ 4.5:1) on every surface of its theme (D-035); --c-accent is a
+ * fill/decoration colour, text and icons on light backgrounds use --c-accent-text. */
 :root {
 	color-scheme: light;
 	--c-bg: #fafaf9;
@@ -7,21 +9,22 @@
 	--c-surface-3: #ebebe7;
 	--c-border: #e6e5e1;
 	--c-text: #1a1a18;
-	--c-text-2: #5c5b56;
-	--c-text-3: #8e8d87;
-	--c-brand: #0f7b66;
+	--c-text-2: #52514c;
+	--c-text-3: #696864;
+	--c-brand: #0e7662;
 	--c-brand-strong: #0b5f4f;
 	--c-brand-soft: #e6f3ef;
 	--c-on-brand: #ffffff;
 	--c-accent: #d99a2b;
+	--c-accent-text: #89611b;
 	--c-accent-soft: #fbf1dd;
-	--c-danger: #d2352b;
+	--c-danger: #c33128;
 	--c-danger-soft: #fcebea;
-	--c-warning: #b86e00;
+	--c-warning: #975a00;
 	--c-warning-soft: #fdf1dc;
-	--c-success: #1e8a4c;
+	--c-success: #1a7842;
 	--c-success-soft: #e5f4ea;
-	--c-live: #e5484d;
+	--c-live: #d04246;
 	--c-focus: #2d7ff9;
 	--c-overlay: rgb(10 10 9 / 0.45);
 
@@ -77,12 +80,13 @@
 	--c-border: #2a2a27;
 	--c-text: #f4f4f2;
 	--c-text-2: #a9a8a2;
-	--c-text-3: #76756f;
+	--c-text-3: #94938f;
 	--c-brand: #34b89a;
 	--c-brand-strong: #5fd0b5;
 	--c-brand-soft: #12302a;
 	--c-on-brand: #04130f;
 	--c-accent: #e8b04e;
+	--c-accent-text: #e8b04e;
 	--c-accent-soft: #33270f;
 	--c-danger: #f0645a;
 	--c-danger-soft: #3a1715;
@@ -90,7 +94,7 @@
 	--c-warning-soft: #33240c;
 	--c-success: #4cc27f;
 	--c-success-soft: #10291b;
-	--c-live: #ff6369;
+	--c-live: #d04246;
 	--c-focus: #5a9bff;
 	--c-overlay: rgb(0 0 0 / 0.6);
 	--shadow-1: none;

@@ -163,6 +163,8 @@
 						<input
 							bind:this={fileInput}
 							class="visually-hidden"
+							tabindex="-1"
+							aria-hidden="true"
 							type="file"
 							accept="image/*,application/pdf"
 							onchange={(e) => (file = e.currentTarget.files?.[0] ?? null)}
@@ -181,7 +183,10 @@
 						/>
 						<Input label={t('sub.payerName')} bind:value={payer} />
 						<Input label={t('sub.txRef')} ltr bind:value={txRef} hint={t('common.optional')} />
-						{#if busy && progress}<ProgressBar value={progress} />{/if}
+						{#if busy && progress}<ProgressBar
+								value={progress}
+								label={t('teacher.uploading')}
+							/>{/if}
 						<Button size="lg" loading={busy} disabled={!file || !Number(amount)} onclick={submit}>
 							{t('common.send')}
 						</Button>

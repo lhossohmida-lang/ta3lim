@@ -81,6 +81,7 @@ Screen (.svelte) ──> services/lessons.ts ──> driver.db.select / rpc ─�
 المشغل المحلي (`local`) يشغّل **نفس ملفات migrations** في PGlite (Postgres WASM) داخل المتصفح،
 ويحاكي `auth.uid()` و`auth.jwt()` عبر `set_config('request.jwt.claims')` و`SET ROLE authenticated`.
 النتيجة: قواعد العمل والصلاحيات واحدة في التطوير والإنتاج، ويمكن تجربة التطبيق كاملاً دون أي مفتاح.
+بناء الإنتاج (`PUBLIC_BACKEND=supabase`) لا يحتوي المشغل المحلي ولا `src/lib/dev/*` ولا seed التجريبي: plugin في `vite.config.ts` يستبدلها بوحدات فارغة (D-032، D-034).
 
 ## 4. تدفقات البيانات الأساسية
 

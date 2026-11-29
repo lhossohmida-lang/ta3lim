@@ -2,7 +2,9 @@
 	import type { HTMLSelectAttributes } from 'svelte/elements';
 	import Field from './Field.svelte';
 	interface Props extends Omit<HTMLSelectAttributes, 'value'> {
-		label?: string;
+		/** required: every form control needs an accessible name (WCAG 1.3.1 / 4.1.2) */
+		label: string;
+		hideLabel?: boolean;
 		hint?: string;
 		value?: string | number | null;
 		options: { value: string | number; label: string }[];
@@ -10,6 +12,7 @@
 	}
 	let {
 		label,
+		hideLabel = false,
 		hint,
 		value = $bindable(''),
 		options,
@@ -19,7 +22,7 @@
 	}: Props = $props();
 </script>
 
-<Field {label} {hint} {id}>
+<Field {label} {hideLabel} {hint} {id}>
 	<select {id} bind:value {...rest}>
 		{#if placeholder !== undefined}<option value="">{placeholder}</option>{/if}
 		{#each options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}

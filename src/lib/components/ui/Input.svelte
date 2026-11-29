@@ -2,7 +2,9 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import Field from './Field.svelte';
 	interface Props extends Omit<HTMLInputAttributes, 'value'> {
-		label?: string;
+		/** required: every form control needs an accessible name (WCAG 1.3.1 / 4.1.2) */
+		label: string;
+		hideLabel?: boolean;
 		hint?: string;
 		error?: string | null;
 		value?: string | number | null;
@@ -10,6 +12,7 @@
 	}
 	let {
 		label,
+		hideLabel = false,
 		hint,
 		error,
 		value = $bindable(''),
@@ -19,7 +22,7 @@
 	}: Props = $props();
 </script>
 
-<Field {label} {hint} {error} {id}>
+<Field {label} {hideLabel} {hint} {error} {id}>
 	<input {id} bind:value class:ltr class:invalid={!!error} aria-invalid={!!error} {...rest} />
 </Field>
 

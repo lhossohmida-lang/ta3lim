@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 /**
- * E2E against the production build served by `vite preview`, using the LOCAL backend
+ * E2E against the production build served by `scripts/serve-static.mjs` (D-033), using the LOCAL backend
  * (PGlite in the browser running the real migrations + dev seed) — no keys required.
  * Uses the installed Google Chrome (channel) to avoid downloading browsers.
  */

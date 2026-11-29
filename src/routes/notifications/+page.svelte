@@ -14,6 +14,7 @@
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
+	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import ErrorState from '#lib/components/ui/ErrorState.svelte';
@@ -49,9 +50,9 @@
 	<PageHeader title={t('notif.title')}>
 		{#snippet actions()}
 			<Button size="sm" variant="ghost" onclick={markAll}>{t('notif.markAll')}</Button>
-			<Button size="sm" variant="ghost" href="/settings/notifications">
-				{#snippet icon()}<Settings2 size={16} />{/snippet}
-			</Button>
+			<IconButton label={t('settings.notifications')} href="/settings/notifications">
+				<Settings2 size={20} />
+			</IconButton>
 		{/snippet}
 	</PageHeader>
 	{#if list.loading && !list.data}

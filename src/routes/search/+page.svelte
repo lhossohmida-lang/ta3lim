@@ -94,6 +94,8 @@
 	{/if}
 	<Select
 		bind:value={subject}
+		label={t('bank.subject')}
+		hideLabel
 		placeholder={t('common.all')}
 		options={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name_ar }))}
 		onchange={() => q && run(q, false)}

@@ -25,7 +25,7 @@
 	import { session } from '#lib/stores/session.svelte.ts';
 	import { toasts } from '#lib/stores/toasts.svelte.ts';
 	import { api } from '#lib/services/api.ts';
-	import { isLocalBackend } from '#lib/services/backend.ts';
+	import { backend, isLocalBackend } from '#lib/services/backend.ts';
 	import { action } from '#lib/stores/query.svelte.ts';
 	import type { Locale } from '#lib/i18n/index.svelte.ts';
 
@@ -46,8 +46,7 @@
 
 	async function resetLocal() {
 		if (!confirm(t('settings.resetLocal') + '?')) return;
-		const { resetLocalDatabase } = await import('#lib/services/driver/local/engine.ts');
-		await resetLocalDatabase();
+		await (await backend()).reset?.();
 		localStorage.removeItem('ta3lim.local.session');
 		location.assign('/');
 	}

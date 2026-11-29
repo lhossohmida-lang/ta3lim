@@ -163,6 +163,7 @@
 			</div>
 			<ProgressBar
 				value={j.progress}
+				label={t('teacher.uploading')}
 				tone={j.status === 'error' ? 'danger' : j.status === 'done' ? 'success' : 'brand'}
 			/>
 			{#if j.error}<p class="footnote err">{j.error}</p>{/if}

@@ -44,7 +44,7 @@
 	}
 	.accent {
 		background: var(--c-accent-soft);
-		color: var(--c-accent);
+		color: var(--c-accent-text);
 	}
 	.pulse {
 		animation: pulse 1.6s ease-in-out infinite;

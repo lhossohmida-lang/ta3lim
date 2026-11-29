@@ -34,7 +34,10 @@
 			{#if updater.size && updater.phase === 'available'}<span class="footnote muted">
 					{t('update.size')}: {fmtBytes(updater.size)}
 				</span>{/if}
-			{#if updater.phase === 'downloading'}<ProgressBar value={updater.progress} />{/if}
+			{#if updater.phase === 'downloading'}<ProgressBar
+					value={updater.progress}
+					label={t('update.downloading')}
+				/>{/if}
 		</div>
 		{#if updater.phase !== 'downloading' && updater.phase !== 'installing'}
 			<Button size="sm" onclick={() => updater.install()}>{t('update.install')}</Button>

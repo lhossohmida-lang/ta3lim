@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AuthLayout from '#lib/components/AuthLayout.svelte';
 	import GoogleButton from '#lib/components/GoogleButton.svelte';
+	import DemoAccounts from '#lib/dev/DemoAccounts.svelte';
 	import Input from '#lib/components/ui/Input.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import { t, errorMessage } from '#lib/i18n/index.svelte.ts';
@@ -27,11 +28,6 @@
 			busy = false;
 		}
 	}
-
-	function demo(user: string) {
-		email = `${user}@demo.local`;
-		password = 'demo12345';
-	}
 </script>
 
 <AuthLayout title={t('auth.login')}>
@@ -57,22 +53,19 @@
 		<Button type="submit" size="lg" block loading={busy} disabled={!email || !password}>
 			{t('auth.login')}
 		</Button>
-		<a class="forgot footnote" href="/recover">{t('auth.forgot')}</a>
+		<a class="forgot footnote touch" href="/recover">{t('auth.forgot')}</a>
 	</form>
 
 	{#if !isLocalBackend}
 		<div class="or"><span>{t('auth.or')}</span></div>
 		<GoogleButton />
 	{:else}
-		<div class="demo">
-			<p class="footnote muted">{t('auth.demoHint')}</p>
-			<div class="row wrap">
-				<Button size="sm" variant="secondary" onclick={() => demo('student')}>student</Button>
-				<Button size="sm" variant="secondary" onclick={() => demo('free')}>free</Button>
-				<Button size="sm" variant="secondary" onclick={() => demo('teacher')}>teacher</Button>
-				<Button size="sm" variant="secondary" onclick={() => demo('admin')}>admin</Button>
-			</div>
-		</div>
+		<DemoAccounts
+			onpick={(demoEmail, demoPassword) => {
+				email = demoEmail;
+				password = demoPassword;
+			}}
+		/>
 	{/if}
 
 	{#snippet footer()}
@@ -100,13 +93,5 @@
 		content: '';
 		flex: 1;
 		border-block-start: 1px solid var(--c-border);
-	}
-	.demo {
-		display: flex;
-		flex-direction: column;
-		gap: var(--s-3);
-		padding: var(--s-4);
-		border-radius: var(--r-md);
-		background: var(--c-surface-2);
 	}
 </style>

@@ -95,6 +95,7 @@ step('build web bundle (PUBLIC_BACKEND=supabase)');
 sh('pnpm', ['build'], { env: { ...process.env, PUBLIC_BACKEND: 'supabase' } });
 rmSync(join(root, 'build', 'demo'), { recursive: true, force: true }); // demo files never ship
 scanForSecrets(join(root, 'build'));
+sh('node', ['scripts/check-bundle.mjs', '--production']); // no PGlite/demo data, JS budget
 mkdirSync(out, { recursive: true });
 
 const artifacts = [];

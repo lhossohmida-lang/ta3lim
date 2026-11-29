@@ -11,6 +11,7 @@ import type {
 } from '../types';
 import { ApiError, toApiError } from '../types';
 import {
+	resetLocalDatabase,
 	asCaller,
 	columnTypes,
 	functionArgTypes,
@@ -497,4 +498,12 @@ export async function runLocalJobs(): Promise<void> {
 	fire();
 }
 
-export const localBackend: Backend = { kind: 'local', auth, db, files, realtime, functions };
+export const localBackend: Backend = {
+	kind: 'local',
+	auth,
+	db,
+	files,
+	realtime,
+	functions,
+	reset: resetLocalDatabase
+};

@@ -13,19 +13,31 @@
 
 <div class="auth">
 	<div class="panel enter">
-		<a class="brand" href="/welcome"><span class="logo">ت</span><span>{t('app.name')}</span></a>
+		<a class="brand touch" href="/welcome">
+			<span class="logo">ت</span><span>{t('app.name')}</span>
+		</a>
 		<div class="head">
 			<h1>{title}</h1>
 			{#if subtitle}<p class="muted">{subtitle}</p>{/if}
 		</div>
 		{@render children()}
-		{#if footer}<div class="foot">{@render footer()}</div>{/if}
+		{#if footer}<p class="foot">{@render footer()}</p>{/if}
 	</div>
 	<div class="lang">
-		<button type="button" class:active={i18n.locale === 'ar'} onclick={() => i18n.set('ar')}>
+		<button
+			type="button"
+			class="touch"
+			class:active={i18n.locale === 'ar'}
+			onclick={() => i18n.set('ar')}
+		>
 			العربية
 		</button>
-		<button type="button" class:active={i18n.locale === 'fr'} onclick={() => i18n.set('fr')}>
+		<button
+			type="button"
+			class="touch"
+			class:active={i18n.locale === 'fr'}
+			onclick={() => i18n.set('fr')}
+		>
 			Français
 		</button>
 	</div>

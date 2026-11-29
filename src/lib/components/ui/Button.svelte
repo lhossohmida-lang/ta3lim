@@ -27,14 +27,14 @@
 </script>
 
 {#if href}
-	<a {href} class="btn {variant} {size}" class:block aria-disabled={disabled || loading}>
+	<a {href} class="btn touch {variant} {size}" class:block aria-disabled={disabled || loading}>
 		{#if loading}<Spinner size={16} />{:else if icon}{@render icon()}{/if}
 		{#if children}<span>{@render children()}</span>{/if}
 	</a>
 {:else}
 	<button
 		{type}
-		class="btn {variant} {size}"
+		class="btn touch {variant} {size}"
 		class:block
 		disabled={disabled || loading}
 		aria-busy={loading}

@@ -2,12 +2,15 @@
 	import type { Snippet } from 'svelte';
 	let {
 		label,
+		hideLabel = false,
 		hint,
 		error,
 		id,
 		children
 	}: {
 		label?: string;
+		/** keep the label for assistive technologies but hide it visually (filters, search boxes) */
+		hideLabel?: boolean;
 		hint?: string;
 		error?: string | null;
 		id?: string | null;
@@ -16,7 +19,7 @@
 </script>
 
 <div class="field">
-	{#if label}<label for={id ?? undefined}>{label}</label>{/if}
+	{#if label}<label for={id ?? undefined} class:visually-hidden={hideLabel}>{label}</label>{/if}
 	{@render children()}
 	{#if error}
 		<p class="error" role="alert">{error}</p>

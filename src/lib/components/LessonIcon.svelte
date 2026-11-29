@@ -33,6 +33,6 @@
 	.qcm,
 	.paper_exam {
 		background: var(--c-accent-soft);
-		color: var(--c-accent);
+		color: var(--c-accent-text);
 	}
 </style>

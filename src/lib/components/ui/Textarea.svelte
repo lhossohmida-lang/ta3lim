@@ -2,13 +2,16 @@
 	import type { HTMLTextareaAttributes } from 'svelte/elements';
 	import Field from './Field.svelte';
 	interface Props extends Omit<HTMLTextareaAttributes, 'value'> {
-		label?: string;
+		/** required: every form control needs an accessible name (WCAG 1.3.1 / 4.1.2) */
+		label: string;
+		hideLabel?: boolean;
 		hint?: string;
 		error?: string | null;
 		value?: string | null;
 	}
 	let {
 		label,
+		hideLabel = false,
 		hint,
 		error,
 		value = $bindable(''),
@@ -18,7 +21,7 @@
 	}: Props = $props();
 </script>
 
-<Field {label} {hint} {error} {id}>
+<Field {label} {hideLabel} {hint} {error} {id}>
 	<textarea {id} bind:value {rows} aria-invalid={!!error} {...rest}></textarea>
 </Field>
 
