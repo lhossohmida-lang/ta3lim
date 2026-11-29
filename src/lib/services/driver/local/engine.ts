@@ -4,26 +4,6 @@
  * NEVER used in production builds (PUBLIC_BACKEND=supabase).
  */
 import { PGlite, types, type Transaction } from '@electric-sql/pglite';
-import { pg_trgm as pgTrgmBundle } from '@electric-sql/pglite/contrib/pg_trgm';
-import type { Extension } from '@electric-sql/pglite';
-
-/**
- * pg_trgm loaded from /pglite/pg_trgm.tar.gz.bin (copied by `pnpm icons`): a `.gz` URL makes many
- * static servers add `Content-Encoding: gzip`, which breaks PGlite's own gunzip (worst under the SW).
- */
-const pg_trgm: Extension = {
-	name: 'pg_trgm',
-	setup: async (pg, opts) => {
-		const r = await pgTrgmBundle.setup(pg, opts);
-		return {
-			...r,
-			bundlePath: new URL(
-				'/pglite/pg_trgm.tar.gz.bin',
-				globalThis.location?.origin ?? 'http://localhost'
-			)
-		};
-	}
-};
 import bootstrapSql from '../../../../../supabase/local/bootstrap.sql?raw';
 import seedSql from '../../../../../supabase/seed/dev_seed.sql?raw';
 
@@ -41,7 +21,8 @@ export interface Claims {
 	email?: string | null;
 }
 
-const DATA_DIR = 'idb://ta3lim-local-v1';
+// v2: local DBs are created without pg_trgm (see DECISIONS.md D-029)
+const DATA_DIR = 'idb://ta3lim-local-v2';
 let instance: Promise<PGlite> | null = null;
 
 function isoTimestamp(v: string): string {
@@ -54,9 +35,10 @@ function isoTimestamp(v: string): string {
 
 async function open(): Promise<PGlite> {
 	const pg = await PGlite.create(DATA_DIR, {
-		extensions: { pg_trgm },
-		// fast path: reads/writes don't wait for IndexedDB; mutations call flush() explicitly (see index.ts)
-		relaxedDurability: true,
+		// pg_trgm is optional (guarded in migrations); not loaded locally to avoid fetching an extension bundle
+		// strict durability: PGlite persists to IndexedDB (serialized) before each query resolves, so a
+		// reload never loses a write. Manual syncToFs() calls are NOT used: overlapping syncs throw ErrnoError.
+		relaxedDurability: false,
 		parsers: {
 			[types.TIMESTAMPTZ]: isoTimestamp,
 			[types.TIMESTAMP]: isoTimestamp,
@@ -85,8 +67,6 @@ async function open(): Promise<PGlite> {
 		.sort((a, b) => a.name.localeCompare(b.name));
 	for (const m of ordered) if (!done.has(m.name)) await step(m.name, m.sql);
 	if (!done.has('seed')) await step('seed', seedSql);
-	await pg.syncToFs();
-	if (typeof window !== 'undefined') window.addEventListener('pagehide', () => void pg.syncToFs());
 	return pg;
 }
 
@@ -108,12 +88,6 @@ export async function asCaller<T>(claims: Claims, fn: (tx: Transaction) => Promi
 		await tx.exec(`set local role ${claims.role}`);
 		return fn(tx);
 	});
-}
-
-/** Persist pending writes to IndexedDB before resolving (a reload/navigation must never lose data). */
-export async function flush(): Promise<void> {
-	const pg = await engine();
-	await pg.syncToFs();
 }
 
 /** Superuser access (local auth emulation only). */
@@ -176,7 +150,7 @@ export async function resetLocalDatabase(): Promise<void> {
 	await pg?.close();
 	instance = null;
 	await new Promise<void>((resolve) => {
-		const req = indexedDB.deleteDatabase('/pglite/ta3lim-local-v1');
+		const req = indexedDB.deleteDatabase('/pglite/ta3lim-local-v2');
 		req.onsuccess = req.onerror = req.onblocked = () => resolve();
 	});
 }

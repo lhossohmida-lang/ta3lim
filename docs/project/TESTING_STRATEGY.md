@@ -10,7 +10,7 @@
 | Lint | ESLint (+ قاعدة منع `left/right` في CSS عبر stylelint-like فحص) | `pnpm lint` | الجودة، RTL |
 | الوحدة | Vitest | `tests/unit/` | `src/lib/domain/*` (آجال، اشتراك، فلترة، إصدارات، manifest)، التشفير، الطابور، i18n |
 | قاعدة البيانات / التكامل | Vitest + **PGlite** | `tests/db/` | تطبيق كل migrations على Postgres حقيقي (WASM)، ثم اختبار RLS وRPC لكل دور |
-| الواجهات (E2E) | Playwright + المشغل المحلي | `tests/e2e/` | تدفقات كل دور على 390×844 و1366×768، RTL، الوضع الليلي |
+| الواجهات (E2E) | Playwright + المشغل المحلي على `build/` عبر `scripts/serve-static.mjs` (Chrome المثبت) | `tests/e2e/` | تدفقات كل دور على 390×844 و1366×800، RTL، دون اتصال |
 | الأمان | `tests/db/rls.test.ts` + `tests/db/security.test.ts` | — | استدعاء كل جدول/RPC بدور غير مصرح ⇐ يجب الرفض |
 | دون إنترنت | Playwright `context.setOffline(true)` + `tests/unit/outbox.test.ts` | — | فتح التطبيق، المحتوى المحمل، الطابور، المزامنة |
 | الأداء | Lighthouse CI (يدوي حالياً) + حجم الحزمة في `pnpm build` | — | أول عرض، حجم JS |

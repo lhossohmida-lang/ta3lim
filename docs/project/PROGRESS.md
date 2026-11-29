@@ -10,9 +10,9 @@
 | 2 — الأنظمة التعليمية | 🟨 واجهات التلميذ منجزة؛ واجهات الأستاذ قيد التنفيذ |
 | 3 — الاشتراكات والإدارة | 🟨 القاعدة + واجهة الاشتراك منجزة؛ لوحة المدير قيد التنفيذ |
 | 4 — التفاعل | 🟨 القاعدة + واجهات اللايف/الدردشة/الألعاب/البنك/البحث منجزة |
-| 5 — الحماية والمنصات | ⬜ |
-| 6 — التحديثات والنشر | ⬜ |
-| 7 — الاختبار النهائي | ⬜ |
+| 5 — الحماية والمنصات | 🟨 Web/PWA/دون اتصال ✅، Android APK مبني، TV مُتحقق في المتصفح؛ Windows محظور (Rust) |
+| 6 — التحديثات والنشر | 🟨 السكربتات والـ manifests جاهزة؛ النشر الفعلي ينتظر مفاتيح Supabase |
+| 7 — الاختبار النهائي | 🟨 e2e 20/20 (هاتف + حاسوب)؛ ينقص الاختبار على أجهزة حقيقية |
 
 ## ما اكتمل
 - فحص البيئة: المجلد فارغ، المستودع البعيد فارغ. متوفر: Node 24، pnpm 11، Git، Android SDK (36) + JDK 21 (Android Studio JBR).
@@ -31,13 +31,19 @@
 - السكربتات: `db-push`, `db-backup`, `keys:android`, `keys:tauri`, `release`, `rollback`, `lint-rtl`, `gradle`, `icons`.
 - `pnpm verify` ناجح: typecheck 0 أخطاء، lint + RTL lint ناجح، 65 اختباراً ناجحاً (46 DB + 19 وحدة).
 
-## لم يبدأ / متبقٍ
-1. اختبارات e2e (Playwright) لسيناريوهات `TESTING_STRATEGY.md §4`.
-2. تحديث `FEATURES.md` (الحالات ⇐ ✅/🔑) و`DECISIONS.md` (D-026 fallback index.html، D-027 Gradle محلي، D-028 ESLint غير type-aware).
-3. فحص بصري للشاشات في المتصفح (أستاذ/مدير/هاتف/TV `?tv=1`).
-4. تطبيق migrations على Supabase (`pnpm db:push`) — ينتظر `SUPABASE_DB_URL`.
-5. بناء APK release (`pnpm keys:android` ثم `pnpm android:build`).
-6. دفع الـ commits إلى GitHub عند توفر الاتصال (`git push -u origin main`).
+## اكتمل في الجلسة الثانية (2026-11-29)
+- e2e Playwright: 10 سيناريوهات × (حاسوب 1366 + هاتف 390) = **20/20 ناجحة** — التلميذ (الرئيسية، QCM، فيديو + علامة مائية)، المجاني (قفل المحتوى، تعليمات الدفع)، المدير (MFA + قبول وصل ⇐ تفعيل اشتراك + إشعار)، الأستاذ (فصل + درس QCM)، حراسة المسارات، الألعاب ضد الشبح، فتح التطبيق دون اتصال، تبديل الفرنسية/RTL.
+- إصلاحات اكتشفتها e2e: تحديث SW الأول كان يعيد تحميل الصفحة؛ precache يتحمل الملفات المفقودة ولا يخزن إلا 200؛ متانة PGlite المحلي (D-030)؛ المشغل المحلي دون pg_trgm (D-029)؛ خادم ثابت للاختبار (`scripts/serve-static.mjs`).
+- CI: `.github/workflows/ci.yml` (verify + e2e).
+- README جذري، FEATURES.md محدث، قرارات D-026..D-031.
+- الدفع إلى GitHub يعمل الآن.
+
+## متبقٍ
+1. اختبار APK على جهاز/محاكي Android حقيقي (لا توجد system images على هذا الجهاز) + Android TV.
+2. بناء Windows (تثبيت Rust + Visual Studio Build Tools) ثم `pnpm keys:tauri` و`pnpm tauri:build`.
+3. تطبيق migrations على Supabase (`pnpm db:push`) ثم تجربة المشغل الحقيقي (`PUBLIC_BACKEND=supabase`).
+4. مفاتيح الخدمات الخارجية (الجدول أدناه) لتفعيل Push وAI والبث الحقيقي وGoogle وOTP.
+5. إصدار أول عبر `pnpm release` (يتطلب keystore + service role key).
 
 ## الأخطاء المعروفة
 - github.com غير قابل للوصول من هذه الشبكة (المنفذ 443): الدفع إلى GitHub وتنزيل Gradle من GitHub يفشلان. الحل المؤقت: Gradle 9.3.1 المخزن محلياً.
@@ -58,6 +64,8 @@
 | 2026-11-29 | `pnpm verify` | ✅ check 0 أخطاء · lint ✅ · 65/65 اختبار |
 | 2026-11-29 | `node scripts/gradle.mjs assembleDebug` | ✅ app-debug.apk (13.8 MB) |
 | 2026-11-29 | `pnpm build` | ✅ build/ (SPA + SW + manifest) |
+| 2026-11-29 | `pnpm test:e2e` | ✅ 20/20 (desktop + mobile) |
+| 2026-11-29 | `pnpm verify` | ✅ 0 أخطاء · 0 تحذيرات · 65/65 |
 
 ## الخطوة التالية المحددة
-كتابة `tests/e2e/*.e2e.ts` (Playwright، المشغل المحلي) لسيناريوهات التلميذ/الأستاذ/المدير، ثم تحديث FEATURES.md وDECISIONS.md، ثم فحص الشاشات بصرياً.
+عند توفر `SUPABASE_DB_URL` في `.env.local`: `pnpm db:push -- --dry` ثم `pnpm db:push`، ثم تشغيل التطبيق بـ `PUBLIC_BACKEND=supabase` والتحقق من تسجيل الدخول والرئيسية. قبل ذلك (لا يحتاج مفاتيح): تحسينات الوصول (a11y) ومراجعة أداء حجم الحزمة (`pnpm build` + تقسيم PGlite/pdf.js) وتجربة `pnpm release -- --dry --platforms web,android --target local`.

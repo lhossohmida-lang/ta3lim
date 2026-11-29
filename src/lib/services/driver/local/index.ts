@@ -13,7 +13,6 @@ import { ApiError, toApiError } from '../types';
 import {
 	asCaller,
 	columnTypes,
-	flush,
 	functionArgTypes,
 	ident,
 	raw,
@@ -76,7 +75,6 @@ async function createSession(userId: string, email: string | null): Promise<Sess
 	);
 	await raw(`update auth.users set last_sign_in_at = now() where id = $1`, [userId]);
 	const s: Session = { userId, email, sessionId: row.id, aal: 'aal1', accessToken: null };
-	await flush();
 	setSession(s);
 	return s;
 }
@@ -182,7 +180,6 @@ const auth: AuthDriver = {
 		if (code !== '123456') throw new ApiError('INVALID_OTP');
 		await raw(`update auth.local_mfa set verified = true where user_id = $1`, [current.userId]);
 		await raw(`update auth.sessions set aal = 'aal2' where id = $1`, [current.sessionId]);
-		await flush();
 		setSession({ ...current, aal: 'aal2' });
 	}
 };
@@ -253,7 +250,6 @@ async function run<T>(fn: () => Promise<T>, mutates: boolean): Promise<T> {
 	try {
 		const r = await fn();
 		if (mutates) {
-			await flush();
 			fire();
 		}
 		return r;

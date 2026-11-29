@@ -27,7 +27,7 @@ export default defineConfig({
 		{ name: 'mobile', use: { viewport: { width: 390, height: 844 }, hasTouch: true } }
 	],
 	webServer: {
-		command: 'pnpm build && pnpm preview --port 4173 --strictPort',
+		command: 'pnpm build && node scripts/serve-static.mjs build 4173',
 		port: 4173,
 		reuseExistingServer: true,
 		timeout: 240_000,

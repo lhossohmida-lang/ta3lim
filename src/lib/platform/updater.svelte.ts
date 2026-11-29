@@ -50,6 +50,7 @@ class Updater {
 	dismissed = $state(false);
 
 	private swReg: ServiceWorkerRegistration | null = null;
+	private updateRequested = false;
 	private android: { plugin: AppUpdaterPlugin; manifest: AndroidManifest; path?: string } | null =
 		null;
 	private tauriUpdate: {
@@ -86,10 +87,11 @@ class Updater {
 			reg.addEventListener('updatefound', () => {
 				reg.installing?.addEventListener('statechange', onWaiting);
 			});
-			let reloaded = false;
+			// Reload only after the user accepted an update (SKIP_WAITING). The very first install also
+			// fires controllerchange (clients.claim) and must NOT reload the page mid-use.
 			navigator.serviceWorker.addEventListener('controllerchange', () => {
-				if (reloaded) return;
-				reloaded = true;
+				if (!this.updateRequested) return;
+				this.updateRequested = false;
 				location.reload();
 			});
 			document.addEventListener(
@@ -167,6 +169,7 @@ class Updater {
 		this.error = null;
 		try {
 			if (this.phase === 'ready' && this.swReg?.waiting) {
+				this.updateRequested = true;
 				this.swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
 				return;
 			}
