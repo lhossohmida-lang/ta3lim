@@ -25,7 +25,7 @@
 	import VideoPlayer from '#lib/components/lesson/VideoPlayer.svelte';
 	import PdfViewer from '#lib/components/lesson/PdfViewer.svelte';
 	import ImageGallery from '#lib/components/lesson/ImageGallery.svelte';
-	import { t, fmtDateTime, fmtBytes, i18n } from '#lib/i18n/index.svelte.ts';
+	import { t, errorMessage, fmtDateTime, fmtBytes, i18n } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { backend } from '#lib/services/backend.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -75,9 +75,16 @@
 			for (const a of d.assets.length ? d.assets : offlineAssets(offline)) {
 				try {
 					if (offline?.assets.some((x) => x.id === a.id)) {
-						next[a.id] = await openAsset(d.lesson.id, a.id);
-						created.push(next[a.id]);
-					} else if (d.access && /^https:\/\//.test(a.path)) {
+						try {
+							next[a.id] = await openAsset(d.lesson.id, a.id);
+							created.push(next[a.id]);
+							continue;
+						} catch (e) {
+							// an expired copy still streams while online with access; offline it stays locked
+							if (!(d.access && navigator.onLine)) throw e;
+						}
+					}
+					if (d.access && /^https:\/\//.test(a.path)) {
 						next[a.id] = a.path; // provider-hosted media (e.g. live replay HLS)
 					} else if (d.access) {
 						const b = await backend();
@@ -390,7 +397,7 @@
 				/>{/if}
 		{/if}
 
-		{#if urlError}<p class="footnote muted">⚠︎ {urlError}</p>{/if}
+		{#if urlError}<p class="footnote muted" role="alert">⚠︎ {errorMessage(urlError)}</p>{/if}
 
 		{#if d.siblings.length > 1}
 			<section class="stack">

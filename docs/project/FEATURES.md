@@ -2,7 +2,7 @@
 
 الحالات: ⬜ لم يبدأ · 🟨 منفذ، ينقصه تحقق على جهاز حقيقي · ✅ منفذ ومختبر · 🔑 منفذ ويعمل بـ Mock، ينتظر مفتاحاً/حساباً · ⛔ محظور بقيد خارجي (موثق)
 التفاصيل والشروط في `MASTER_PRD.md`. الاختصارات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`, C = `src/lib/components`.
-اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (34) · `tests/e2e/*` (Playwright، 21 سيناريو: 12 وظيفية + 7 للوصول + 2 للتلفاز؛ 38 تشغيلاً على الحاسوب والهاتف، بعضها لمقاس واحد فقط).
+اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (34) · `tests/e2e/*` (Playwright، 22 سيناريو: 13 وظيفية + 7 للوصول + 2 للتلفاز؛ 39 تشغيلاً على الحاسوب والهاتف، بعضها لمقاس واحد فقط).
 آخر تحديث: 2026-11-29
 
 ## الأساس
@@ -66,7 +66,7 @@
 |----|--------|--------|---------|-----------|
 | PROT-01 | علامة مائية متحركة | ✅ | `C/Watermark.svelte` | e2e |
 | PROT-02 | منع الالتقاط | 🟨 | `SecureScreenPlugin.java`, Tauri `contentProtected` | يتطلب تجربة على جهاز Android/Windows |
-| PROT-03..05 | تحميل مشفر + رخصة + قفل | ✅ | `src/lib/offline/downloads.ts`, `crypto.ts`, SQL `issue_offline_license` | `tests/unit/offline.test.ts`, `domain.test.ts` |
+| PROT-03..05 | تحميل مشفر + رخصة + قفل | ✅ | `src/lib/offline/downloads.ts`, `crypto.ts`, SQL `issue_offline_license`, R `lessons/[id]`, `downloads` | `tests/unit/offline.test.ts`, `domain.test.ts`، `tests/e2e/downloads.e2e.ts` (التشفير على القرص، الفتح دون اتصال، القفل عند الانتهاء، البث عبر الشبكة لنسخة منتهية عند الاتصال، التجديد) |
 | OFF-01..06 | دون إنترنت + طابور + مزامنة | ✅ | `src/service-worker.ts`, `src/lib/offline/outbox.ts`, `C/ConnectivityBar.svelte` | `offline.test.ts`، e2e (فتح التطبيق دون اتصال) |
 | PLAT-01/02 | Web + PWA | ✅ | `static/manifest.webmanifest`, icons | e2e |
 | PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link)، `src/lib/platform/spatial-nav.ts` | APK debug مبني ✅؛ `tests/e2e/tv.e2e.ts` (واجهة 10 أقدام + D-pad + Enter/Back + المفاتيح في المتصفح) ✅؛ تجربة على الجهاز/المحاكي متبقية |
