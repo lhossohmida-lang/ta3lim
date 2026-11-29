@@ -1,0 +1,43 @@
+node_modules/
+/build/
+/.svelte-kit/
+/dist/
+/package/
+/coverage/
+/test-results/
+/playwright-report/
+/backups/
+/release-out/
+*.log
+.DS_Store
+Thumbs.db
+
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+*.key.pub
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+
+# Android
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/.idea/
+/android/app/src/main/assets/public/
+/android/capacitor-cordova-android-plugins/
+
+# Tauri
+/src-tauri/target/
+/src-tauri/gen/
+
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
