@@ -3,7 +3,9 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { readFileSync } from 'node:fs';
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+	version: string;
+};
 
 export default defineConfig({
 	plugins: [
@@ -13,7 +15,7 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 			// SPA: one static bundle wrapped by Capacitor (Android/TV), Tauri (Windows) and served as PWA.
-			adapter: adapter({ fallback: '200.html', pages: 'build', assets: 'build' }),
+			adapter: adapter({ fallback: 'index.html', pages: 'build', assets: 'build' }),
 			serviceWorker: { register: false }
 		})
 	],

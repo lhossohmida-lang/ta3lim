@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">تعلّم</string>
+    <string name="title_activity_main">تعلّم</string>
+    <string name="package_name">app.t3lime</string>
+    <string name="custom_url_scheme">app.t3lime</string>
+</resources>

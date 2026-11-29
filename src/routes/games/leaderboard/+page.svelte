@@ -24,9 +24,19 @@
 
 <div class="page narrow">
 	<PageHeader title={t('games.leaderboard')} back="/games" />
-	<Segmented bind:value={scope} options={[{ value: 'week', label: t('games.weekly') }, { value: 'all', label: t('games.allTime') }]} />
+	<Segmented
+		bind:value={scope}
+		options={[
+			{ value: 'week', label: t('games.weekly') },
+			{ value: 'all', label: t('games.allTime') }
+		]}
+	/>
 	{#if scope === 'week'}
-		<Select bind:value={type} placeholder={t('common.all')} options={GAME_TYPES.map((g) => ({ value: g, label: t(`games.types.${g}`) }))} />
+		<Select
+			bind:value={type}
+			placeholder={t('common.all')}
+			options={GAME_TYPES.map((g) => ({ value: g, label: t(`games.types.${g}`) }))}
+		/>
 	{/if}
 	{#if board.loading && !board.data}
 		<Skeleton h={56} count={8} />

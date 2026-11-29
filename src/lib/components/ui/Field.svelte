@@ -1,6 +1,18 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	let { label, hint, error, id, children }: { label?: string; hint?: string; error?: string | null; id?: string | null; children: Snippet } = $props();
+	let {
+		label,
+		hint,
+		error,
+		id,
+		children
+	}: {
+		label?: string;
+		hint?: string;
+		error?: string | null;
+		id?: string | null;
+		children: Snippet;
+	} = $props();
 </script>
 
 <div class="field">

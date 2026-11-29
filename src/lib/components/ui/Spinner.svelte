@@ -2,7 +2,13 @@
 	let { size = 20, label }: { size?: number; label?: string } = $props();
 </script>
 
-<span class="spinner" style:inline-size="{size}px" style:block-size="{size}px" role="status" aria-label={label ?? 'loading'}></span>
+<span
+	class="spinner"
+	style:inline-size="{size}px"
+	style:block-size="{size}px"
+	role="status"
+	aria-label={label ?? 'loading'}
+></span>
 
 <style>
 	.spinner {

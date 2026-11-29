@@ -8,7 +8,15 @@
 		options: { value: string | number; label: string }[];
 		placeholder?: string;
 	}
-	let { label, hint, value = $bindable(''), options, placeholder, id = `se-${Math.random().toString(36).slice(2, 9)}`, ...rest }: Props = $props();
+	let {
+		label,
+		hint,
+		value = $bindable(''),
+		options,
+		placeholder,
+		id = `se-${Math.random().toString(36).slice(2, 9)}`,
+		...rest
+	}: Props = $props();
 </script>
 
 <Field {label} {hint} {id}>

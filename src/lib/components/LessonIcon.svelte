@@ -2,7 +2,14 @@
 	import { PlayCircle, FileText, Images, Paperclip, ListChecks, PencilLine } from '@lucide/svelte';
 	import type { LessonType } from '../services/types';
 	let { type, size = 20 }: { type: LessonType | string; size?: number } = $props();
-	const map = { video: PlayCircle, pdf: FileText, images: Images, files: Paperclip, qcm: ListChecks, paper_exam: PencilLine } as const;
+	const map = {
+		video: PlayCircle,
+		pdf: FileText,
+		images: Images,
+		files: Paperclip,
+		qcm: ListChecks,
+		paper_exam: PencilLine
+	} as const;
 	const Icon = $derived(map[type as LessonType] ?? FileText);
 </script>
 

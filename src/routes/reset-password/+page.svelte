@@ -40,9 +40,20 @@
 
 <AuthLayout title={t('auth.setPassword')}>
 	<form class="stack" onsubmit={submit}>
-		<Input label={t('auth.newPassword')} type="password" autocomplete="new-password" hint={t('auth.passwordHint')} ltr bind:value={password} minlength={8} required />
+		<Input
+			label={t('auth.newPassword')}
+			type="password"
+			autocomplete="new-password"
+			hint={t('auth.passwordHint')}
+			ltr
+			bind:value={password}
+			minlength={8}
+			required
+		/>
 		{#if error}<p class="error">{error}</p>{/if}
-		<Button type="submit" size="lg" block loading={busy} disabled={password.length < 8}>{t('common.save')}</Button>
+		<Button type="submit" size="lg" block loading={busy} disabled={password.length < 8}>
+			{t('common.save')}
+		</Button>
 	</form>
 </AuthLayout>
 

@@ -6,18 +6,37 @@
  */
 import { PUBLIC_RELEASES_BASE_URL, PUBLIC_RELEASE_CHANNEL } from '$app/env/public';
 import { appVersion, isCapacitor, isTauri } from './index';
-import { decideAndroidUpdate, validateAndroidManifest, type AndroidManifest } from '../domain/version';
+import {
+	decideAndroidUpdate,
+	validateAndroidManifest,
+	type AndroidManifest
+} from '../domain/version';
 
-export type UpdatePhase = 'idle' | 'checking' | 'available' | 'downloading' | 'ready' | 'installing' | 'error' | 'permission';
+export type UpdatePhase =
+	| 'idle'
+	| 'checking'
+	| 'available'
+	| 'downloading'
+	| 'ready'
+	| 'installing'
+	| 'error'
+	| 'permission';
 
 interface AppUpdaterPlugin {
 	getInfo(): Promise<{ versionCode: number; versionName: string; signerSha256: string }>;
 	download(o: { url: string; sha256: string; size: number }): Promise<{ path: string }>;
-	verify(o: { path: string; sha256: string; signerSha256: string }): Promise<{ ok: boolean; reason?: string }>;
+	verify(o: {
+		path: string;
+		sha256: string;
+		signerSha256: string;
+	}): Promise<{ ok: boolean; reason?: string }>;
 	canInstall(): Promise<{ allowed: boolean }>;
 	openInstallSettings(): Promise<void>;
 	install(o: { path: string }): Promise<void>;
-	addListener(event: 'progress', cb: (e: { loaded: number; total: number }) => void): Promise<{ remove: () => void }>;
+	addListener(
+		event: 'progress',
+		cb: (e: { loaded: number; total: number }) => void
+	): Promise<{ remove: () => void }>;
 }
 
 class Updater {
@@ -31,8 +50,13 @@ class Updater {
 	dismissed = $state(false);
 
 	private swReg: ServiceWorkerRegistration | null = null;
-	private android: { plugin: AppUpdaterPlugin; manifest: AndroidManifest; path?: string } | null = null;
-	private tauriUpdate: { downloadAndInstall: (cb?: (e: { event: string; data?: { contentLength?: number; chunkLength?: number } }) => void) => Promise<void> } | null = null;
+	private android: { plugin: AppUpdaterPlugin; manifest: AndroidManifest; path?: string } | null =
+		null;
+	private tauriUpdate: {
+		downloadAndInstall: (
+			cb?: (e: { event: string; data?: { contentLength?: number; chunkLength?: number } }) => void
+		) => Promise<void>;
+	} | null = null;
 
 	async init() {
 		if (isCapacitor) {
@@ -68,7 +92,10 @@ class Updater {
 				reloaded = true;
 				location.reload();
 			});
-			document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void reg.update());
+			document.addEventListener(
+				'visibilitychange',
+				() => document.visibilityState === 'visible' && void reg.update()
+			);
 			setInterval(() => void reg.update(), 3600_000);
 		} catch (e) {
 			console.warn('service worker registration failed', e);
@@ -82,11 +109,15 @@ class Updater {
 			const { registerPlugin } = await import('@capacitor/core');
 			const plugin = registerPlugin<AppUpdaterPlugin>('AppUpdater');
 			const info = await plugin.getInfo();
-			const res = await fetch(`${PUBLIC_RELEASES_BASE_URL}/${PUBLIC_RELEASE_CHANNEL}/android.json?t=${Date.now()}`, { cache: 'no-store' });
+			const res = await fetch(
+				`${PUBLIC_RELEASES_BASE_URL}/${PUBLIC_RELEASE_CHANNEL}/android.json?t=${Date.now()}`,
+				{ cache: 'no-store' }
+			);
 			if (!res.ok) throw new Error(`manifest ${res.status}`);
 			const manifest: unknown = await res.json();
 			if (!validateAndroidManifest(manifest)) throw new Error('invalid manifest');
-			if (manifest.signerSha256.toUpperCase() !== info.signerSha256.toUpperCase()) throw new Error('signer mismatch in manifest');
+			if (manifest.signerSha256.toUpperCase() !== info.signerSha256.toUpperCase())
+				throw new Error('signer mismatch in manifest');
 			const decision = decideAndroidUpdate(info.versionCode, manifest);
 			if (decision.kind === 'none') {
 				this.phase = 'idle';
@@ -149,10 +180,21 @@ class Updater {
 				}
 				if (!this.android.path) {
 					this.phase = 'downloading';
-					const sub = await plugin.addListener('progress', (e) => (this.progress = e.total ? Math.round((e.loaded / e.total) * 100) : 0));
-					const { path } = await plugin.download({ url: manifest.url, sha256: manifest.sha256, size: manifest.size });
+					const sub = await plugin.addListener(
+						'progress',
+						(e) => (this.progress = e.total ? Math.round((e.loaded / e.total) * 100) : 0)
+					);
+					const { path } = await plugin.download({
+						url: manifest.url,
+						sha256: manifest.sha256,
+						size: manifest.size
+					});
 					sub.remove();
-					const v = await plugin.verify({ path, sha256: manifest.sha256, signerSha256: manifest.signerSha256 });
+					const v = await plugin.verify({
+						path,
+						sha256: manifest.sha256,
+						signerSha256: manifest.signerSha256
+					});
 					if (!v.ok) throw new Error(v.reason ?? 'verify');
 					this.android.path = path;
 				}

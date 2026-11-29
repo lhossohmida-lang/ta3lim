@@ -26,7 +26,9 @@
 			<Button size="lg" variant="secondary" href="/login" block>{t('auth.login')}</Button>
 		</div>
 		{#if isIos && !isStandalone}
-			<p class="ios footnote">📲 Safari: <strong>مشاركة ⇐ إضافة إلى الشاشة الرئيسية</strong> لتثبيت التطبيق وتفعيل الإشعارات.</p>
+			<p class="ios footnote">
+				📲 Safari: <strong>مشاركة ⇐ إضافة إلى الشاشة الرئيسية</strong> لتثبيت التطبيق وتفعيل الإشعارات.
+			</p>
 		{/if}
 	</section>
 
@@ -44,8 +46,12 @@
 	</section>
 
 	<footer class="lang">
-		<button type="button" class:active={i18n.locale === 'ar'} onclick={() => i18n.set('ar')}>العربية</button>
-		<button type="button" class:active={i18n.locale === 'fr'} onclick={() => i18n.set('fr')}>Français</button>
+		<button type="button" class:active={i18n.locale === 'ar'} onclick={() => i18n.set('ar')}>
+			العربية
+		</button>
+		<button type="button" class:active={i18n.locale === 'fr'} onclick={() => i18n.set('fr')}>
+			Français
+		</button>
 	</footer>
 </div>
 

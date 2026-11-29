@@ -15,7 +15,13 @@
 
 	const id = $derived(page.params.id ?? '');
 	const data = query(() => cached(`subject:${id}`, () => api.subjectPage(id)));
-	const name = $derived(data.data ? (i18n.locale === 'fr' && data.data.subject.name_fr ? data.data.subject.name_fr : data.data.subject.name_ar) : '');
+	const name = $derived(
+		data.data
+			? i18n.locale === 'fr' && data.data.subject.name_fr
+				? data.data.subject.name_fr
+				: data.data.subject.name_ar
+			: ''
+	);
 </script>
 
 <div class="page">
@@ -38,8 +44,14 @@
 							<p class="muted footnote clamp">{s.teacher_bio}</p>
 							<div class="row wrap">
 								<Badge>{s.lessons} {t('home.lessonsCount')}</Badge>
-								{#if s.live_now}<Badge tone="live" pulse><Radio size={12} /> {t('live.now')}</Badge>{/if}
-								{#if s.overdue}<Badge tone="late"><CircleAlert size={12} /> {t('deadline.late')}</Badge>{/if}
+								{#if s.live_now}<Badge tone="live" pulse>
+										<Radio size={12} />
+										{t('live.now')}
+									</Badge>{/if}
+								{#if s.overdue}<Badge tone="late">
+										<CircleAlert size={12} />
+										{t('deadline.late')}
+									</Badge>{/if}
 								{#if s.is_hidden}<Badge>{t('common.hidden')}</Badge>{/if}
 							</div>
 						</div>

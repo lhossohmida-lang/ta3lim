@@ -20,7 +20,12 @@
 
 	const send = action(async () => {
 		if (!confirm(`${t('common.send')}?`)) return;
-		const r = await api.broadcast(audience, audience === 'subject' ? subject : null, title.trim(), body.trim());
+		const r = await api.broadcast(
+			audience,
+			audience === 'subject' ? subject : null,
+			title.trim(),
+			body.trim()
+		);
 		toasts.success(`${t('admin.sent')} ${r.recipients}`);
 		title = '';
 		body = '';
@@ -31,11 +36,27 @@
 	<PageHeader title={t('admin.broadcast')} back="/admin" />
 	<Card pad="lg">
 		<div class="stack">
-			<Select label={t('admin.audience')} bind:value={audience} options={audiences.map((a) => ({ value: a, label: t(`admin.audiences.${a}`) }))} />
-			{#if audience === 'subject'}<Select label={t('admin.subjects')} bind:value={subject} placeholder="—" options={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name_ar }))} />{/if}
+			<Select
+				label={t('admin.audience')}
+				bind:value={audience}
+				options={audiences.map((a) => ({ value: a, label: t(`admin.audiences.${a}`) }))}
+			/>
+			{#if audience === 'subject'}<Select
+					label={t('admin.subjects')}
+					bind:value={subject}
+					placeholder="—"
+					options={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name_ar }))}
+				/>{/if}
 			<Input label={t('common.title')} bind:value={title} maxlength={140} />
 			<Textarea label={t('common.description')} bind:value={body} rows={4} maxlength={1000} />
-			<Button size="lg" loading={send.busy} disabled={!title.trim() || (audience === 'subject' && !subject)} onclick={() => send.run()}>{#snippet icon()}<Megaphone size={18} />{/snippet}{t('common.send')}</Button>
+			<Button
+				size="lg"
+				loading={send.busy}
+				disabled={!title.trim() || (audience === 'subject' && !subject)}
+				onclick={() => send.run()}
+			>
+				{#snippet icon()}<Megaphone size={18} />{/snippet}{t('common.send')}
+			</Button>
 		</div>
 	</Card>
 </div>

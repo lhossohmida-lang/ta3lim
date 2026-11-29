@@ -25,7 +25,9 @@
 	let phase = $state<'queue' | 'match' | 'error'>('queue');
 	let matchId = $state<string | null>(page.url.searchParams.get('match'));
 	let gs = $state<GameState | null>(null);
-	let feedback = $state<{ idx: number; correct: boolean; points: number; value: unknown } | null>(null);
+	let feedback = $state<{ idx: number; correct: boolean; points: number; value: unknown } | null>(
+		null
+	);
 	let waitedMs = $state(0);
 	let now = $state(Date.now());
 	let answering = $state(false);
@@ -92,7 +94,15 @@
 		try {
 			const r = await api.gameAnswer(matchId, idx, value);
 			feedback = { idx, correct: r.is_correct, points: r.points, value: r.correct_value };
-			gs = { ...gs, round: gs.round ? { ...gs.round, my_answer: { answer: value, is_correct: r.is_correct, points: r.points } } : null };
+			gs = {
+				...gs,
+				round: gs.round
+					? {
+							...gs.round,
+							my_answer: { answer: value, is_correct: r.is_correct, points: r.points }
+						}
+					: null
+			};
 		} catch (e) {
 			toasts.show(errorMessage(toApiError(e).code), 'danger');
 		} finally {
@@ -105,14 +115,29 @@
 	const round = $derived(gs?.round ?? null);
 	const started = $derived(!!round && now >= new Date(round.starts_at).getTime());
 	const remaining = $derived(round ? Math.max(0, new Date(round.ends_at).getTime() - now) : 0);
-	const total = $derived(round ? new Date(round.ends_at).getTime() - new Date(round.starts_at).getTime() : 1);
-	const memorizing = $derived(!!round?.payload?.sequence && !!round.payload.reveal_ms && started && now - new Date(round.starts_at).getTime() < (round.payload.reveal_ms ?? 0));
+	const total = $derived(
+		round ? new Date(round.ends_at).getTime() - new Date(round.starts_at).getTime() : 1
+	);
+	const memorizing = $derived(
+		!!round?.payload?.sequence &&
+			!!round.payload.reveal_ms &&
+			started &&
+			now - new Date(round.starts_at).getTime() < (round.payload.reveal_ms ?? 0)
+	);
 	const myFeedback = $derived(feedback && round && feedback.idx === round.idx ? feedback : null);
-	const result = $derived(gs && gs.match.status !== 'active' && me && other ? outcome(me.score, other.score) : null);
+	const result = $derived(
+		gs && gs.match.status !== 'active' && me && other ? outcome(me.score, other.score) : null
+	);
 </script>
 
 <div class="page narrow">
-	<PageHeader title="{type !== 'resume' ? GAME_EMOJI[type] : '🎮'} {type !== 'resume' ? t(`games.types.${type}`) : t('games.title')}" back="/games" large={false} />
+	<PageHeader
+		title="{type !== 'resume' ? GAME_EMOJI[type] : '🎮'} {type !== 'resume'
+			? t(`games.types.${type}`)
+			: t('games.title')}"
+		back="/games"
+		large={false}
+	/>
 
 	{#if phase === 'queue'}
 		<Card pad="lg">
@@ -129,7 +154,10 @@
 				{#if p}
 					<div class="player" class:me={p.is_me}>
 						<span class="av">{p.is_ghost ? '👻' : (AVATARS[p.avatar_key] ?? '🦉')}</span>
-						<span class="nick">{p.nickname}{#if p.is_ghost} <Ghost size={12} />{/if}</span>
+						<span class="nick">
+							{p.nickname}{#if p.is_ghost}
+								<Ghost size={12} />{/if}
+						</span>
 						<span class="pts num">{p.score}</span>
 					</div>
 				{/if}
@@ -150,45 +178,83 @@
 			</Card>
 			{#if !session.subscribed}
 				<Card tone="brand">
-					<div class="row"><Sparkles size={20} /><span class="spacer">{t('games.subscribeCta')}</span><Button size="sm" href="/subscription">{t('common.subscribe')}</Button></div>
+					<div class="row">
+						<Sparkles size={20} /><span class="spacer">{t('games.subscribeCta')}</span><Button
+							size="sm"
+							href="/subscription"
+						>
+							{t('common.subscribe')}
+						</Button>
+					</div>
 				</Card>
 			{/if}
 		{:else if round}
-			<p class="footnote muted center-text">{t('games.round')} {round.idx + 1} / {gs.match.rounds}</p>
+			<p class="footnote muted center-text">
+				{t('games.round')}
+				{round.idx + 1} / {gs.match.rounds}
+			</p>
 			<ProgressBar value={(remaining / total) * 100} tone={remaining < 3000 ? 'danger' : 'brand'} />
 			{#if !started}
-				<Card pad="lg"><div class="center"><p>{t('games.getReady')}</p><Spinner /></div></Card>
+				<Card pad="lg">
+					<div class="center">
+						<p>{t('games.getReady')}</p>
+						<Spinner />
+					</div>
+				</Card>
 			{:else if round.payload}
 				{#if memorizing}
 					<Card pad="lg">
 						<div class="center">
 							<p class="muted">{t('games.memorize')}</p>
-							<div class="sequence">{#each round.payload.sequence ?? [] as s, i (i)}<span>{s}</span>{/each}</div>
+							<div class="sequence">
+								{#each round.payload.sequence ?? [] as s, i (i)}<span>{s}</span>{/each}
+							</div>
 						</div>
 					</Card>
 				{:else}
 					<Card pad="lg">
 						<div class="center">
 							{#if round.payload.sequence && !round.payload.reveal_ms}
-								<div class="sequence num">{#each round.payload.sequence as s, i (i)}<span>{s}</span>{/each}<span>?</span></div>
+								<div class="sequence num">
+									{#each round.payload.sequence as s, i (i)}<span>{s}</span>{/each}<span>?</span>
+								</div>
 							{/if}
 							<h2 class="prompt">{round.payload.prompt}</h2>
 						</div>
 					</Card>
 					<div class="options">
 						{#each round.payload.options as o, i (i)}
-							{@const mine = round.my_answer && JSON.stringify(round.my_answer.answer) === JSON.stringify(o)}
-							{@const correct = myFeedback && JSON.stringify(myFeedback.value) === JSON.stringify(o)}
-							<button type="button" class="opt num" class:mine class:correct class:wrong={mine && myFeedback && !myFeedback.correct} disabled={!!round.my_answer || answering || remaining <= 0} onclick={() => answer(o)}>{o}</button>
+							{@const mine =
+								round.my_answer && JSON.stringify(round.my_answer.answer) === JSON.stringify(o)}
+							{@const correct =
+								myFeedback && JSON.stringify(myFeedback.value) === JSON.stringify(o)}
+							<button
+								type="button"
+								class="opt num"
+								class:mine
+								class:correct
+								class:wrong={mine && myFeedback && !myFeedback.correct}
+								disabled={!!round.my_answer || answering || remaining <= 0}
+								onclick={() => answer(o)}
+							>
+								{o}
+							</button>
 						{/each}
 					</div>
 					{#if myFeedback}
-						<p class="center-text" class:good={myFeedback.correct}>{myFeedback.correct ? `+${myFeedback.points}` : t('quiz.wrong')}</p>
+						<p class="center-text" class:good={myFeedback.correct}>
+							{myFeedback.correct ? `+${myFeedback.points}` : t('quiz.wrong')}
+						</p>
 					{/if}
 				{/if}
 			{/if}
 		{:else}
-			<Card pad="lg"><div class="center"><p class="muted">{t('games.waitingRound')}</p><Spinner /></div></Card>
+			<Card pad="lg">
+				<div class="center">
+					<p class="muted">{t('games.waitingRound')}</p>
+					<Spinner />
+				</div>
+			</Card>
 		{/if}
 	{:else}
 		<Button href="/games">{t('common.back')}</Button>

@@ -1,0 +1,50 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 322 >>
+stream
+BT /F1 22 Tf 60 740 Td (Ta3lim - demo document) Tj ET
+BT /F1 14 Tf 60 706 Td (Exponential function: expa+b = expa * expb) Tj ET
+BT /F1 14 Tf 60 672 Td (exp0 = 1, exp > 0 on R, strictly increasing) Tj ET
+BT /F1 14 Tf 60 638 Td (Derivative: expu' = u' * expu) Tj ET
+BT /F1 14 Tf 60 604 Td (lim expx = 0 when x -> -inf) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 220 >>
+stream
+BT /F1 22 Tf 60 740 Td (Page 2 - exercises) Tj ET
+BT /F1 14 Tf 60 706 Td (1 Solve exp2x = 5) Tj ET
+BT /F1 14 Tf 60 672 Td (2 Study fx = x * exp-x) Tj ET
+BT /F1 14 Tf 60 638 Td (3 Compute lim expx - 1 / x as x -> 0) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000564 00000 n 
+0000000690 00000 n 
+0000000961 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1087
+%%EOF

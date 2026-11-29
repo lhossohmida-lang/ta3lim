@@ -27,7 +27,11 @@ export interface MfaEnrollment {
 export interface AuthDriver {
 	getSession(): Promise<Session | null>;
 	onChange(cb: (s: Session | null) => void): () => void;
-	signUp(email: string, password: string, meta: { full_name: string; locale: string }): Promise<{ needsConfirmation: boolean }>;
+	signUp(
+		email: string,
+		password: string,
+		meta: { full_name: string; locale: string }
+	): Promise<{ needsConfirmation: boolean }>;
 	signIn(email: string, password: string): Promise<Session>;
 	signInWithGoogle(redirectTo: string): Promise<{ url: string | null }>;
 	/** Completes an OAuth / magic-link redirect (web callback or native deep link). */
@@ -61,8 +65,15 @@ export interface SelectQuery {
 export interface DbDriver {
 	rpc<T = unknown>(fn: string, args?: Record<string, unknown>): Promise<T>;
 	select<T = Record<string, unknown>>(table: string, query?: SelectQuery): Promise<T[]>;
-	insert<T = Record<string, unknown>>(table: string, rows: Record<string, unknown> | Record<string, unknown>[]): Promise<T[]>;
-	update<T = Record<string, unknown>>(table: string, patch: Record<string, unknown>, filters: Filter[]): Promise<T[]>;
+	insert<T = Record<string, unknown>>(
+		table: string,
+		rows: Record<string, unknown> | Record<string, unknown>[]
+	): Promise<T[]>;
+	update<T = Record<string, unknown>>(
+		table: string,
+		patch: Record<string, unknown>,
+		filters: Filter[]
+	): Promise<T[]>;
 	remove(table: string, filters: Filter[]): Promise<void>;
 }
 
@@ -115,8 +126,14 @@ const KNOWN = /\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|FORBIDDEN|MUTED)\b/;
 
 export function toApiError(e: unknown): ApiError {
 	if (e instanceof ApiError) return e;
-	const msg = e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
-	if (/fetch|network|Failed to fetch|NetworkError|ERR_INTERNET/i.test(msg)) return new ApiError('NETWORK', msg);
+	const msg =
+		e instanceof Error
+			? e.message
+			: typeof e === 'object' && e && 'message' in e
+				? String((e as { message: unknown }).message)
+				: String(e);
+	if (/fetch|network|Failed to fetch|NetworkError|ERR_INTERNET/i.test(msg))
+		return new ApiError('NETWORK', msg);
 	if (/row-level security|permission denied/i.test(msg)) return new ApiError('FORBIDDEN', msg);
 	const m = msg.match(KNOWN);
 	return new ApiError(m ? m[1] : 'UNKNOWN', msg);

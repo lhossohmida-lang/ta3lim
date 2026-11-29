@@ -27,7 +27,10 @@
 		(async () => {
 			try {
 				const pdfjs = await import('pdfjs-dist');
-				pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+				pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+					'pdfjs-dist/build/pdf.worker.min.mjs',
+					import.meta.url
+				).toString();
 				const d = await pdfjs.getDocument({ url }).promise;
 				if (cancelled) return;
 				doc = d;
@@ -90,7 +93,12 @@
 		<IconButton label="-" onclick={() => setZoom(zoom - 0.2)}><ZoomOut size={20} /></IconButton>
 		<IconButton label="+" onclick={() => setZoom(zoom + 0.2)}><ZoomIn size={20} /></IconButton>
 	</div>
-	<div class="canvas-host" bind:this={host} oncontextmenu={(e) => e.preventDefault()} role="presentation">
+	<div
+		class="canvas-host"
+		bind:this={host}
+		oncontextmenu={(e) => e.preventDefault()}
+		role="presentation"
+	>
 		<canvas bind:this={canvas}></canvas>
 		<Watermark />
 		{#if loading}<div class="center"><Spinner /></div>{/if}

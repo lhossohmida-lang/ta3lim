@@ -1,7 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t, i18n } from '../i18n/index.svelte';
-	let { title, subtitle, children, footer }: { title: string; subtitle?: string; children: Snippet; footer?: Snippet } = $props();
+	let {
+		title,
+		subtitle,
+		children,
+		footer
+	}: { title: string; subtitle?: string; children: Snippet; footer?: Snippet } = $props();
 </script>
 
 <svelte:head><title>{title} — {t('app.name')}</title></svelte:head>
@@ -17,8 +22,12 @@
 		{#if footer}<div class="foot">{@render footer()}</div>{/if}
 	</div>
 	<div class="lang">
-		<button type="button" class:active={i18n.locale === 'ar'} onclick={() => i18n.set('ar')}>العربية</button>
-		<button type="button" class:active={i18n.locale === 'fr'} onclick={() => i18n.set('fr')}>Français</button>
+		<button type="button" class:active={i18n.locale === 'ar'} onclick={() => i18n.set('ar')}>
+			العربية
+		</button>
+		<button type="button" class:active={i18n.locale === 'fr'} onclick={() => i18n.set('fr')}>
+			Français
+		</button>
 	</div>
 </div>
 

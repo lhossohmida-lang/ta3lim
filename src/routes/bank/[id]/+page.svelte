@@ -24,7 +24,12 @@
 	$effect(() => {
 		const it = item.data;
 		if (!it) return;
-		const path = tab === 'statement' ? it.statement_path : tab === 'solution' ? it.solution_path : it.solution_video_path;
+		const path =
+			tab === 'statement'
+				? it.statement_path
+				: tab === 'solution'
+					? it.solution_path
+					: it.solution_video_path;
 		url = null;
 		denied = false;
 		if (!path) return;
@@ -42,7 +47,12 @@
 		<ErrorState error={item.error} onretry={item.reload} />
 	{:else}
 		{@const it = item.data}
-		<PageHeader title={it.title} subtitle="{it.exam_type} {it.year}{it.stream ? ` · ${it.stream}` : ''}" back="/bank" large={false} />
+		<PageHeader
+			title={it.title}
+			subtitle="{it.exam_type} {it.year}{it.stream ? ` · ${it.stream}` : ''}"
+			back="/bank"
+			large={false}
+		/>
 		<Segmented
 			bind:value={tab}
 			options={[
@@ -52,14 +62,22 @@
 			]}
 		/>
 		{#if denied || (!session.subscribed && !url)}
-			<Card tone="brand" pad="lg"><div class="locked"><Lock size={28} /><p>{t('common.subscribeToUnlock')}</p><Button href="/subscription">{t('common.subscribe')}</Button></div></Card>
+			<Card tone="brand" pad="lg">
+				<div class="locked">
+					<Lock size={28} />
+					<p>{t('common.subscribeToUnlock')}</p>
+					<Button href="/subscription">{t('common.subscribe')}</Button>
+				</div>
+			</Card>
 		{:else if !url}
 			<Skeleton h={420} r="var(--r-md)" />
 		{:else if tab === 'video'}
 			<VideoPlayer src={url} />
 		{:else}
 			<PdfViewer src={url} />
-			{#if it.downloadable}<Button variant="secondary" href={url}>{t('common.download')}</Button>{/if}
+			{#if it.downloadable}<Button variant="secondary" href={url}>
+					{t('common.download')}
+				</Button>{/if}
 		{/if}
 	{/if}
 </div>

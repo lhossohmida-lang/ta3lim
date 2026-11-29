@@ -5,9 +5,17 @@
 </script>
 
 {#if !connectivity.online}
-	<div class="bar offline" role="status"><WifiOff size={16} /> {t('common.offline')}{#if connectivity.pending} · {connectivity.pending} {t('common.pendingSync')}{/if}</div>
+	<div class="bar offline" role="status">
+		<WifiOff size={16} />
+		{t('common.offline')}{#if connectivity.pending}
+			· {connectivity.pending} {t('common.pendingSync')}{/if}
+	</div>
 {:else if connectivity.syncing || connectivity.pending > 0}
-	<div class="bar sync" role="status"><RefreshCw size={16} class="spin" /> {t('common.syncing')} {#if connectivity.pending}({connectivity.pending}){/if}</div>
+	<div class="bar sync" role="status">
+		<RefreshCw size={16} class="spin" />
+		{t('common.syncing')}
+		{#if connectivity.pending}({connectivity.pending}){/if}
+	</div>
 {/if}
 
 <style>

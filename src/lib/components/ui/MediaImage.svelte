@@ -30,7 +30,15 @@
 </script>
 
 {#if src && !failed}
-	<img {src} {alt} class={cls} loading="lazy" draggable="false" onerror={() => (failed = true)} {onload} />
+	<img
+		{src}
+		{alt}
+		class={cls}
+		loading="lazy"
+		draggable="false"
+		onerror={() => (failed = true)}
+		{onload}
+	/>
 {:else if fallback}
 	{@render fallback()}
 {/if}

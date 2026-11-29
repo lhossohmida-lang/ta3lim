@@ -93,8 +93,17 @@
 		await data.reload();
 	}
 
-	const assessment = $derived(data.data?.lesson.type === 'qcm' || data.data?.lesson.type === 'paper_exam');
-	const acceptFor: Record<string, string> = { video: 'video/*', pdf: 'application/pdf', images: 'image/*', files: '*/*', paper_exam: 'application/pdf,image/*', qcm: 'image/*' };
+	const assessment = $derived(
+		data.data?.lesson.type === 'qcm' || data.data?.lesson.type === 'paper_exam'
+	);
+	const acceptFor: Record<string, string> = {
+		video: 'video/*',
+		pdf: 'application/pdf',
+		images: 'image/*',
+		files: '*/*',
+		paper_exam: 'application/pdf,image/*',
+		qcm: 'image/*'
+	};
 	const kindIcon = { video: Film, pdf: FileText, image: Image, file: Paperclip, audio: Paperclip };
 </script>
 
@@ -105,30 +114,61 @@
 		<ErrorState error={data.error} onretry={data.reload} />
 	{:else if data.data}
 		{@const d = data.data}
-		<PageHeader title={t('teacher.lessonEditor')} subtitle="{t(`lessonType.${d.lesson.type}`)} · {d.chapter.title}" back="/teacher/spaces/{d.space.id}" large={false}>
-			{#snippet actions()}<Button size="sm" variant="secondary" href="/lessons/{id}">{#snippet icon()}<Eye size={16} />{/snippet}{t('common.open')}</Button>{/snippet}
+		<PageHeader
+			title={t('teacher.lessonEditor')}
+			subtitle="{t(`lessonType.${d.lesson.type}`)} · {d.chapter.title}"
+			back="/teacher/spaces/{d.space.id}"
+			large={false}
+		>
+			{#snippet actions()}<Button size="sm" variant="secondary" href="/lessons/{id}">
+					{#snippet icon()}<Eye size={16} />{/snippet}{t('common.open')}
+				</Button>{/snippet}
 		</PageHeader>
 
 		<Card pad="lg">
 			<div class="stack">
 				<Input label={t('common.title')} bind:value={title} maxlength={200} />
-				<Textarea label={t('common.description')} bind:value={description} rows={3} maxlength={4000} />
+				<Textarea
+					label={t('common.description')}
+					bind:value={description}
+					rows={3}
+					maxlength={4000}
+				/>
 				<Textarea label={t('teacher.bodyText')} bind:value={bodyText} rows={4} />
 				<Toggle label={t('teacher.publish')} bind:checked={published} />
 				<Toggle label={t('teacher.downloadable')} bind:checked={downloadable} />
 				{#if assessment}
 					<Input label={t('teacher.dueAt')} type="datetime-local" bind:value={dueAt} ltr />
 					<Toggle label={t('teacher.allowLate')} bind:checked={allowLate} />
-					{#if d.lesson.type === 'qcm'}<Toggle label={t('teacher.practiceOffline')} bind:checked={practice} />{/if}
-					{#if d.lesson.type === 'paper_exam'}<Input label={t('teacher.maxScore')} type="number" min="1" bind:value={maxScore} ltr />{/if}
+					{#if d.lesson.type === 'qcm'}<Toggle
+							label={t('teacher.practiceOffline')}
+							bind:checked={practice}
+						/>{/if}
+					{#if d.lesson.type === 'paper_exam'}<Input
+							label={t('teacher.maxScore')}
+							type="number"
+							min="1"
+							bind:value={maxScore}
+							ltr
+						/>{/if}
 				{/if}
 				<div class="row wrap">
-					<Button loading={save.busy} disabled={!title.trim()} onclick={() => save.run()}>{t('common.save')}</Button>
+					<Button loading={save.busy} disabled={!title.trim()} onclick={() => save.run()}>
+						{t('common.save')}
+					</Button>
 					{#if assessment}
-						<Button variant="secondary" onclick={toggleClosed}>{#snippet icon()}{#if d.lesson.is_closed}<LockOpen size={16} />{:else}<Lock size={16} />{/if}{/snippet}{d.lesson.is_closed ? t('teacher.reopen') : t('teacher.closeAssessment')}</Button>
+						<Button variant="secondary" onclick={toggleClosed}>
+							{#snippet icon()}{#if d.lesson.is_closed}<LockOpen size={16} />{:else}<Lock
+										size={16}
+									/>{/if}{/snippet}{d.lesson.is_closed
+								? t('teacher.reopen')
+								: t('teacher.closeAssessment')}
+						</Button>
 					{/if}
 					<span class="spacer"></span>
-					<Button variant="danger" onclick={del}>{#snippet icon()}<Trash2 size={16} />{/snippet}{t('common.delete')}</Button>
+					<Button variant="danger" onclick={del}>
+						{#snippet icon()}<Trash2 size={16} />{/snippet}{t('common.delete')}
+					</Button>
 				</div>
 			</div>
 		</Card>
@@ -149,14 +189,27 @@
 						<div class="row asset">
 							<Icon size={18} />
 							<span class="spacer name">{a.file_name || a.path.split('/').pop()}</span>
-							<span class="footnote muted num">{fmtBytes(a.size_bytes)}{#if a.duration_seconds} · {fmtDuration(a.duration_seconds)}{/if}</span>
+							<span class="footnote muted num">
+								{fmtBytes(a.size_bytes)}{#if a.duration_seconds}
+									· {fmtDuration(a.duration_seconds)}{/if}
+							</span>
 							<Badge>{a.kind}</Badge>
-							<IconButton label={t('common.delete')} tone="danger" onclick={() => removeAsset(a.id, a.path)}><Trash2 size={16} /></IconButton>
+							<IconButton
+								label={t('common.delete')}
+								tone="danger"
+								onclick={() => removeAsset(a.id, a.path)}
+							>
+								<Trash2 size={16} />
+							</IconButton>
 						</div>
 					{/each}
 				</Card>
 			{/if}
-			<Uploader lessonId={id} accept={acceptFor[d.lesson.type] ?? '*/*'} onuploaded={() => assets.reload()} />
+			<Uploader
+				lessonId={id}
+				accept={acceptFor[d.lesson.type] ?? '*/*'}
+				onuploaded={() => assets.reload()}
+			/>
 		</section>
 	{/if}
 </div>

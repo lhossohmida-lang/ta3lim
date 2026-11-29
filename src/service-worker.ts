@@ -18,7 +18,7 @@ const resolve = (path: string): string => (resolveRoute as unknown as (p: string
 
 const APP_CACHE = `app-${version}`;
 const RUNTIME_CACHE = 'runtime-v1';
-const FALLBACK = resolve('200.html');
+const FALLBACK = resolve('index.html');
 
 const PRECACHE = [
 	...immutable.map((a) => resolve(a.path)),
@@ -80,7 +80,8 @@ self.addEventListener('fetch', (event) => {
 			const runtime = await caches.open(RUNTIME_CACHE);
 			try {
 				const res = await fetch(req);
-				if (res.ok && !res.headers.get('cache-control')?.includes('no-store')) void runtime.put(req, res.clone());
+				if (res.ok && !res.headers.get('cache-control')?.includes('no-store'))
+					void runtime.put(req, res.clone());
 				return res;
 			} catch (e) {
 				const hit = (await runtime.match(req)) ?? (await app.match(req));
@@ -92,7 +93,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-	let payload: { notification?: { title?: string; body?: string }; data?: Record<string, string> } = {};
+	let payload: { notification?: { title?: string; body?: string }; data?: Record<string, string> };
 	try {
 		payload = event.data?.json() ?? {};
 	} catch {

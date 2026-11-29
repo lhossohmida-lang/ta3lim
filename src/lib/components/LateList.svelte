@@ -30,7 +30,9 @@
 {:else if late.error}
 	<ErrorState error={late.error} onretry={late.reload} />
 {:else if !late.data?.length}
-	<EmptyState title={t('common.empty')}>{#snippet icon()}<CircleCheck size={40} />{/snippet}</EmptyState>
+	<EmptyState title={t('common.empty')}>
+		{#snippet icon()}<CircleCheck size={40} />{/snippet}
+	</EmptyState>
 {:else}
 	<Card pad="none">
 		{#each late.data as l (l.user_id + l.lesson_id)}
@@ -39,9 +41,14 @@
 				<span class="spacer col">
 					<strong>{l.student_name}</strong>
 					<span class="footnote muted">{l.lesson_title} · {l.subject_name}</span>
-					<span class="footnote late">{t('deadline.dueAt')}: {fmtDateTime(l.due_at)} · {l.hours_late} {t('common.hours')}</span>
+					<span class="footnote late">
+						{t('deadline.dueAt')}: {fmtDateTime(l.due_at)} · {l.hours_late}
+						{t('common.hours')}
+					</span>
 				</span>
-				<Button size="sm" variant="secondary" onclick={() => exempt(l.lesson_id, l.user_id)}>{#snippet icon()}<UserCheck size={14} />{/snippet}{t('teacher.exempt')}</Button>
+				<Button size="sm" variant="secondary" onclick={() => exempt(l.lesson_id, l.user_id)}>
+					{#snippet icon()}<UserCheck size={14} />{/snippet}{t('teacher.exempt')}
+				</Button>
 			</div>
 		{/each}
 	</Card>

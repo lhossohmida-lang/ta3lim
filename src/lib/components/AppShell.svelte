@@ -43,17 +43,32 @@
 		if (role === 'teacher')
 			return [
 				{ href: '/teacher', label: t('nav.teacher'), icon: GraduationCap },
-				{ href: '/home', label: t('nav.home'), icon: House, match: ['/subjects', '/spaces', '/lessons'] },
+				{
+					href: '/home',
+					label: t('nav.home'),
+					icon: House,
+					match: ['/subjects', '/spaces', '/lessons']
+				},
 				{ href: '/live', label: t('nav.live'), icon: Radio },
 				{ href: '/chat', label: t('nav.chat'), icon: MessageCircle },
 				{ href: '/settings', label: t('nav.account'), icon: CircleUserRound }
 			];
 		return [
-			{ href: '/home', label: t('nav.home'), icon: House, match: ['/subjects', '/spaces', '/lessons'] },
+			{
+				href: '/home',
+				label: t('nav.home'),
+				icon: House,
+				match: ['/subjects', '/spaces', '/lessons']
+			},
 			{ href: '/live', label: t('nav.live'), icon: Radio },
 			{ href: '/games', label: t('nav.games'), icon: Gamepad2 },
 			{ href: '/chat', label: t('nav.chat'), icon: MessageCircle },
-			{ href: '/settings', label: t('nav.account'), icon: CircleUserRound, match: ['/subscription', '/downloads'] }
+			{
+				href: '/settings',
+				label: t('nav.account'),
+				icon: CircleUserRound,
+				match: ['/subscription', '/downloads']
+			}
 		];
 	});
 
@@ -65,8 +80,10 @@
 			{ href: '/search', label: t('nav.search'), icon: Search },
 			{ href: '/notifications', label: t('nav.notifications'), icon: Bell }
 		];
-		if (session.role !== 'student') items.unshift({ href: '/games', label: t('nav.games'), icon: Gamepad2 });
-		if (session.role === 'student') items.push({ href: '/subscription', label: t('nav.subscription'), icon: CreditCard });
+		if (session.role !== 'student')
+			items.unshift({ href: '/games', label: t('nav.games'), icon: Gamepad2 });
+		if (session.role === 'student')
+			items.push({ href: '/subscription', label: t('nav.subscription'), icon: CreditCard });
 		return items;
 	});
 
@@ -86,16 +103,26 @@
 		<nav>
 			{#each primary as item (item.href)}
 				{@const Icon = item.icon}
-				<a href={item.href} class:active={active(item)} aria-current={active(item) ? 'page' : undefined}>
+				<a
+					href={item.href}
+					class:active={active(item)}
+					aria-current={active(item) ? 'page' : undefined}
+				>
 					<Icon size={20} /><span>{item.label}</span>
 				</a>
 			{/each}
 			<hr />
 			{#each secondary as item (item.href)}
 				{@const Icon = item.icon}
-				<a href={item.href} class:active={active(item)} aria-current={active(item) ? 'page' : undefined}>
+				<a
+					href={item.href}
+					class:active={active(item)}
+					aria-current={active(item) ? 'page' : undefined}
+				>
 					<Icon size={20} /><span>{item.label}</span>
-					{#if item.href === '/notifications' && unread > 0}<span class="pill num">{unread}</span>{/if}
+					{#if item.href === '/notifications' && unread > 0}<span class="pill num">
+							{unread}
+						</span>{/if}
 				</a>
 			{/each}
 		</nav>
@@ -103,10 +130,14 @@
 
 	<div class="main">
 		<header class="topbar">
-			<a class="brand small" href="/"><span class="logo" aria-hidden="true">ت</span><span>{t('app.name')}</span></a>
+			<a class="brand small" href="/">
+				<span class="logo" aria-hidden="true">ت</span><span>{t('app.name')}</span>
+			</a>
 			<div class="spacer"></div>
 			<IconButton label={t('nav.search')} href="/search"><Search size={22} /></IconButton>
-			<IconButton label={t('nav.notifications')} href="/notifications" badge={unread}><Bell size={22} /></IconButton>
+			<IconButton label={t('nav.notifications')} href="/notifications" badge={unread}>
+				<Bell size={22} />
+			</IconButton>
 		</header>
 		<ConnectivityBar />
 		<main id="main">{@render children()}</main>
@@ -115,7 +146,11 @@
 	<nav class="tabbar" aria-label="tabs">
 		{#each primary as item (item.href)}
 			{@const Icon = item.icon}
-			<a href={item.href} class:active={active(item)} aria-current={active(item) ? 'page' : undefined}>
+			<a
+				href={item.href}
+				class:active={active(item)}
+				aria-current={active(item) ? 'page' : undefined}
+			>
 				<Icon size={22} />
 				<span>{item.label}</span>
 			</a>

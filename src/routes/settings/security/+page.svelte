@@ -73,35 +73,99 @@
 
 	<Card pad="lg">
 		<div class="stack">
-			<div class="row"><KeyRound size={20} /><h3>{t('settings.changePassword')}</h3></div>
-			<Input type="password" label={t('auth.newPassword')} hint={t('auth.passwordHint')} autocomplete="new-password" ltr bind:value={password} />
-			<Button size="sm" loading={busy === 'pw'} disabled={password.length < 8} onclick={changePassword}>{t('common.save')}</Button>
+			<div class="row">
+				<KeyRound size={20} />
+				<h3>{t('settings.changePassword')}</h3>
+			</div>
+			<Input
+				type="password"
+				label={t('auth.newPassword')}
+				hint={t('auth.passwordHint')}
+				autocomplete="new-password"
+				ltr
+				bind:value={password}
+			/>
+			<Button
+				size="sm"
+				loading={busy === 'pw'}
+				disabled={password.length < 8}
+				onclick={changePassword}
+			>
+				{t('common.save')}
+			</Button>
 		</div>
 	</Card>
 
 	<Card pad="lg">
 		<div class="stack">
 			<div class="row">
-				<Phone size={20} /><h3 class="spacer">{t('auth.phone')}</h3>
+				<Phone size={20} />
+				<h3 class="spacer">{t('auth.phone')}</h3>
 				{#if session.me?.phone_verified}<Badge tone="done">{session.me.phone}</Badge>{/if}
 			</div>
-			<Input type="tel" label={t('auth.phone')} hint={t('auth.phoneHint')} inputmode="tel" ltr bind:value={phone} />
+			<Input
+				type="tel"
+				label={t('auth.phone')}
+				hint={t('auth.phoneHint')}
+				inputmode="tel"
+				ltr
+				bind:value={phone}
+			/>
 			{#if !otpSent}
-				<Button size="sm" loading={busy === 'otp'} disabled={phone.replace(/\D/g, '').length < 9} onclick={sendOtp}>{t('auth.sendOtp')}</Button>
+				<Button
+					size="sm"
+					loading={busy === 'otp'}
+					disabled={phone.replace(/\D/g, '').length < 9}
+					onclick={sendOtp}
+				>
+					{t('auth.sendOtp')}
+				</Button>
 			{:else}
-				<Input label={t('auth.otpCode')} inputmode="numeric" autocomplete="one-time-code" maxlength={6} ltr bind:value={code} hint={isLocalBackend ? '123456' : undefined} />
-				<Button size="sm" loading={busy === 'verify'} disabled={code.trim().length < 6} onclick={verifyOtp}>{t('auth.verify')}</Button>
+				<Input
+					label={t('auth.otpCode')}
+					inputmode="numeric"
+					autocomplete="one-time-code"
+					maxlength={6}
+					ltr
+					bind:value={code}
+					hint={isLocalBackend ? '123456' : undefined}
+				/>
+				<Button
+					size="sm"
+					loading={busy === 'verify'}
+					disabled={code.trim().length < 6}
+					onclick={verifyOtp}
+				>
+					{t('auth.verify')}
+				</Button>
 			{/if}
 		</div>
 	</Card>
 
 	{#if session.me?.role === 'admin'}
 		<Card pad="lg">
-			<div class="row"><ShieldCheck size={20} /><span class="spacer">{t('auth.mfaTitle')}</span><Button size="sm" variant="secondary" href="/mfa">{t('common.open')}</Button></div>
+			<div class="row">
+				<ShieldCheck size={20} /><span class="spacer">{t('auth.mfaTitle')}</span><Button
+					size="sm"
+					variant="secondary"
+					href="/mfa"
+				>
+					{t('common.open')}
+				</Button>
+			</div>
 		</Card>
 	{/if}
 
 	<Card tone="danger" pad="lg">
-		<div class="row"><UserX size={20} /><span class="spacer">{t('settings.deleteAccount')}</span><Button size="sm" variant="danger" loading={busy === 'del'} onclick={requestDeletion}>{t('common.confirm')}</Button></div>
+		<div class="row">
+			<UserX size={20} /><span class="spacer">{t('settings.deleteAccount')}</span><Button
+				size="sm"
+				variant="danger"
+				loading={busy === 'del'}
+				onclick={requestDeletion}
+			>
+				{t('common.confirm')}
+			</Button>
+		</div>
 	</Card>
 </div>

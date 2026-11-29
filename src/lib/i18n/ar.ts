@@ -96,7 +96,8 @@ export const ar = {
 		or: 'أو',
 		noAccount: 'ليس لديك حساب؟',
 		haveAccount: 'لديك حساب؟',
-		demoHint: 'وضع التجربة المحلي: استعمل admin@demo.local أو teacher@demo.local أو student@demo.local أو free@demo.local وكلمة السر demo12345',
+		demoHint:
+			'وضع التجربة المحلي: استعمل admin@demo.local أو teacher@demo.local أو student@demo.local أو free@demo.local وكلمة السر demo12345',
 		phone: 'رقم الهاتف',
 		phoneHint: 'مثال: 0555123456',
 		sendOtp: 'إرسال الرمز',
@@ -148,7 +149,13 @@ export const ar = {
 		signOutDevice: 'إخراج',
 		lastSeen: 'آخر نشاط',
 		revoked: 'تم إخراج هذا الجهاز. سجّل الدخول من جديد.',
-		platforms: { android: 'Android', android_tv: 'Android TV', windows: 'Windows', web: 'متصفح', ios_pwa: 'iPhone / iPad' }
+		platforms: {
+			android: 'Android',
+			android_tv: 'Android TV',
+			windows: 'Windows',
+			web: 'متصفح',
+			ios_pwa: 'iPhone / iPad'
+		}
 	},
 	home: {
 		greeting: 'مرحباً',
@@ -265,7 +272,13 @@ export const ar = {
 		notConfigured: 'الدفع غير مفعّل بعد. تواصل مع الإدارة.',
 		submitDone: 'استلمنا وصلك وسنراجعه قريباً.',
 		phoneRequired: 'أكّد رقم هاتفك قبل الدفع.',
-		benefits: ['كل الدروس والفيديوهات', 'الاختبارات والتصحيح', 'البث المباشر والدردشة', 'التحميل دون إنترنت', 'بنك امتحانات BAC وBEM']
+		benefits: [
+			'كل الدروس والفيديوهات',
+			'الاختبارات والتصحيح',
+			'البث المباشر والدردشة',
+			'التحميل دون إنترنت',
+			'بنك امتحانات BAC وBEM'
+		]
 	},
 	live: {
 		title: 'البث المباشر',
@@ -306,7 +319,8 @@ export const ar = {
 		pending: 'طلبك قيد المراجعة',
 		approved: 'مقبول',
 		rejected: 'مرفوض',
-		monitoredNotice: 'هذه المحادثة قد تراجعها الإدارة لحماية التلاميذ. يُمنع تبادل الروابط وأرقام الهاتف.',
+		monitoredNotice:
+			'هذه المحادثة قد تراجعها الإدارة لحماية التلاميذ. يُمنع تبادل الروابط وأرقام الهاتف.',
 		readOnly: 'المحادثة للقراءة فقط (انتهى الاشتراك أو أُغلقت المحادثة)',
 		typeMessage: 'اكتب رسالتك…',
 		report: 'إبلاغ',
@@ -459,7 +473,15 @@ export const ar = {
 		note: 'ملاحظة',
 		recordVoice: 'تسجيل ملاحظة صوتية',
 		stopRecording: 'إيقاف',
-		tools: { pen: 'قلم', highlight: 'تمييز', text: 'نص', erase: 'ممحاة', undo: 'تراجع', check: 'صح', cross: 'خطأ' },
+		tools: {
+			pen: 'قلم',
+			highlight: 'تمييز',
+			text: 'نص',
+			erase: 'ممحاة',
+			undo: 'تراجع',
+			check: 'صح',
+			cross: 'خطأ'
+		},
 		stats: 'إحصائياتي',
 		trash: 'المحذوفات',
 		restore: 'استرجاع',
@@ -510,7 +532,14 @@ export const ar = {
 		grant: 'منح اشتراك',
 		days: 'عدد الأيام',
 		audience: 'الجمهور',
-		audiences: { all: 'الجميع', students: 'كل التلاميذ', subscribers: 'المشتركون', free: 'غير المشتركين', teachers: 'الأساتذة', subject: 'متابعو مادة' },
+		audiences: {
+			all: 'الجميع',
+			students: 'كل التلاميذ',
+			subscribers: 'المشتركون',
+			free: 'غير المشتركين',
+			teachers: 'الأساتذة',
+			subject: 'متابعو مادة'
+		},
 		sent: 'أُرسل إلى',
 		assignTeacher: 'ربط أستاذ بمادة',
 		price: 'سعر الاشتراك السنوي (دج)',
@@ -537,8 +566,14 @@ export const ar = {
 		body: 'اسأل عن دروسك، المشاهدات، نتائج الاختبارات، المتأخرين والأداء. يعتمد على بيانات المنصة التي يحق لك رؤيتها فقط.',
 		placeholder: 'مثال: ما الدروس الأقل مشاهدة هذا الشهر؟',
 		ask: 'اسأل',
-		mockNotice: 'وضع تجريبي: الإجابة مولدة محلياً من الإحصائيات. أضف مفتاح OpenRouter لتفعيل الذكاء الاصطناعي الحقيقي.',
-		examples: ['من هم التلاميذ المتأخرون؟', 'ما أكثر الدروس مشاهدة؟', 'كم امتحاناً ينتظر التصحيح؟', 'لخّص أداء المنصة هذا الشهر']
+		mockNotice:
+			'وضع تجريبي: الإجابة مولدة محلياً من الإحصائيات. أضف مفتاح OpenRouter لتفعيل الذكاء الاصطناعي الحقيقي.',
+		examples: [
+			'من هم التلاميذ المتأخرون؟',
+			'ما أكثر الدروس مشاهدة؟',
+			'كم امتحاناً ينتظر التصحيح؟',
+			'لخّص أداء المنصة هذا الشهر'
+		]
 	},
 	update: {
 		available: 'تحديث جديد متاح',

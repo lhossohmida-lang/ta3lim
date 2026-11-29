@@ -35,7 +35,9 @@
 
 <div class="page">
 	<PageHeader title={t('games.title')} subtitle={t('games.subtitle')}>
-		{#snippet actions()}<Button size="sm" variant="secondary" href="/games/leaderboard">{#snippet icon()}<Trophy size={16} />{/snippet}{t('games.leaderboard')}</Button>{/snippet}
+		{#snippet actions()}<Button size="sm" variant="secondary" href="/games/leaderboard">
+				{#snippet icon()}<Trophy size={16} />{/snippet}{t('games.leaderboard')}
+			</Button>{/snippet}
 	</PageHeader>
 
 	{#if me.loading && !me.data}
@@ -47,14 +49,29 @@
 			<Card pad="lg">
 				<div class="stack">
 					<h3>{t('games.profile')}</h3>
-					<Input label={t('games.nickname')} hint={t('games.nicknameHint')} bind:value={nickname} maxlength={20} error={nickname && !validNickname(nickname) ? t('errors.INVALID_NICKNAME') : null} />
+					<Input
+						label={t('games.nickname')}
+						hint={t('games.nicknameHint')}
+						bind:value={nickname}
+						maxlength={20}
+						error={nickname && !validNickname(nickname) ? t('errors.INVALID_NICKNAME') : null}
+					/>
 					<span class="footnote muted">{t('games.avatar')}</span>
 					<div class="avatars">
 						{#each Object.entries(AVATARS).filter(([k]) => k !== 'ghost') as [key, emoji] (key)}
-							<button type="button" class:on={avatar === key} aria-pressed={avatar === key} onclick={() => (avatar = key)}>{emoji}</button>
+							<button
+								type="button"
+								class:on={avatar === key}
+								aria-pressed={avatar === key}
+								onclick={() => (avatar = key)}
+							>
+								{emoji}
+							</button>
 						{/each}
 					</div>
-					<Button loading={saving} disabled={!validNickname(nickname)} onclick={save}>{t('common.save')}</Button>
+					<Button loading={saving} disabled={!validNickname(nickname)} onclick={save}>
+						{t('common.save')}
+					</Button>
 				</div>
 			</Card>
 		{:else}
@@ -64,19 +81,38 @@
 					<span class="big-avatar">{AVATARS[p.avatar_key] ?? '🦉'}</span>
 					<div class="spacer">
 						<h3>{p.nickname}</h3>
-						<p class="footnote muted num">{fmtNumber(p.total_points)} {t('games.points')} · {p.matches_played} {t('games.matches')} · 🏆 {p.matches_won}</p>
+						<p class="footnote muted num">
+							{fmtNumber(p.total_points)}
+							{t('games.points')} · {p.matches_played}
+							{t('games.matches')} · 🏆 {p.matches_won}
+						</p>
 					</div>
-					<Button size="sm" variant="ghost" onclick={() => { nickname = p.nickname; avatar = p.avatar_key; editing = true; }}>{t('common.edit')}</Button>
+					<Button
+						size="sm"
+						variant="ghost"
+						onclick={() => {
+							nickname = p.nickname;
+							avatar = p.avatar_key;
+							editing = true;
+						}}
+					>
+						{t('common.edit')}
+					</Button>
 				</div>
 				<div class="badges">
 					{#each me.data.badges as b (b.key)}
-						<span class="badge" class:earned={!!b.awarded_at} title={b.description_ar}><Award size={16} /> {b.name_ar}</span>
+						<span class="badge" class:earned={!!b.awarded_at} title={b.description_ar}>
+							<Award size={16} />
+							{b.name_ar}
+						</span>
 					{/each}
 				</div>
 			</Card>
 
 			{#if me.data.active_match}
-				<Button href="/games/play/resume?match={me.data.active_match}" size="lg">{t('games.play')} →</Button>
+				<Button href="/games/play/resume?match={me.data.active_match}" size="lg">
+					{t('games.play')} →
+				</Button>
 			{/if}
 
 			<div class="grid" style:--min="160px">

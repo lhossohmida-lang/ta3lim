@@ -35,7 +35,13 @@
 	<Card tone="muted"><p class="row footnote"><Info size={16} /> {t('ai.body')}</p></Card>
 	{#if mock}<p class="footnote faint">{t('ai.mockNotice')}</p>{/if}
 	<div class="row wrap">
-		{#each tList('ai.examples') as ex (ex)}<Button size="sm" variant="secondary" onclick={() => ask(ex)}>{ex}</Button>{/each}
+		{#each tList('ai.examples') as ex (ex)}<Button
+				size="sm"
+				variant="secondary"
+				onclick={() => ask(ex)}
+			>
+				{ex}
+			</Button>{/each}
 	</div>
 	<div class="thread">
 		{#each items as m (m.id)}
@@ -46,9 +52,21 @@
 		{/each}
 		{#if busy}<div class="msg assistant"><Spinner size={16} /></div>{/if}
 	</div>
-	<form class="ask" onsubmit={(e) => { e.preventDefault(); void ask(); }}>
-		<textarea bind:value={question} rows="2" placeholder={t('ai.placeholder')} aria-label={t('ai.placeholder')}></textarea>
-		<IconButton type="submit" label={t('ai.ask')} tone="brand" disabled={busy || !question.trim()}><Send size={20} class="flip-rtl" /></IconButton>
+	<form
+		class="ask"
+		onsubmit={(e) => {
+			e.preventDefault();
+			void ask();
+		}}
+	>
+		<textarea
+			bind:value={question}
+			rows="2"
+			placeholder={t('ai.placeholder')}
+			aria-label={t('ai.placeholder')}></textarea>
+		<IconButton type="submit" label={t('ai.ask')} tone="brand" disabled={busy || !question.trim()}>
+			<Send size={20} class="flip-rtl" />
+		</IconButton>
 	</form>
 </div>
 

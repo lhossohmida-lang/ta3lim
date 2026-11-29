@@ -12,7 +12,18 @@
 		icon?: Snippet;
 		children?: Snippet;
 	}
-	let { variant = 'primary', size = 'md', loading = false, block = false, href, icon, children, disabled, type = 'button', ...rest }: Props = $props();
+	let {
+		variant = 'primary',
+		size = 'md',
+		loading = false,
+		block = false,
+		href,
+		icon,
+		children,
+		disabled,
+		type = 'button',
+		...rest
+	}: Props = $props();
 </script>
 
 {#if href}
@@ -21,7 +32,14 @@
 		{#if children}<span>{@render children()}</span>{/if}
 	</a>
 {:else}
-	<button {type} class="btn {variant} {size}" class:block disabled={disabled || loading} aria-busy={loading} {...rest}>
+	<button
+		{type}
+		class="btn {variant} {size}"
+		class:block
+		disabled={disabled || loading}
+		aria-busy={loading}
+		{...rest}
+	>
 		{#if loading}<Spinner size={16} />{:else if icon}{@render icon()}{/if}
 		{#if children}<span>{@render children()}</span>{/if}
 	</button>

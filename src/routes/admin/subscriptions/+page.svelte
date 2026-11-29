@@ -13,7 +13,9 @@
 	import { toasts } from '#lib/stores/toasts.svelte.ts';
 	import { daysUntil } from '#lib/domain/time.ts';
 
-	let filter = $state<'active' | 'expiring' | 'expired' | 'all'>((page.url.searchParams.get('f') as 'expiring') ?? 'active');
+	let filter = $state<'active' | 'expiring' | 'expired' | 'all'>(
+		(page.url.searchParams.get('f') as 'expiring') ?? 'active'
+	);
 	const list = query(() => api.adminSubscriptions(filter));
 	$effect(() => {
 		void filter;
@@ -30,7 +32,15 @@
 
 <div class="page">
 	<PageHeader title={t('admin.subscriptions')} back="/admin" />
-	<Segmented bind:value={filter} options={[{ value: 'active', label: t('admin.activeSubs') }, { value: 'expiring', label: t('admin.expiringSoon') }, { value: 'expired', label: t('downloads.expired') }, { value: 'all', label: t('common.all') }]} />
+	<Segmented
+		bind:value={filter}
+		options={[
+			{ value: 'active', label: t('admin.activeSubs') },
+			{ value: 'expiring', label: t('admin.expiringSoon') },
+			{ value: 'expired', label: t('downloads.expired') },
+			{ value: 'all', label: t('common.all') }
+		]}
+	/>
 	{#if list.loading && !list.data}
 		<Skeleton h={56} count={6} />
 	{:else if !list.data?.length}
@@ -39,10 +49,23 @@
 		<Card pad="none">
 			{#each list.data as s (s.id)}
 				<div class="row line">
-					<a class="spacer col" href="/admin/users/{s.user_id}"><strong>{s.user_name}</strong><span class="footnote muted">{fmtDate(s.starts_at)} → {fmtDate(s.ends_at)}</span></a>
+					<a class="spacer col" href="/admin/users/{s.user_id}">
+						<strong>{s.user_name}</strong><span class="footnote muted">
+							{fmtDate(s.starts_at)} → {fmtDate(s.ends_at)}
+						</span>
+					</a>
 					<Badge>{s.source}</Badge>
-					{#if daysUntil(s.ends_at) >= 0}<span class="footnote num">{daysUntil(s.ends_at)} {t('common.days')}</span>{/if}
-					{#if !s.cancelled_at && daysUntil(s.ends_at) >= 0}<Button size="sm" variant="ghost" onclick={() => cancel(s.id)}>{t('common.cancel')}</Button>{/if}
+					{#if daysUntil(s.ends_at) >= 0}<span class="footnote num">
+							{daysUntil(s.ends_at)}
+							{t('common.days')}
+						</span>{/if}
+					{#if !s.cancelled_at && daysUntil(s.ends_at) >= 0}<Button
+							size="sm"
+							variant="ghost"
+							onclick={() => cancel(s.id)}
+						>
+							{t('common.cancel')}
+						</Button>{/if}
 				</div>
 			{/each}
 		</Card>

@@ -1,6 +1,16 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { Bell, Radio, ListChecks, CreditCard, MessageCircle, RefreshCw, Megaphone, Info, Settings2 } from '@lucide/svelte';
+	import {
+		Bell,
+		Radio,
+		ListChecks,
+		CreditCard,
+		MessageCircle,
+		RefreshCw,
+		Megaphone,
+		Info,
+		Settings2
+	} from '@lucide/svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -13,7 +23,16 @@
 	import type { NotificationRow } from '#lib/services/types.ts';
 
 	const list = query(() => api.notifications(100), { watch: [{ table: 'notifications' }] });
-	const icons: Record<string, typeof Bell> = { live: Radio, test: ListChecks, grade: ListChecks, payment: CreditCard, message: MessageCircle, renewal: RefreshCw, general: Megaphone, system: Info };
+	const icons: Record<string, typeof Bell> = {
+		live: Radio,
+		test: ListChecks,
+		grade: ListChecks,
+		payment: CreditCard,
+		message: MessageCircle,
+		renewal: RefreshCw,
+		general: Megaphone,
+		system: Info
+	};
 
 	async function open(n: NotificationRow) {
 		if (!n.read_at) await api.markNotificationsRead([n.id]).catch(() => undefined);
@@ -30,7 +49,9 @@
 	<PageHeader title={t('notif.title')}>
 		{#snippet actions()}
 			<Button size="sm" variant="ghost" onclick={markAll}>{t('notif.markAll')}</Button>
-			<Button size="sm" variant="ghost" href="/settings/notifications">{#snippet icon()}<Settings2 size={16} />{/snippet}</Button>
+			<Button size="sm" variant="ghost" href="/settings/notifications">
+				{#snippet icon()}<Settings2 size={16} />{/snippet}
+			</Button>
 		{/snippet}
 	</PageHeader>
 	{#if list.loading && !list.data}

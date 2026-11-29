@@ -6,7 +6,12 @@
 	import ProgressBar from './ui/ProgressBar.svelte';
 
 	const visible = $derived(
-		(updater.phase === 'available' || updater.phase === 'ready' || updater.phase === 'downloading' || updater.phase === 'installing' || updater.phase === 'permission' || updater.phase === 'error') &&
+		(updater.phase === 'available' ||
+			updater.phase === 'ready' ||
+			updater.phase === 'downloading' ||
+			updater.phase === 'installing' ||
+			updater.phase === 'permission' ||
+			updater.phase === 'error') &&
 			(!updater.dismissed || updater.mandatory)
 	);
 </script>
@@ -19,16 +24,27 @@
 				{#if updater.phase === 'downloading'}{t('update.downloading')} {updater.progress}%
 				{:else if updater.phase === 'ready'}{t('update.ready')}
 				{:else if updater.phase === 'error'}{t('update.failed')}
-				{:else}{t('update.available')}{#if updater.version && updater.version !== 'web'} · {updater.version}{/if}{/if}
+				{:else}{t('update.available')}{#if updater.version && updater.version !== 'web'}
+						· {updater.version}{/if}{/if}
 			</strong>
 			{#if updater.mandatory}<span class="footnote">{t('update.mandatory')}</span>{/if}
-			{#if updater.phase === 'permission'}<span class="footnote">{t('update.permission')}</span>{/if}
-			{#if updater.size && updater.phase === 'available'}<span class="footnote muted">{t('update.size')}: {fmtBytes(updater.size)}</span>{/if}
+			{#if updater.phase === 'permission'}<span class="footnote">
+					{t('update.permission')}
+				</span>{/if}
+			{#if updater.size && updater.phase === 'available'}<span class="footnote muted">
+					{t('update.size')}: {fmtBytes(updater.size)}
+				</span>{/if}
 			{#if updater.phase === 'downloading'}<ProgressBar value={updater.progress} />{/if}
 		</div>
 		{#if updater.phase !== 'downloading' && updater.phase !== 'installing'}
 			<Button size="sm" onclick={() => updater.install()}>{t('update.install')}</Button>
-			{#if !updater.mandatory}<Button size="sm" variant="ghost" onclick={() => (updater.dismissed = true)}>{t('update.later')}</Button>{/if}
+			{#if !updater.mandatory}<Button
+					size="sm"
+					variant="ghost"
+					onclick={() => (updater.dismissed = true)}
+				>
+					{t('update.later')}
+				</Button>{/if}
 		{/if}
 	</div>
 {/if}

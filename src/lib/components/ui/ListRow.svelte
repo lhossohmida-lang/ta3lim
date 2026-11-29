@@ -13,7 +13,16 @@
 		chevron?: boolean;
 		danger?: boolean;
 	}
-	let { href, onclick, title, subtitle, leading, trailing, chevron = !!href, danger = false }: Props = $props();
+	let {
+		href,
+		onclick,
+		title,
+		subtitle,
+		leading,
+		trailing,
+		chevron = !!href,
+		danger = false
+	}: Props = $props();
 </script>
 
 {#snippet content()}

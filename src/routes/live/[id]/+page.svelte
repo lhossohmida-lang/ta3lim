@@ -1,7 +1,21 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { Pin, PinOff, Trash2, VolumeX, Send, Users, Copy, Eye, EyeOff, Timer, Radio, Square, MessageCircleOff } from '@lucide/svelte';
+	import {
+		Pin,
+		PinOff,
+		Trash2,
+		VolumeX,
+		Send,
+		Users,
+		Copy,
+		Eye,
+		EyeOff,
+		Timer,
+		Radio,
+		Square,
+		MessageCircleOff
+	} from '@lucide/svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
@@ -21,8 +35,14 @@
 	import { countdownText, msUntil, setServerOffset } from '#lib/domain/time.ts';
 
 	const id = $derived(page.params.id ?? '');
-	const live = query(() => api.liveJoin(id), { watch: [{ table: 'live_sessions', filter: `id=eq.${id}` }], poll: 30_000 });
-	const messages = query(() => api.liveMessages(id), { watch: [{ table: 'live_messages', filter: `live_id=eq.${id}` }], enabled: () => !!live.data });
+	const live = query(() => api.liveJoin(id), {
+		watch: [{ table: 'live_sessions', filter: `id=eq.${id}` }],
+		poll: 30_000
+	});
+	const messages = query(() => api.liveMessages(id), {
+		watch: [{ table: 'live_messages', filter: `live_id=eq.${id}` }],
+		enabled: () => !!live.data
+	});
 
 	let text = $state('');
 	let sending = $state(false);
@@ -67,7 +87,10 @@
 		}
 	}
 
-	async function moderate(action: string, opts: { message?: number; user?: string; value?: number } = {}) {
+	async function moderate(
+		action: string,
+		opts: { message?: number; user?: string; value?: number } = {}
+	) {
 		try {
 			await api.liveModerate(id, action, opts);
 			await Promise.all([messages.reload(), live.reload()]);
@@ -107,15 +130,23 @@
 		<ErrorState error={live.error} onretry={live.reload} />
 	{:else if live.data}
 		{@const L = live.data.live}
-		<PageHeader title={L.title} subtitle="{L.teacher_name}" back="/live" large={false} />
+		<PageHeader title={L.title} subtitle={L.teacher_name} back="/live" large={false} />
 		<div class="layout">
 			<div class="stage stack">
 				{#if L.status === 'live' && live.data.playback_url}
 					<VideoPlayer src={live.data.playback_url} live />
 					<div class="row wrap">
 						<Badge tone="live" pulse><Radio size={12} /> {t('live.now')}</Badge>
-						{#if viewers}<span class="footnote muted"><Users size={14} /> {viewers} {t('live.viewers')}</span>{/if}
-						{#if L.slow_mode_seconds}<Badge><Timer size={12} /> {t('live.slowMode')} {L.slow_mode_seconds}s</Badge>{/if}
+						{#if viewers}<span class="footnote muted">
+								<Users size={14} />
+								{viewers}
+								{t('live.viewers')}
+							</span>{/if}
+						{#if L.slow_mode_seconds}<Badge>
+								<Timer size={12} />
+								{t('live.slowMode')}
+								{L.slow_mode_seconds}s
+							</Badge>{/if}
 					</div>
 				{:else if L.status === 'scheduled'}
 					<Card tone="muted" pad="lg">
@@ -130,7 +161,9 @@
 					<Card tone="muted" pad="lg">
 						<div class="waiting">
 							<p>{t('live.ended')}</p>
-							{#if live.data.replay_lesson_id}<Button href="/lessons/{live.data.replay_lesson_id}">{t('live.replay')}</Button>{/if}
+							{#if live.data.replay_lesson_id}<Button href="/lessons/{live.data.replay_lesson_id}">
+									{t('live.replay')}
+								</Button>{/if}
 						</div>
 					</Card>
 				{/if}
@@ -143,30 +176,62 @@
 							{#if live.data.ingest?.url}
 								<div class="kv">
 									<code class="ltr">{live.data.ingest.url}</code>
-									<IconButton label={t('common.copy')} onclick={() => copy(live.data?.ingest?.url ?? null)}><Copy size={18} /></IconButton>
+									<IconButton
+										label={t('common.copy')}
+										onclick={() => copy(live.data?.ingest?.url ?? null)}
+									>
+										<Copy size={18} />
+									</IconButton>
 								</div>
 								<span class="footnote muted">{t('live.streamKey')}</span>
 								<div class="kv">
 									<code class="ltr">{showKey ? live.data.ingest.key : '••••••••••••••'}</code>
-									<IconButton label={t('common.show')} onclick={() => (showKey = !showKey)}>{#if showKey}<EyeOff size={18} />{:else}<Eye size={18} />{/if}</IconButton>
-									<IconButton label={t('common.copy')} onclick={() => copy(live.data?.ingest?.key ?? null)}><Copy size={18} /></IconButton>
+									<IconButton label={t('common.show')} onclick={() => (showKey = !showKey)}>
+										{#if showKey}<EyeOff size={18} />{:else}<Eye size={18} />{/if}
+									</IconButton>
+									<IconButton
+										label={t('common.copy')}
+										onclick={() => copy(live.data?.ingest?.key ?? null)}
+									>
+										<Copy size={18} />
+									</IconButton>
 								</div>
 								<p class="footnote faint">{t('live.keySecret')} · {t('live.obsHelp')}</p>
-								{#if live.data.ingest.provider === 'mock'}<p class="footnote faint">{t('live.mockNotice')}</p>{/if}
+								{#if live.data.ingest.provider === 'mock'}<p class="footnote faint">
+										{t('live.mockNotice')}
+									</p>{/if}
 							{:else}
 								<Button variant="secondary" onclick={provision}>{t('live.ingest')}</Button>
 							{/if}
 							<div class="row wrap">
-								{#if L.status === 'scheduled'}<Button onclick={() => setStatus('live')}>{#snippet icon()}<Radio size={16} />{/snippet}{t('live.goLive')}</Button>{/if}
-								{#if L.status === 'live'}<Button variant="danger" onclick={() => setStatus('ended')}>{#snippet icon()}<Square size={16} />{/snippet}{t('live.end')}</Button>{/if}
+								{#if L.status === 'scheduled'}<Button onclick={() => setStatus('live')}>
+										{#snippet icon()}<Radio size={16} />{/snippet}{t('live.goLive')}
+									</Button>{/if}
+								{#if L.status === 'live'}<Button
+										variant="danger"
+										onclick={() => setStatus('ended')}
+									>
+										{#snippet icon()}<Square size={16} />{/snippet}{t('live.end')}
+									</Button>{/if}
 								<Select
 									label={t('live.slowMode')}
 									value={String(L.slow_mode_seconds)}
-									options={[0, 5, 15, 30, 60].map((s) => ({ value: String(s), label: s ? `${s}s` : '—' }))}
-									onchange={(e) => moderate('slow_mode', { value: Number((e.currentTarget as HTMLSelectElement).value) })}
+									options={[0, 5, 15, 30, 60].map((s) => ({
+										value: String(s),
+										label: s ? `${s}s` : '—'
+									}))}
+									onchange={(e) =>
+										moderate('slow_mode', {
+											value: Number((e.currentTarget as HTMLSelectElement).value)
+										})}
 								/>
-								<Button variant="secondary" onclick={() => moderate('chat', { value: L.chat_enabled ? 0 : 1 })}>
-									{#snippet icon()}<MessageCircleOff size={16} />{/snippet}{L.chat_enabled ? t('live.chatClosed') : t('live.chat')}
+								<Button
+									variant="secondary"
+									onclick={() => moderate('chat', { value: L.chat_enabled ? 0 : 1 })}
+								>
+									{#snippet icon()}<MessageCircleOff size={16} />{/snippet}{L.chat_enabled
+										? t('live.chatClosed')
+										: t('live.chat')}
 								</Button>
 							</div>
 						</div>
@@ -175,21 +240,49 @@
 			</div>
 
 			<aside class="chat">
-				<header class="chat-head"><h3>{t('live.chat')}</h3>{#if !L.chat_enabled}<Badge>{t('live.chatClosed')}</Badge>{/if}</header>
+				<header class="chat-head">
+					<h3>{t('live.chat')}</h3>
+					{#if !L.chat_enabled}<Badge>{t('live.chatClosed')}</Badge>{/if}
+				</header>
 				{#if pinned}
-					<div class="pinned"><Pin size={14} /> <strong>{pinned.author_name}:</strong> {pinned.body}</div>
+					<div class="pinned">
+						<Pin size={14} /> <strong>{pinned.author_name}:</strong>
+						{pinned.body}
+					</div>
 				{/if}
 				<div class="msgs" role="log" aria-live="polite">
 					{#each sorted as m (m.id)}
-						<div class="msg" class:deleted={!!m.deleted_at} class:staff={m.author_role !== 'student'}>
-							<span class="who">{m.author_name}{#if m.author_role !== 'student'} ✓{/if}</span>
+						<div
+							class="msg"
+							class:deleted={!!m.deleted_at}
+							class:staff={m.author_role !== 'student'}
+						>
+							<span class="who">
+								{m.author_name}{#if m.author_role !== 'student'}
+									✓{/if}
+							</span>
 							<span class="body">{m.deleted_at ? '—' : m.body}</span>
 							<span class="time footnote faint">{fmtTime(m.created_at)}</span>
 							{#if live.data.can_moderate && !m.deleted_at}
 								<span class="mod">
-									<IconButton label={m.is_pinned ? t('live.unpin') : t('live.pin')} onclick={() => moderate(m.is_pinned ? 'unpin' : 'pin', { message: m.id })}>{#if m.is_pinned}<PinOff size={14} />{:else}<Pin size={14} />{/if}</IconButton>
-									<IconButton label={t('common.delete')} onclick={() => moderate('delete', { message: m.id })}><Trash2 size={14} /></IconButton>
-									{#if m.user_id !== session.me?.id}<IconButton label={t('live.mute')} onclick={() => moderate('mute', { user: m.user_id, value: 10 })}><VolumeX size={14} /></IconButton>{/if}
+									<IconButton
+										label={m.is_pinned ? t('live.unpin') : t('live.pin')}
+										onclick={() => moderate(m.is_pinned ? 'unpin' : 'pin', { message: m.id })}
+									>
+										{#if m.is_pinned}<PinOff size={14} />{:else}<Pin size={14} />{/if}
+									</IconButton>
+									<IconButton
+										label={t('common.delete')}
+										onclick={() => moderate('delete', { message: m.id })}
+									>
+										<Trash2 size={14} />
+									</IconButton>
+									{#if m.user_id !== session.me?.id}<IconButton
+											label={t('live.mute')}
+											onclick={() => moderate('mute', { user: m.user_id, value: 10 })}
+										>
+											<VolumeX size={14} />
+										</IconButton>{/if}
 								</span>
 							{/if}
 						</div>
@@ -197,8 +290,21 @@
 				</div>
 				{#if live.data.muted_until}<p class="footnote muted">{t('live.muted')}</p>{/if}
 				<form class="send" onsubmit={send}>
-					<input bind:value={text} maxlength={500} placeholder={t('live.saySomething')} disabled={L.status !== 'live' && !live.data.can_moderate} aria-label={t('live.saySomething')} />
-					<IconButton type="submit" label={t('common.send')} tone="brand" disabled={sending || !text.trim()}><Send size={20} class="flip-rtl" /></IconButton>
+					<input
+						bind:value={text}
+						maxlength={500}
+						placeholder={t('live.saySomething')}
+						disabled={L.status !== 'live' && !live.data.can_moderate}
+						aria-label={t('live.saySomething')}
+					/>
+					<IconButton
+						type="submit"
+						label={t('common.send')}
+						tone="brand"
+						disabled={sending || !text.trim()}
+					>
+						<Send size={20} class="flip-rtl" />
+					</IconButton>
 				</form>
 			</aside>
 		</div>

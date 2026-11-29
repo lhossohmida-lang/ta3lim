@@ -19,10 +19,37 @@
 	const subjects = query(() => api.subjects());
 	let open = $state(false);
 	let form = $state<Partial<Subject> & { levelsText?: string }>({});
-	const icons = ['sigma', 'atom', 'leaf', 'book-open', 'languages', 'globe', 'brain', 'map', 'calculator', 'flask', 'landmark', 'music', 'palette', 'code', 'sport', 'book'];
+	const icons = [
+		'sigma',
+		'atom',
+		'leaf',
+		'book-open',
+		'languages',
+		'globe',
+		'brain',
+		'map',
+		'calculator',
+		'flask',
+		'landmark',
+		'music',
+		'palette',
+		'code',
+		'sport',
+		'book'
+	];
 
 	function edit(s?: Subject) {
-		form = s ? { ...s, levelsText: s.levels.join(',') } : { name_ar: '', name_fr: '', slug: '', icon: 'book-open', is_published: false, order_index: (subjects.data?.length ?? 0) + 1, levelsText: '' };
+		form = s
+			? { ...s, levelsText: s.levels.join(',') }
+			: {
+					name_ar: '',
+					name_fr: '',
+					slug: '',
+					icon: 'book-open',
+					is_published: false,
+					order_index: (subjects.data?.length ?? 0) + 1,
+					levelsText: ''
+				};
 		open = true;
 	}
 
@@ -34,7 +61,10 @@
 			icon: form.icon,
 			is_published: !!form.is_published,
 			order_index: Number(form.order_index) || 0,
-			levels: (form.levelsText ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+			levels: (form.levelsText ?? '')
+				.split(',')
+				.map((x) => x.trim())
+				.filter(Boolean)
 		};
 		if (form.id) row.id = form.id;
 		await api.upsertSubject(row);
@@ -50,16 +80,31 @@
 
 <div class="page narrow">
 	<PageHeader title={t('admin.subjects')} back="/admin">
-		{#snippet actions()}<Button size="sm" onclick={() => edit()}>{#snippet icon()}<Plus size={16} />{/snippet}{t('common.add')}</Button>{/snippet}
+		{#snippet actions()}<Button size="sm" onclick={() => edit()}>
+				{#snippet icon()}<Plus size={16} />{/snippet}{t('common.add')}
+			</Button>{/snippet}
 	</PageHeader>
 	<Card pad="none">
 		{#each subjects.data ?? [] as s (s.id)}
 			<div class="row line">
 				<span class="ic"><SubjectIcon name={s.icon} /></span>
-				<span class="spacer col"><strong>{s.name_ar}</strong><span class="footnote muted">{s.name_fr} · {s.slug} · {s.levels.join(', ')}</span></span>
-				{#if s.is_published}<Badge tone="done">{t('teacher.published')}</Badge>{:else}<Badge>{t('teacher.draft')}</Badge>{/if}
-				<IconButton label={s.is_published ? t('teacher.unpublish') : t('teacher.publish')} onclick={() => togglePublish(s)}>{#if s.is_published}<EyeOff size={16} />{:else}<Eye size={16} />{/if}</IconButton>
-				<IconButton label={t('common.edit')} onclick={() => edit(s)}><Pencil size={16} /></IconButton>
+				<span class="spacer col">
+					<strong>{s.name_ar}</strong><span class="footnote muted">
+						{s.name_fr} · {s.slug} · {s.levels.join(', ')}
+					</span>
+				</span>
+				{#if s.is_published}<Badge tone="done">{t('teacher.published')}</Badge>{:else}<Badge>
+						{t('teacher.draft')}
+					</Badge>{/if}
+				<IconButton
+					label={s.is_published ? t('teacher.unpublish') : t('teacher.publish')}
+					onclick={() => togglePublish(s)}
+				>
+					{#if s.is_published}<EyeOff size={16} />{:else}<Eye size={16} />{/if}
+				</IconButton>
+				<IconButton label={t('common.edit')} onclick={() => edit(s)}>
+					<Pencil size={16} />
+				</IconButton>
 			</div>
 		{/each}
 	</Card>
@@ -69,11 +114,26 @@
 	<Input label="الاسم بالعربية" bind:value={form.name_ar} maxlength={80} />
 	<Input label="Nom (FR)" bind:value={form.name_fr} maxlength={80} ltr />
 	<Input label="slug" bind:value={form.slug} hint="a-z, 0-9, -" ltr />
-	<Select label="Icon" bind:value={form.icon} options={icons.map((i) => ({ value: i, label: i }))} />
-	<Input label={t('onboarding.level')} bind:value={form.levelsText} hint={Object.keys(ar.levels).join(', ')} ltr />
+	<Select
+		label="Icon"
+		bind:value={form.icon}
+		options={icons.map((i) => ({ value: i, label: i }))}
+	/>
+	<Input
+		label={t('onboarding.level')}
+		bind:value={form.levelsText}
+		hint={Object.keys(ar.levels).join(', ')}
+		ltr
+	/>
 	<Input label="#" type="number" bind:value={form.order_index} ltr />
 	<Toggle label={t('teacher.publish')} bind:checked={form.is_published} />
-	{#snippet footer()}<Button loading={save.busy} disabled={!form.name_ar?.trim() || !/^[a-z0-9-]{2,60}$/.test(form.slug ?? '')} onclick={() => save.run()}>{t('common.save')}</Button>{/snippet}
+	{#snippet footer()}<Button
+			loading={save.busy}
+			disabled={!form.name_ar?.trim() || !/^[a-z0-9-]{2,60}$/.test(form.slug ?? '')}
+			onclick={() => save.run()}
+		>
+			{t('common.save')}
+		</Button>{/snippet}
 </Sheet>
 
 <style>

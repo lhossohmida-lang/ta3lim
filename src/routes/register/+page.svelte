@@ -15,7 +15,9 @@
 	let info = $state<string | null>(null);
 	let busy = $state(false);
 
-	const valid = $derived(name.trim().length >= 2 && /\S+@\S+\.\S+/.test(email) && password.length >= 8);
+	const valid = $derived(
+		name.trim().length >= 2 && /\S+@\S+\.\S+/.test(email) && password.length >= 8
+	);
 
 	async function submit(e: SubmitEvent) {
 		e.preventDefault();
@@ -23,7 +25,10 @@
 		busy = true;
 		try {
 			const b = await backend();
-			const r = await b.auth.signUp(email.trim(), password, { full_name: name.trim(), locale: i18n.locale });
+			const r = await b.auth.signUp(email.trim(), password, {
+				full_name: name.trim(),
+				locale: i18n.locale
+			});
 			if (r.needsConfirmation) info = t('auth.checkEmail');
 			else await session.refresh();
 		} catch (err) {
@@ -41,10 +46,29 @@
 	{:else}
 		<form class="stack" onsubmit={submit} novalidate>
 			<Input label={t('auth.fullName')} autocomplete="name" bind:value={name} required />
-			<Input label={t('auth.email')} type="email" autocomplete="email" inputmode="email" ltr bind:value={email} required />
-			<Input label={t('auth.password')} type="password" autocomplete="new-password" hint={t('auth.passwordHint')} ltr bind:value={password} required minlength={8} />
+			<Input
+				label={t('auth.email')}
+				type="email"
+				autocomplete="email"
+				inputmode="email"
+				ltr
+				bind:value={email}
+				required
+			/>
+			<Input
+				label={t('auth.password')}
+				type="password"
+				autocomplete="new-password"
+				hint={t('auth.passwordHint')}
+				ltr
+				bind:value={password}
+				required
+				minlength={8}
+			/>
 			{#if error}<p class="error" role="alert">{error}</p>{/if}
-			<Button type="submit" size="lg" block loading={busy} disabled={!valid}>{t('auth.register')}</Button>
+			<Button type="submit" size="lg" block loading={busy} disabled={!valid}>
+				{t('auth.register')}
+			</Button>
 			<p class="footnote faint">{t('auth.terms')}</p>
 		</form>
 		{#if !isLocalBackend}<GoogleButton />{/if}

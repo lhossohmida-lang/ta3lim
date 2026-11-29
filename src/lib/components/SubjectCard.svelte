@@ -8,13 +8,17 @@
 
 	let { subject }: { subject: HomeSubject } = $props();
 	const pct = $derived(subject.lessons ? (subject.completed / subject.lessons) * 100 : 0);
-	const name = $derived(i18n.locale === 'fr' && subject.name_fr ? subject.name_fr : subject.name_ar);
+	const name = $derived(
+		i18n.locale === 'fr' && subject.name_fr ? subject.name_fr : subject.name_ar
+	);
 </script>
 
 <Card href="/subjects/{subject.id}" tone={subject.overdue ? 'danger' : 'default'} label={name}>
 	<div class="sc">
 		<div class="top">
-			<span class="icon" class:danger={subject.overdue}><SubjectIcon name={subject.icon} size={22} /></span>
+			<span class="icon" class:danger={subject.overdue}>
+				<SubjectIcon name={subject.icon} size={22} />
+			</span>
 			{#if subject.overdue}
 				<span class="flag danger"><CircleAlert size={16} /> {t('home.overdue')}</span>
 			{:else if subject.due_soon}
@@ -22,7 +26,10 @@
 			{/if}
 		</div>
 		<h3>{name}</h3>
-		<p class="footnote muted num">{subject.completed} / {subject.lessons} {t('home.lessonsCount')}</p>
+		<p class="footnote muted num">
+			{subject.completed} / {subject.lessons}
+			{t('home.lessonsCount')}
+		</p>
 		<ProgressBar value={pct} tone={subject.overdue ? 'danger' : 'brand'} label={name} />
 	</div>
 </Card>

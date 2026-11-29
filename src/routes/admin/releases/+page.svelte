@@ -19,16 +19,27 @@
 
 <div class="page narrow">
 	<PageHeader title={t('admin.releases')} back="/admin" />
-	<Card tone="muted"><p class="footnote">pnpm release -- --version X.Y.Z --platforms web,android,windows · pnpm rollback -- --platform android --to X.Y.Z (docs/project/AUTO_UPDATES.md)</p></Card>
+	<Card tone="muted">
+		<p class="footnote">
+			pnpm release -- --version X.Y.Z --platforms web,android,windows · pnpm rollback -- --platform
+			android --to X.Y.Z (docs/project/AUTO_UPDATES.md)
+		</p>
+	</Card>
 	{#if !list.data?.length}
-		<EmptyState title={t('common.empty')}>{#snippet icon()}<Rocket size={40} />{/snippet}</EmptyState>
+		<EmptyState title={t('common.empty')}>
+			{#snippet icon()}<Rocket size={40} />{/snippet}
+		</EmptyState>
 	{:else}
 		<Card pad="none">
 			{#each list.data as r (r.id)}
 				<div class="row line">
 					<Badge tone="brand">{r.platform}</Badge>
 					<Badge>{r.channel}</Badge>
-					<span class="spacer col"><strong class="num">{r.version}</strong><span class="footnote muted">{fmtDateTime(r.published_at)} · {fmtBytes(r.size_bytes)}</span></span>
+					<span class="spacer col">
+						<strong class="num">{r.version}</strong><span class="footnote muted">
+							{fmtDateTime(r.published_at)} · {fmtBytes(r.size_bytes)}
+						</span>
+					</span>
 					<Toggle label="" checked={r.is_active} onchange={(v) => toggle(r.id, v)} />
 				</div>
 			{/each}

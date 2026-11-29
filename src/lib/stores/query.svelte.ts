@@ -10,7 +10,10 @@ interface Watch {
  * Component-scoped async data with loading/error state and realtime refetch.
  * Must be called during component initialisation (uses $effect for cleanup).
  */
-export function query<T>(fn: () => Promise<T>, opts: { watch?: Watch[]; poll?: number; enabled?: () => boolean } = {}) {
+export function query<T>(
+	fn: () => Promise<T>,
+	opts: { watch?: Watch[]; poll?: number; enabled?: () => boolean } = {}
+) {
 	let data = $state<T | undefined>(undefined);
 	let error = $state<ApiError | null>(null);
 	let loading = $state(true);
@@ -41,7 +44,8 @@ export function query<T>(fn: () => Promise<T>, opts: { watch?: Watch[]; poll?: n
 		if (opts.watch?.length) {
 			void backend().then((b) => {
 				if (!alive) return;
-				for (const w of opts.watch ?? []) stops.push(b.realtime.watch(w.table, w.filter ?? null, () => void load(true)));
+				for (const w of opts.watch ?? [])
+					stops.push(b.realtime.watch(w.table, w.filter ?? null, () => void load(true)));
 			});
 		}
 		if (opts.poll) timer = setInterval(() => void load(true), opts.poll);

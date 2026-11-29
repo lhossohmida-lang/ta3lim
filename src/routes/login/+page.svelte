@@ -36,10 +36,27 @@
 
 <AuthLayout title={t('auth.login')}>
 	<form class="stack" onsubmit={submit} novalidate>
-		<Input label={t('auth.email')} type="email" autocomplete="email" inputmode="email" ltr bind:value={email} required />
-		<Input label={t('auth.password')} type="password" autocomplete="current-password" ltr bind:value={password} required />
+		<Input
+			label={t('auth.email')}
+			type="email"
+			autocomplete="email"
+			inputmode="email"
+			ltr
+			bind:value={email}
+			required
+		/>
+		<Input
+			label={t('auth.password')}
+			type="password"
+			autocomplete="current-password"
+			ltr
+			bind:value={password}
+			required
+		/>
 		{#if error}<p class="error" role="alert">{error}</p>{/if}
-		<Button type="submit" size="lg" block loading={busy} disabled={!email || !password}>{t('auth.login')}</Button>
+		<Button type="submit" size="lg" block loading={busy} disabled={!email || !password}>
+			{t('auth.login')}
+		</Button>
 		<a class="forgot footnote" href="/recover">{t('auth.forgot')}</a>
 	</form>
 

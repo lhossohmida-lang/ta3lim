@@ -39,8 +39,23 @@
 	<PageHeader title={t('notif.prefs')} back="/settings" />
 	<Card pad="lg">
 		<div class="stack">
-			<div class="row"><BellRing size={20} /><span class="spacer">{push === 'enabled' ? t('notif.pushEnabled') : push === 'unavailable' ? t('notif.pushUnavailable') : t('notif.enablePush')}</span></div>
-			{#if push !== 'enabled'}<Button size="sm" loading={busy} disabled={!can.nativePush && !can.webPush} onclick={turnOnPush}>{t('notif.enablePush')}</Button>{/if}
+			<div class="row">
+				<BellRing size={20} /><span class="spacer">
+					{push === 'enabled'
+						? t('notif.pushEnabled')
+						: push === 'unavailable'
+							? t('notif.pushUnavailable')
+							: t('notif.enablePush')}
+				</span>
+			</div>
+			{#if push !== 'enabled'}<Button
+					size="sm"
+					loading={busy}
+					disabled={!can.nativePush && !can.webPush}
+					onclick={turnOnPush}
+				>
+					{t('notif.enablePush')}
+				</Button>{/if}
 		</div>
 	</Card>
 	{#if prefs.loading && !prefs.data}
@@ -48,7 +63,11 @@
 	{:else if prefs.data}
 		<Card pad="lg">
 			{#each keys as k (k)}
-				<Toggle label={t(`notif.types.${k}`)} checked={!!prefs.data[k]} onchange={(v) => set(k, v)} />
+				<Toggle
+					label={t(`notif.types.${k}`)}
+					checked={!!prefs.data[k]}
+					onchange={(v) => set(k, v)}
+				/>
 			{/each}
 		</Card>
 	{/if}

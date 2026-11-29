@@ -3,7 +3,13 @@
  * push registration, license refresh, Android back button. Each piece degrades gracefully.
  */
 import { goto } from '$app/navigation';
-import { PUBLIC_FIREBASE_API_KEY, PUBLIC_FIREBASE_APP_ID, PUBLIC_FIREBASE_PROJECT_ID, PUBLIC_FIREBASE_SENDER_ID, PUBLIC_FIREBASE_VAPID_KEY } from '$app/env/public';
+import {
+	PUBLIC_FIREBASE_API_KEY,
+	PUBLIC_FIREBASE_APP_ID,
+	PUBLIC_FIREBASE_PROJECT_ID,
+	PUBLIC_FIREBASE_SENDER_ID,
+	PUBLIC_FIREBASE_VAPID_KEY
+} from '$app/env/public';
 import { can, isCapacitor, isTauri, kind } from './index';
 import { updater } from './updater.svelte';
 import { backend } from '../services/backend';
@@ -66,7 +72,8 @@ async function androidBackButton() {
 	await App.addListener('backButton', ({ canGoBack }) => {
 		const dlg = document.querySelector('dialog[open]') as HTMLDialogElement | null;
 		if (dlg) dlg.close();
-		else if (canGoBack && location.pathname !== '/' && location.pathname !== '/home') history.back();
+		else if (canGoBack && location.pathname !== '/' && location.pathname !== '/home')
+			history.back();
 		else void App.minimizeApp();
 	});
 }
@@ -76,7 +83,9 @@ export async function setSecureScreen(on: boolean): Promise<boolean> {
 	try {
 		if (isCapacitor) {
 			const { registerPlugin } = await import('@capacitor/core');
-			const p = registerPlugin<{ enable(): Promise<void>; disable(): Promise<void> }>('SecureScreen');
+			const p = registerPlugin<{ enable(): Promise<void>; disable(): Promise<void> }>(
+				'SecureScreen'
+			);
 			await (on ? p.enable() : p.disable());
 			return true;
 		}
@@ -124,7 +133,10 @@ export async function enablePush(): Promise<PushResult> {
 				messagingSenderId: PUBLIC_FIREBASE_SENDER_ID,
 				appId: PUBLIC_FIREBASE_APP_ID
 			});
-			const token = await getToken(getMessaging(app), { vapidKey: PUBLIC_FIREBASE_VAPID_KEY, serviceWorkerRegistration: reg });
+			const token = await getToken(getMessaging(app), {
+				vapidKey: PUBLIC_FIREBASE_VAPID_KEY,
+				serviceWorkerRegistration: reg
+			});
 			await api.registerPushToken(token, kind);
 			return 'enabled';
 		}

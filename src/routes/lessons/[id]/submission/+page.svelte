@@ -23,15 +23,22 @@
 		void (async () => {
 			const b = await backend();
 			const next: Record<string, string> = {};
-			for (const p of d.pages) next[p.id] = await b.files.signedUrl('submissions', p.path).catch(() => '');
+			for (const p of d.pages)
+				next[p.id] = await b.files.signedUrl('submissions', p.path).catch(() => '');
 			urls = next;
-			voice = d.submission.voice_note_path ? await b.files.signedUrl('voice-notes', d.submission.voice_note_path).catch(() => null) : null;
+			voice = d.submission.voice_note_path
+				? await b.files.signedUrl('voice-notes', d.submission.voice_note_path).catch(() => null)
+				: null;
 		})();
 	});
 </script>
 
 <div class="page narrow">
-	<PageHeader title={data.data?.lesson.title ?? t('exam.submitted')} back="/lessons/{lessonId}" large={false} />
+	<PageHeader
+		title={data.data?.lesson.title ?? t('exam.submitted')}
+		back="/lessons/{lessonId}"
+		large={false}
+	/>
 	{#if data.loading && !data.data}
 		<Skeleton h={400} r="var(--r-md)" />
 	{:else if data.error}
@@ -41,12 +48,25 @@
 		<Card pad="lg">
 			<div class="stack">
 				<div class="row wrap">
-					<Badge tone={d.submission.status === 'graded' ? 'done' : d.submission.status === 'returned' ? 'late' : 'brand'}>{t(`exam.${d.submission.status}`)}</Badge>
+					<Badge
+						tone={d.submission.status === 'graded'
+							? 'done'
+							: d.submission.status === 'returned'
+								? 'late'
+								: 'brand'}
+					>
+						{t(`exam.${d.submission.status}`)}
+					</Badge>
 					{#if d.submission.is_late}<Badge tone="late">{t('quiz.late')}</Badge>{/if}
 					<span class="footnote muted">{fmtDateTime(d.submission.submitted_at)}</span>
 				</div>
-				{#if d.submission.score !== null}<p class="score num">{d.submission.score} / {d.lesson.max_score}</p>{/if}
-				{#if d.submission.teacher_note}<p><strong>{t('exam.teacherNote')}:</strong> {d.submission.teacher_note}</p>{/if}
+				{#if d.submission.score !== null}<p class="score num">
+						{d.submission.score} / {d.lesson.max_score}
+					</p>{/if}
+				{#if d.submission.teacher_note}<p>
+						<strong>{t('exam.teacherNote')}:</strong>
+						{d.submission.teacher_note}
+					</p>{/if}
 				{#if voice}
 					<p class="footnote muted">{t('exam.voiceNote')}</p>
 					<audio controls src={voice}></audio>
@@ -54,7 +74,10 @@
 			</div>
 		</Card>
 		{#each d.pages as p (p.id)}
-			{#if urls[p.id]}<Annotator src={urls[p.id]} annotations={p.annotations} />{:else}<Skeleton h={500} r="var(--r-md)" />{/if}
+			{#if urls[p.id]}<Annotator src={urls[p.id]} annotations={p.annotations} />{:else}<Skeleton
+					h={500}
+					r="var(--r-md)"
+				/>{/if}
 		{/each}
 	{/if}
 </div>

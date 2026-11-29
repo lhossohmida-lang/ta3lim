@@ -9,13 +9,30 @@
 		class?: string;
 		label?: string;
 	}
-	let { href, onclick, tone = 'default', pad = 'md', children, class: cls = '', label }: Props = $props();
+	let {
+		href,
+		onclick,
+		tone = 'default',
+		pad = 'md',
+		children,
+		class: cls = '',
+		label
+	}: Props = $props();
 </script>
 
 {#if href}
-	<a {href} class="card interactive {tone} pad-{pad} {cls}" aria-label={label}>{@render children()}</a>
+	<a {href} class="card interactive {tone} pad-{pad} {cls}" aria-label={label}>
+		{@render children()}
+	</a>
 {:else if onclick}
-	<button type="button" class="card interactive {tone} pad-{pad} {cls}" {onclick} aria-label={label}>{@render children()}</button>
+	<button
+		type="button"
+		class="card interactive {tone} pad-{pad} {cls}"
+		{onclick}
+		aria-label={label}
+	>
+		{@render children()}
+	</button>
 {:else}
 	<div class="card {tone} pad-{pad} {cls}">{@render children()}</div>
 {/if}

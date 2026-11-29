@@ -4,7 +4,9 @@
 
 <div class="toaster" role="status" aria-live="polite">
 	{#each toasts.items as toast (toast.id)}
-		<button type="button" class="toast {toast.tone}" onclick={() => toasts.dismiss(toast.id)}>{toast.text}</button>
+		<button type="button" class="toast {toast.tone}" onclick={() => toasts.dismiss(toast.id)}>
+			{toast.text}
+		</button>
 	{/each}
 </div>
 

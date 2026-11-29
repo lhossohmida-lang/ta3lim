@@ -10,7 +10,12 @@ describe('identity, roles and devices', () => {
 
 	it('creates a student profile for every new auth user', async () => {
 		const u = await db.createUser('student', { name: 'سارة' });
-		const me = await db.rpc<{ role: string; full_name: string; subscribed: boolean; device_ok: boolean }>(u, 'me');
+		const me = await db.rpc<{
+			role: string;
+			full_name: string;
+			subscribed: boolean;
+			device_ok: boolean;
+		}>(u, 'me');
 		expect(me.role).toBe('student');
 		expect(me.full_name).toBe('سارة');
 		expect(me.subscribed).toBe(false);
@@ -24,12 +29,21 @@ describe('identity, roles and devices', () => {
 			'PROFILE_FIELD_LOCKED'
 		);
 		await rejects(
-			db.as(u, (tx) => tx.query(`update public.profiles set is_banned = false, phone = '+213555000000' where id = auth.uid()`)),
+			db.as(u, (tx) =>
+				tx.query(
+					`update public.profiles set is_banned = false, phone = '+213555000000' where id = auth.uid()`
+				)
+			),
 			'PROFILE_FIELD_LOCKED'
 		);
 		// allowed fields still work
-		await db.as(u, (tx) => tx.query(`update public.profiles set full_name = 'X' where id = auth.uid()`));
-		const [p] = await db.sql<{ full_name: string; role: string }>(`select full_name, role from public.profiles where id = $1`, [u.id]);
+		await db.as(u, (tx) =>
+			tx.query(`update public.profiles set full_name = 'X' where id = auth.uid()`)
+		);
+		const [p] = await db.sql<{ full_name: string; role: string }>(
+			`select full_name, role from public.profiles where id = $1`,
+			[u.id]
+		);
 		expect(p).toEqual({ full_name: 'X', role: 'student' });
 	});
 
@@ -37,10 +51,16 @@ describe('identity, roles and devices', () => {
 		const a = await db.createUser();
 		const b = await db.createUser();
 		const t = await db.createUser('teacher');
-		expect(await db.select(a, `select id from public.profiles where id = $1`, [b.id])).toHaveLength(0);
-		expect(await db.select(t, `select id from public.profiles where id = $1`, [b.id])).toHaveLength(0);
+		expect(await db.select(a, `select id from public.profiles where id = $1`, [b.id])).toHaveLength(
+			0
+		);
+		expect(await db.select(t, `select id from public.profiles where id = $1`, [b.id])).toHaveLength(
+			0
+		);
 		const admin = await db.createUser('admin');
-		expect(await db.select(admin, `select id from public.profiles where id = $1`, [b.id])).toHaveLength(1);
+		expect(
+			await db.select(admin, `select id from public.profiles where id = $1`, [b.id])
+		).toHaveLength(1);
 	});
 
 	it('anonymous callers only see public settings', async () => {
@@ -62,18 +82,26 @@ describe('identity, roles and devices', () => {
 	it('limits accounts to 3 active devices and lets the user sign one out', async () => {
 		const u = await db.createUser('student', { registerDevice: false });
 		for (let i = 1; i <= 3; i++) {
-			const r = await db.rpc<{ ok: boolean }>({ ...u, session: crypto.randomUUID() }, 'register_device', {
-				p_device_id: `device-000${i}`,
-				p_platform: 'android',
-				p_name: `Phone ${i}`
-			});
+			const r = await db.rpc<{ ok: boolean }>(
+				{ ...u, session: crypto.randomUUID() },
+				'register_device',
+				{
+					p_device_id: `device-000${i}`,
+					p_platform: 'android',
+					p_name: `Phone ${i}`
+				}
+			);
 			expect(r.ok).toBe(true);
 		}
-		const fourth = await db.rpc<{ ok: boolean; code: string; devices: { id: string }[] }>(u, 'register_device', {
-			p_device_id: 'device-0004',
-			p_platform: 'windows',
-			p_name: 'PC'
-		});
+		const fourth = await db.rpc<{ ok: boolean; code: string; devices: { id: string }[] }>(
+			u,
+			'register_device',
+			{
+				p_device_id: 'device-0004',
+				p_platform: 'windows',
+				p_name: 'PC'
+			}
+		);
 		expect(fourth.ok).toBe(false);
 		expect(fourth.code).toBe('DEVICE_LIMIT');
 		expect(fourth.devices).toHaveLength(3);
@@ -89,7 +117,9 @@ describe('identity, roles and devices', () => {
 
 	it('a revoked session cannot re-register itself and loses device_ok', async () => {
 		const u = await db.createUser();
-		const [d] = await db.sql<{ id: string }>(`select id from public.devices where user_id = $1`, [u.id]);
+		const [d] = await db.sql<{ id: string }>(`select id from public.devices where user_id = $1`, [
+			u.id
+		]);
 		await db.rpc(u, 'revoke_device', { p_device: d.id });
 		const me = await db.rpc<{ device_ok: boolean }>(u, 'me');
 		expect(me.device_ok).toBe(false);
@@ -106,7 +136,9 @@ describe('identity, roles and devices', () => {
 	it('users cannot revoke devices of other users', async () => {
 		const a = await db.createUser();
 		const b = await db.createUser();
-		const [d] = await db.sql<{ id: string }>(`select id from public.devices where user_id = $1`, [b.id]);
+		const [d] = await db.sql<{ id: string }>(`select id from public.devices where user_id = $1`, [
+			b.id
+		]);
 		await rejects(db.rpc(a, 'revoke_device', { p_device: d.id }), 'FORBIDDEN');
 	});
 });

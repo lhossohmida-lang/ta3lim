@@ -11,7 +11,12 @@
 	import { query, action } from '#lib/stores/query.svelte.ts';
 	import { toasts } from '#lib/stores/toasts.svelte.ts';
 	import { connectivity } from '#lib/stores/connectivity.svelte.ts';
-	import { listDownloads, removeDownload, refreshLicenses, storageEstimate } from '#lib/offline/downloads.ts';
+	import {
+		listDownloads,
+		removeDownload,
+		refreshLicenses,
+		storageEstimate
+	} from '#lib/offline/downloads.ts';
 
 	const list = query(() => listDownloads());
 	const storage = query(() => storageEstimate());
@@ -26,15 +31,27 @@
 <div class="page narrow">
 	<PageHeader title={t('downloads.title')}>
 		{#snippet actions()}
-			<Button size="sm" variant="secondary" loading={renew.busy} disabled={!connectivity.online || !list.data?.length} onclick={() => renew.run()}>{#snippet icon()}<RefreshCw size={16} />{/snippet}{t('downloads.renewAll')}</Button>
+			<Button
+				size="sm"
+				variant="secondary"
+				loading={renew.busy}
+				disabled={!connectivity.online || !list.data?.length}
+				onclick={() => renew.run()}
+			>
+				{#snippet icon()}<RefreshCw size={16} />{/snippet}{t('downloads.renewAll')}
+			</Button>
 		{/snippet}
 	</PageHeader>
 	<p class="footnote muted row"><ShieldCheck size={16} /> {t('downloads.encrypted')}</p>
 	{#if storage.data}
-		<p class="footnote muted">{t('downloads.storageUsed')}: {fmtBytes(total)} / {fmtBytes(storage.data.quota)}</p>
+		<p class="footnote muted">
+			{t('downloads.storageUsed')}: {fmtBytes(total)} / {fmtBytes(storage.data.quota)}
+		</p>
 	{/if}
 	{#if !list.data?.length}
-		<EmptyState title={t('downloads.title')} body={t('downloads.empty')}>{#snippet icon()}<Download size={40} />{/snippet}</EmptyState>
+		<EmptyState title={t('downloads.title')} body={t('downloads.empty')}>
+			{#snippet icon()}<Download size={40} />{/snippet}
+		</EmptyState>
 	{:else}
 		<Card pad="none">
 			{#each list.data as d (d.lessonId)}
@@ -43,9 +60,21 @@
 					<a class="spacer col" href="/lessons/{d.lessonId}">
 						<strong>{d.title}</strong>
 						<span class="footnote muted">{d.subjectName} · {fmtBytes(d.bytes)}</span>
-						{#if d.valid}<span class="footnote faint">{t('downloads.expires')} {fmtDate(d.licenseExpiresAt)}</span>{:else}<Badge tone="late">{t('downloads.expired')}</Badge>{/if}
+						{#if d.valid}<span class="footnote faint">
+								{t('downloads.expires')}
+								{fmtDate(d.licenseExpiresAt)}
+							</span>{:else}<Badge tone="late">{t('downloads.expired')}</Badge>{/if}
 					</a>
-					<IconButton label={t('downloads.remove')} tone="danger" onclick={async () => { await removeDownload(d.lessonId); await list.reload(); }}><Trash2 size={18} /></IconButton>
+					<IconButton
+						label={t('downloads.remove')}
+						tone="danger"
+						onclick={async () => {
+							await removeDownload(d.lessonId);
+							await list.reload();
+						}}
+					>
+						<Trash2 size={18} />
+					</IconButton>
 				</div>
 			{/each}
 		</Card>

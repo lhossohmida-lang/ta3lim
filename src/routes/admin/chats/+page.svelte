@@ -27,7 +27,14 @@
 
 <div class="page narrow">
 	<PageHeader title={t('admin.chats')} back="/admin" />
-	<Segmented bind:value={tab} options={[{ value: 'requests', label: t('admin.chatRequests'), count: data.data?.requests.length }, { value: 'reports', label: t('admin.openReports'), count: data.data?.reports.length }, { value: 'conversations', label: t('chat.title') }]} />
+	<Segmented
+		bind:value={tab}
+		options={[
+			{ value: 'requests', label: t('admin.chatRequests'), count: data.data?.requests.length },
+			{ value: 'reports', label: t('admin.openReports'), count: data.data?.reports.length },
+			{ value: 'conversations', label: t('chat.title') }
+		]}
+	/>
 	{#if data.loading && !data.data}
 		<Skeleton h={64} count={4} />
 	{:else if data.data}
@@ -35,11 +42,30 @@
 			{#each data.data.requests as r (r.id)}
 				<Card>
 					<div class="stack">
-						<div class="row wrap"><strong class="spacer">{r.student_name} ⇐ {r.teacher_name}</strong>{#if !r.subscribed}<Badge tone="late">{t('sub.inactive')}</Badge>{/if}<span class="footnote faint">{fmtRelative(r.created_at)}</span></div>
+						<div class="row wrap">
+							<strong class="spacer">
+								{r.student_name} ⇐ {r.teacher_name}
+							</strong>{#if !r.subscribed}<Badge tone="late">{t('sub.inactive')}</Badge>{/if}<span
+								class="footnote faint"
+							>
+								{fmtRelative(r.created_at)}
+							</span>
+						</div>
 						{#if r.message}<p class="muted">{r.message}</p>{/if}
 						<div class="row">
-							<Button size="sm" onclick={() => act(() => api.reviewChatRequest(r.id, true))}>{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}</Button>
-							<Button size="sm" variant="danger" onclick={() => { const reason = prompt(t('admin.rejectReason')); if (reason !== null) void act(() => api.reviewChatRequest(r.id, false, reason)); }}>{#snippet icon()}<X size={14} />{/snippet}{t('admin.reject')}</Button>
+							<Button size="sm" onclick={() => act(() => api.reviewChatRequest(r.id, true))}>
+								{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}
+							</Button>
+							<Button
+								size="sm"
+								variant="danger"
+								onclick={() => {
+									const reason = prompt(t('admin.rejectReason'));
+									if (reason !== null) void act(() => api.reviewChatRequest(r.id, false, reason));
+								}}
+							>
+								{#snippet icon()}<X size={14} />{/snippet}{t('admin.reject')}
+							</Button>
 						</div>
 					</div>
 				</Card>
@@ -49,11 +75,31 @@
 				<Card>
 					<div class="stack">
 						<p><strong>{r.sender_name}:</strong> {r.body}</p>
-						<p class="footnote muted">{t('common.reason')}: {r.reason} · {fmtRelative(r.created_at)}</p>
+						<p class="footnote muted">
+							{t('common.reason')}: {r.reason} · {fmtRelative(r.created_at)}
+						</p>
 						<div class="row wrap">
-							<Button size="sm" variant="secondary" href="/chat/{r.conversation_id}">{#snippet icon()}<Eye size={14} />{/snippet}{t('common.open')}</Button>
-							<Button size="sm" variant="danger" onclick={() => act(async () => { await api.adminChatAction('delete_message', String(r.message_id)); await api.adminChatAction('resolve_report', r.id, 'resolved'); })}>{#snippet icon()}<Trash2 size={14} />{/snippet}{t('common.delete')}</Button>
-							<Button size="sm" variant="ghost" onclick={() => act(() => api.adminChatAction('resolve_report', r.id, 'dismissed'))}>{t('common.close')}</Button>
+							<Button size="sm" variant="secondary" href="/chat/{r.conversation_id}">
+								{#snippet icon()}<Eye size={14} />{/snippet}{t('common.open')}
+							</Button>
+							<Button
+								size="sm"
+								variant="danger"
+								onclick={() =>
+									act(async () => {
+										await api.adminChatAction('delete_message', String(r.message_id));
+										await api.adminChatAction('resolve_report', r.id, 'resolved');
+									})}
+							>
+								{#snippet icon()}<Trash2 size={14} />{/snippet}{t('common.delete')}
+							</Button>
+							<Button
+								size="sm"
+								variant="ghost"
+								onclick={() => act(() => api.adminChatAction('resolve_report', r.id, 'dismissed'))}
+							>
+								{t('common.close')}
+							</Button>
 						</div>
 					</div>
 				</Card>
@@ -63,11 +109,25 @@
 				{#each data.data.conversations as c (c.id)}
 					<div class="row line">
 						<a class="spacer" href="/chat/{c.id}">{c.student_name} ↔ {c.teacher_name}</a>
-						{#if c.last_message_at}<span class="footnote faint">{fmtRelative(c.last_message_at)}</span>{/if}
+						{#if c.last_message_at}<span class="footnote faint">
+								{fmtRelative(c.last_message_at)}
+							</span>{/if}
 						{#if c.closed_at}
-							<Button size="sm" variant="ghost" onclick={() => act(() => api.adminChatAction('reopen_conversation', c.id))}>{t('teacher.reopen')}</Button>
+							<Button
+								size="sm"
+								variant="ghost"
+								onclick={() => act(() => api.adminChatAction('reopen_conversation', c.id))}
+							>
+								{t('teacher.reopen')}
+							</Button>
 						{:else}
-							<Button size="sm" variant="ghost" onclick={() => act(() => api.adminChatAction('close_conversation', c.id))}>{t('common.close')}</Button>
+							<Button
+								size="sm"
+								variant="ghost"
+								onclick={() => act(() => api.adminChatAction('close_conversation', c.id))}
+							>
+								{t('common.close')}
+							</Button>
 						{/if}
 					</div>
 				{:else}<EmptyState title={t('common.empty')} />{/each}

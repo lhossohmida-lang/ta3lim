@@ -26,12 +26,20 @@
 	}
 </script>
 
-<dialog bind:this={dialog} class:wide onclose={close} onclick={(e) => e.target === dialog && close()} aria-labelledby="sheet-title">
+<dialog
+	bind:this={dialog}
+	class:wide
+	onclose={close}
+	onclick={(e) => e.target === dialog && close()}
+	aria-labelledby="sheet-title"
+>
 	{#if open}
 		<div class="sheet">
 			<header>
 				<h2 id="sheet-title">{title}</h2>
-				<button type="button" class="x" aria-label={t('common.close')} onclick={close}><X size={22} /></button>
+				<button type="button" class="x" aria-label={t('common.close')} onclick={close}>
+					<X size={22} />
+				</button>
 			</header>
 			<div class="body">{@render children()}</div>
 			{#if footer}<footer>{@render footer()}</footer>{/if}

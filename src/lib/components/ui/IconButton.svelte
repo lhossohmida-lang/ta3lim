@@ -8,7 +8,15 @@
 		children: Snippet;
 		badge?: number;
 	}
-	let { label, href, tone = 'neutral', children, badge = 0, type = 'button', ...rest }: Props = $props();
+	let {
+		label,
+		href,
+		tone = 'neutral',
+		children,
+		badge = 0,
+		type = 'button',
+		...rest
+	}: Props = $props();
 </script>
 
 {#if href}

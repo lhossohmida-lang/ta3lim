@@ -10,7 +10,15 @@ import type {
 	Session
 } from '../types';
 import { ApiError, toApiError } from '../types';
-import { asCaller, columnTypes, functionArgTypes, ident, raw, toParam, type Claims } from './engine';
+import {
+	asCaller,
+	columnTypes,
+	functionArgTypes,
+	ident,
+	raw,
+	toParam,
+	type Claims
+} from './engine';
 import { localAi } from './ai';
 
 const SESSION_KEY = 'ta3lim.local.session';
@@ -43,17 +51,28 @@ function setSession(s: Session | null) {
 
 function claims(): Claims {
 	if (!current) return { role: 'anon' };
-	return { sub: current.userId, role: 'authenticated', session_id: current.sessionId, aal: current.aal, email: current.email };
+	return {
+		sub: current.userId,
+		role: 'authenticated',
+		session_id: current.sessionId,
+		aal: current.aal,
+		email: current.email
+	};
 }
 
 export async function hashPassword(password: string): Promise<string> {
 	const data = new TextEncoder().encode(`ta3lim-local:${password}`);
 	const digest = await crypto.subtle.digest('SHA-256', data);
-	return 'sha256:' + [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+	return (
+		'sha256:' + [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+	);
 }
 
 async function createSession(userId: string, email: string | null): Promise<Session> {
-	const [row] = await raw<{ id: string }>(`insert into auth.sessions (user_id) values ($1) returning id`, [userId]);
+	const [row] = await raw<{ id: string }>(
+		`insert into auth.sessions (user_id) values ($1) returning id`,
+		[userId]
+	);
 	await raw(`update auth.users set last_sign_in_at = now() where id = $1`, [userId]);
 	const s: Session = { userId, email, sessionId: row.id, aal: 'aal1', accessToken: null };
 	setSession(s);
@@ -89,8 +108,12 @@ const auth: AuthDriver = {
 	},
 	async signIn(email, password) {
 		const e = email.trim().toLowerCase();
-		const rows = await raw<{ id: string; encrypted_password: string }>(`select id, encrypted_password from auth.users where email = $1`, [e]);
-		if (!rows.length || rows[0].encrypted_password !== (await hashPassword(password))) throw new ApiError('INVALID_CREDENTIALS');
+		const rows = await raw<{ id: string; encrypted_password: string }>(
+			`select id, encrypted_password from auth.users where email = $1`,
+			[e]
+		);
+		if (!rows.length || rows[0].encrypted_password !== (await hashPassword(password)))
+			throw new ApiError('INVALID_CREDENTIALS');
 		return createSession(rows[0].id, e);
 	},
 	async signInWithGoogle() {
@@ -100,7 +123,8 @@ const auth: AuthDriver = {
 		return false;
 	},
 	async signOut() {
-		if (current?.sessionId) await raw(`delete from auth.sessions where id = $1`, [current.sessionId]);
+		if (current?.sessionId)
+			await raw(`delete from auth.sessions where id = $1`, [current.sessionId]);
 		setSession(null);
 	},
 	async resetPassword() {
@@ -109,7 +133,10 @@ const auth: AuthDriver = {
 	async updatePassword(password) {
 		if (!current) throw new ApiError('AUTH_REQUIRED');
 		if (password.length < 8) throw new ApiError('WEAK_PASSWORD');
-		await raw(`update auth.users set encrypted_password = $2 where id = $1`, [current.userId, await hashPassword(password)]);
+		await raw(`update auth.users set encrypted_password = $2 where id = $1`, [
+			current.userId,
+			await hashPassword(password)
+		]);
 	},
 	async sendPhoneOtp(phone) {
 		if (!current) throw new ApiError('AUTH_REQUIRED');
@@ -119,17 +146,34 @@ const auth: AuthDriver = {
 		if (!current) throw new ApiError('AUTH_REQUIRED');
 		if (code !== '123456') throw new ApiError('INVALID_OTP');
 		const normalised = phone.startsWith('0') ? `213${phone.slice(1)}` : phone.replace('+', '');
-		await raw(`update auth.users set phone = $2, phone_confirmed_at = now() where id = $1`, [current.userId, normalised]);
+		await raw(`update auth.users set phone = $2, phone_confirmed_at = now() where id = $1`, [
+			current.userId,
+			normalised
+		]);
 	},
 	async mfaStatus() {
 		if (!current) return { enrolled: false, currentLevel: 'aal1', factorId: null };
-		const rows = await raw<{ verified: boolean }>(`select verified from auth.local_mfa where user_id = $1`, [current.userId]);
-		return { enrolled: !!rows[0]?.verified, currentLevel: current.aal, factorId: rows.length ? 'local' : null };
+		const rows = await raw<{ verified: boolean }>(
+			`select verified from auth.local_mfa where user_id = $1`,
+			[current.userId]
+		);
+		return {
+			enrolled: !!rows[0]?.verified,
+			currentLevel: current.aal,
+			factorId: rows.length ? 'local' : null
+		};
 	},
 	async mfaEnroll() {
 		if (!current) throw new ApiError('AUTH_REQUIRED');
-		await raw(`insert into auth.local_mfa (user_id) values ($1) on conflict (user_id) do nothing`, [current.userId]);
-		return { factorId: 'local', secret: 'LOCALDEMOSECRET', uri: 'otpauth://totp/Ta3lim:local?secret=LOCALDEMOSECRET', qrSvg: null };
+		await raw(`insert into auth.local_mfa (user_id) values ($1) on conflict (user_id) do nothing`, [
+			current.userId
+		]);
+		return {
+			factorId: 'local',
+			secret: 'LOCALDEMOSECRET',
+			uri: 'otpauth://totp/Ta3lim:local?secret=LOCALDEMOSECRET',
+			qrSvg: null
+		};
 	},
 	async mfaVerify(_factorId, code) {
 		if (!current) throw new ApiError('AUTH_REQUIRED');
@@ -145,7 +189,8 @@ const auth: AuthDriver = {
 const watchers = new Map<number, { table: string; cb: () => void }>();
 let watchSeq = 0;
 let pending: ReturnType<typeof setTimeout> | null = null;
-const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ta3lim-local') : null;
+const channel =
+	typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('ta3lim-local') : null;
 channel?.addEventListener('message', () => fire(false));
 
 function fire(broadcast = true) {
@@ -213,19 +258,28 @@ async function run<T>(fn: () => Promise<T>, mutates: boolean): Promise<T> {
 
 const db: DbDriver = {
 	rpc<T>(fn: string, args: Record<string, unknown> = {}) {
-		return run(async () => {
-			const types = await functionArgTypes(fn);
-			const keys = Object.keys(args).filter((k) => args[k] !== undefined);
-			const params = keys.map((k) => toParam(args[k], types.get(k)));
-			const call = `select public.${ident(fn)}(${keys.map((k, i) => `${ident(k)} => $${i + 1}::${types.get(k) ?? 'text'}`).join(', ')}) as r`;
-			return asCaller(claims(), async (tx) => (await tx.query<{ r: T }>(call, params)).rows[0]?.r as T);
-		}, !/^(get_|me$|my_|search_suggest|subject_page|space_page|lesson_page|live_circles|live_list|game_state|game_me|game_leaderboard|game_history|bank_list|recommendations|admin_dashboard|admin_users|admin_user_detail|admin_payments|admin_subscriptions|admin_chat_overview|teacher_|grading_queue|submission_detail|late_students|my_deadlines|conversation_detail|server_time|ai_context|latest_release|release_history|quiz_start)/.test(fn));
+		return run(
+			async () => {
+				const types = await functionArgTypes(fn);
+				const keys = Object.keys(args).filter((k) => args[k] !== undefined);
+				const params = keys.map((k) => toParam(args[k], types.get(k)));
+				const call = `select public.${ident(fn)}(${keys.map((k, i) => `${ident(k)} => $${i + 1}::${types.get(k) ?? 'text'}`).join(', ')}) as r`;
+				return asCaller(
+					claims(),
+					async (tx) => (await tx.query<{ r: T }>(call, params)).rows[0]?.r as T
+				);
+			},
+			!/^(get_|me$|my_|search_suggest|subject_page|space_page|lesson_page|live_circles|live_list|game_state|game_me|game_leaderboard|game_history|bank_list|recommendations|admin_dashboard|admin_users|admin_user_detail|admin_payments|admin_subscriptions|admin_chat_overview|teacher_|grading_queue|submission_detail|late_students|my_deadlines|conversation_detail|server_time|ai_context|latest_release|release_history|quiz_start)/.test(
+				fn
+			)
+		);
 	},
 	select<T>(table: string, q: SelectQuery = {}) {
 		return run(async () => {
 			const params: unknown[] = [];
 			let sql = `select ${columnsOf(q.columns)} from public.${ident(table)}${await where(table, q.filters, params)}`;
-			if (q.order?.length) sql += ` order by ${q.order.map((o) => `${ident(o.column)} ${o.ascending === false ? 'desc' : 'asc'}`).join(', ')}`;
+			if (q.order?.length)
+				sql += ` order by ${q.order.map((o) => `${ident(o.column)} ${o.ascending === false ? 'desc' : 'asc'}`).join(', ')}`;
 			if (q.limit) sql += ` limit ${Math.max(0, Math.floor(q.limit))}`;
 			if (q.offset) sql += ` offset ${Math.max(0, Math.floor(q.offset))}`;
 			return asCaller(claims(), async (tx) => (await tx.query<T>(sql, params)).rows);
@@ -239,7 +293,10 @@ const db: DbDriver = {
 			const cols = [...new Set(list.flatMap((r) => Object.keys(r)))].map(ident);
 			const params: unknown[] = [];
 			const values = list
-				.map((r) => `(${cols.map((c) => (r[c] === undefined ? 'default' : (params.push(toParam(r[c], types.get(c))), `$${params.length}::${types.get(c) ?? 'text'}`))).join(', ')})`)
+				.map(
+					(r) =>
+						`(${cols.map((c) => (r[c] === undefined ? 'default' : (params.push(toParam(r[c], types.get(c))), `$${params.length}::${types.get(c) ?? 'text'}`))).join(', ')})`
+				)
 				.join(', ');
 			const sql = `insert into public.${ident(table)} (${cols.join(', ')}) values ${values} returning *`;
 			return asCaller(claims(), async (tx) => (await tx.query<T>(sql, params)).rows);
@@ -251,7 +308,12 @@ const db: DbDriver = {
 			const params: unknown[] = [];
 			const sets = Object.keys(patch)
 				.map(ident)
-				.map((c) => (params.push(toParam(patch[c], types.get(c))), `${c} = $${params.length}::${types.get(c) ?? 'text'}`));
+				.map(
+					(c) => (
+						params.push(toParam(patch[c], types.get(c))),
+						`${c} = $${params.length}::${types.get(c) ?? 'text'}`
+					)
+				);
 			const sql = `update public.${ident(table)} set ${sets.join(', ')}${await where(table, filters, params)} returning *`;
 			return asCaller(claims(), async (tx) => (await tx.query<T>(sql, params)).rows);
 		}, true);
@@ -296,7 +358,16 @@ async function blobPut(key: string, blob: Blob | null): Promise<void> {
 }
 
 async function canRead(bucket: string, path: string): Promise<boolean> {
-	const rows = await asCaller(claims(), async (tx) => (await tx.query(`select 1 from storage.objects where bucket_id = $1 and name = $2`, [bucket, path])).rows);
+	const rows = await asCaller(
+		claims(),
+		async (tx) =>
+			(
+				await tx.query(`select 1 from storage.objects where bucket_id = $1 and name = $2`, [
+					bucket,
+					path
+				])
+			).rows
+	);
 	return rows.length > 0;
 }
 
@@ -305,13 +376,14 @@ const urlCache = new Map<string, string>();
 const files: FilesDriver = {
 	async upload(bucket, path, file, opts = {}) {
 		try {
-			const [b] = await raw<{ file_size_limit: number | null; allowed_mime_types: string[] | null }>(
-				`select file_size_limit, allowed_mime_types from storage.buckets where id = $1`,
-				[bucket]
-			);
+			const [b] = await raw<{
+				file_size_limit: number | null;
+				allowed_mime_types: string[] | null;
+			}>(`select file_size_limit, allowed_mime_types from storage.buckets where id = $1`, [bucket]);
 			if (b?.file_size_limit && file.size > b.file_size_limit) throw new ApiError('FILE_TOO_LARGE');
 			const type = opts.contentType ?? file.type ?? 'application/octet-stream';
-			if (b?.allowed_mime_types && !b.allowed_mime_types.includes(type)) throw new ApiError('INVALID_FILE_TYPE');
+			if (b?.allowed_mime_types && !b.allowed_mime_types.includes(type))
+				throw new ApiError('INVALID_FILE_TYPE');
 			await asCaller(claims(), (tx) =>
 				tx.query(
 					opts.upsert
@@ -365,7 +437,16 @@ const files: FilesDriver = {
 	},
 	async remove(bucket, paths) {
 		for (const p of paths) {
-			const rows = await asCaller(claims(), async (tx) => (await tx.query(`delete from storage.objects where bucket_id = $1 and name = $2 returning name`, [bucket, p])).rows);
+			const rows = await asCaller(
+				claims(),
+				async (tx) =>
+					(
+						await tx.query(
+							`delete from storage.objects where bucket_id = $1 and name = $2 returning name`,
+							[bucket, p]
+						)
+					).rows
+			);
 			if (rows.length) await blobPut(`${bucket}/${p}`, null);
 			urlCache.delete(`${bucket}/${p}`);
 		}
@@ -380,7 +461,11 @@ const functions: FunctionsDriver = {
 			if (name === 'ai-assistant') {
 				const ctx = await db.rpc<Record<string, unknown>>('ai_context');
 				const answer = localAi(String(body.question ?? ''), ctx);
-				await db.rpc('ai_log', { p_question: String(body.question ?? ''), p_answer: answer, p_meta: { mock: true } });
+				await db.rpc('ai_log', {
+					p_question: String(body.question ?? ''),
+					p_answer: answer,
+					p_meta: { mock: true }
+				});
 				return { answer, mock: true } as T;
 			}
 			if (name === 'live-provider') {
@@ -388,11 +473,10 @@ const functions: FunctionsDriver = {
 				const join = await db.rpc<{ can_moderate: boolean }>('live_join', { p_live: body.live_id });
 				if (!join.can_moderate) throw new ApiError('FORBIDDEN');
 				await asCaller({ role: 'service_role' }, (tx) =>
-					tx.query(`select public.live_attach_stream($1, 'mock', 'local', $2, 'rtmps://live.example.invalid:443/live', $3)`, [
-						body.live_id,
-						DEMO_HLS,
-						`demo-${crypto.randomUUID().slice(0, 8)}`
-					])
+					tx.query(
+						`select public.live_attach_stream($1, 'mock', 'local', $2, 'rtmps://live.example.invalid:443/live', $3)`,
+						[body.live_id, DEMO_HLS, `demo-${crypto.randomUUID().slice(0, 8)}`]
+					)
 				);
 				fire();
 				return { ok: true, provider: 'mock' } as T;

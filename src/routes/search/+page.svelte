@@ -59,40 +59,78 @@
 		await history.reload();
 	}
 
-	const empty = $derived(results && !results.subjects.length && !results.lessons.length && !results.bank.length);
+	const empty = $derived(
+		results && !results.subjects.length && !results.lessons.length && !results.bank.length
+	);
 </script>
 
 <div class="page narrow">
 	<PageHeader title={t('nav.search')} />
-	<form class="search" role="search" onsubmit={(e) => { e.preventDefault(); void run(); }}>
+	<form
+		class="search"
+		role="search"
+		onsubmit={(e) => {
+			e.preventDefault();
+			void run();
+		}}
+	>
 		<Search size={20} />
-		<input type="search" bind:value={q} oninput={onInput} placeholder={t('search.placeholder')} aria-label={t('search.placeholder')} enterkeyhint="search" />
+		<input
+			type="search"
+			bind:value={q}
+			oninput={onInput}
+			placeholder={t('search.placeholder')}
+			aria-label={t('search.placeholder')}
+			enterkeyhint="search"
+		/>
 		{#if busy}<Spinner size={18} />{/if}
 	</form>
 	{#if suggestions.length}
 		<Card pad="none">
-			{#each suggestions as s (s)}<button type="button" class="sugg" onclick={() => run(s)}>{s}</button>{/each}
+			{#each suggestions as s (s)}<button type="button" class="sugg" onclick={() => run(s)}>
+					{s}
+				</button>{/each}
 		</Card>
 	{/if}
-	<Select bind:value={subject} placeholder={t('common.all')} options={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name_ar }))} onchange={() => q && run(q, false)} />
+	<Select
+		bind:value={subject}
+		placeholder={t('common.all')}
+		options={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name_ar }))}
+		onchange={() => q && run(q, false)}
+	/>
 
 	{#if !results}
 		{#if history.data?.length}
 			<section class="stack">
-				<div class="section-head"><h3>{t('search.history')}</h3><Button size="sm" variant="ghost" onclick={clearHistory}>{t('search.clear')}</Button></div>
+				<div class="section-head">
+					<h3>{t('search.history')}</h3>
+					<Button size="sm" variant="ghost" onclick={clearHistory}>{t('search.clear')}</Button>
+				</div>
 				<div class="chips">
-					{#each history.data as h (h.id)}<button type="button" class="chip" onclick={() => run(h.query, false)}><History size={14} /> {h.query}</button>{/each}
+					{#each history.data as h (h.id)}<button
+							type="button"
+							class="chip"
+							onclick={() => run(h.query, false)}
+						>
+							<History size={14} />
+							{h.query}
+						</button>{/each}
 				</div>
 			</section>
 		{/if}
 	{:else if empty}
-		<EmptyState title={t('search.noResults')}>{#snippet icon()}<X size={40} />{/snippet}</EmptyState>
+		<EmptyState title={t('search.noResults')}>
+			{#snippet icon()}<X size={40} />{/snippet}
+		</EmptyState>
 	{:else}
 		{#if results.subjects.length}
 			<section class="stack">
 				<h3>{t('search.subjects')}</h3>
 				<div class="chips">
-					{#each results.subjects as s (s.id)}<a class="chip" href="/subjects/{s.id}"><SubjectIcon name={s.icon} size={16} /> {s.name_ar}</a>{/each}
+					{#each results.subjects as s (s.id)}<a class="chip" href="/subjects/{s.id}">
+							<SubjectIcon name={s.icon} size={16} />
+							{s.name_ar}
+						</a>{/each}
 				</div>
 			</section>
 		{/if}
@@ -106,7 +144,9 @@
 							<span class="spacer col">
 								<strong>{l.title}</strong>
 								<span class="footnote muted">{l.subject_name} · {l.teacher_name}</span>
-								{#if l.snippet}<span class="footnote faint">{l.snippet.replace(/<\/?b>/g, '')}</span>{/if}
+								{#if l.snippet}<span class="footnote faint">
+										{l.snippet.replace(/<\/?b>/g, '')}
+									</span>{/if}
 							</span>
 						</a>
 					{/each}
@@ -118,7 +158,12 @@
 				<h3>{t('search.bank')}</h3>
 				<Card pad="none">
 					{#each results.bank as b (b.id)}
-						<a class="hit" href="/bank/{b.id}"><Library size={20} /><span class="spacer">{b.title}</span><Badge>{b.exam_type} {b.year}</Badge></a>
+						<a class="hit" href="/bank/{b.id}">
+							<Library size={20} /><span class="spacer">{b.title}</span><Badge>
+								{b.exam_type}
+								{b.year}
+							</Badge>
+						</a>
 					{/each}
 				</Card>
 			</section>

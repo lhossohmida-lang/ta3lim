@@ -24,7 +24,10 @@
 
 	const path = $derived(page.url.pathname);
 	const bare = $derived(
-		path === '/' || [...PUBLIC_ROUTES, ...NEUTRAL_ROUTES, '/onboarding', '/devices/limit', '/mfa'].some((r) => path === r || path.startsWith(r + '/'))
+		path === '/' ||
+			[...PUBLIC_ROUTES, ...NEUTRAL_ROUTES, '/onboarding', '/devices/limit', '/mfa'].some(
+				(r) => path === r || path.startsWith(r + '/')
+			)
 	);
 
 	onMount(() => {
@@ -73,7 +76,12 @@
 		};
 		void refresh();
 		void backend().then((b) => {
-			if (alive) stop = b.realtime.watch('notifications', `user_id=eq.${session.me?.id}`, () => void refresh());
+			if (alive)
+				stop = b.realtime.watch(
+					'notifications',
+					`user_id=eq.${session.me?.id}`,
+					() => void refresh()
+				);
 		});
 		const timer = setInterval(refresh, 60_000);
 		return () => {

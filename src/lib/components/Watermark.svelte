@@ -25,7 +25,14 @@
 </script>
 
 {#if label}
-	<div class="wm" aria-hidden="true" style:inset-inline-start="{pos.x}%" style:inset-block-start="{pos.y}%">{label}</div>
+	<div
+		class="wm"
+		aria-hidden="true"
+		style:inset-inline-start="{pos.x}%"
+		style:inset-block-start="{pos.y}%"
+	>
+		{label}
+	</div>
 {/if}
 
 <style>
@@ -39,7 +46,9 @@
 		border-radius: 4px;
 		color: rgb(255 255 255 / 0.55);
 		text-shadow: 0 0 2px rgb(0 0 0 / 0.7);
-		font: 600 0.75rem/1.2 ui-monospace, monospace;
+		font:
+			600 0.75rem/1.2 ui-monospace,
+			monospace;
 		letter-spacing: 0.04em;
 		white-space: nowrap;
 		transition:

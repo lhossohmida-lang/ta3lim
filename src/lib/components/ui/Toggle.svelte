@@ -6,7 +6,13 @@
 		disabled?: boolean;
 		onchange?: (v: boolean) => void;
 	}
-	let { checked = $bindable(false), label, description, disabled = false, onchange }: Props = $props();
+	let {
+		checked = $bindable(false),
+		label,
+		description,
+		disabled = false,
+		onchange
+	}: Props = $props();
 </script>
 
 <label class="toggle" class:disabled>
@@ -14,7 +20,13 @@
 		<span>{label}</span>
 		{#if description}<span class="footnote muted">{description}</span>{/if}
 	</span>
-	<input type="checkbox" role="switch" bind:checked {disabled} onchange={() => onchange?.(checked)} />
+	<input
+		type="checkbox"
+		role="switch"
+		bind:checked
+		{disabled}
+		onchange={() => onchange?.(checked)}
+	/>
 	<span class="track" aria-hidden="true"><span class="thumb"></span></span>
 </label>
 

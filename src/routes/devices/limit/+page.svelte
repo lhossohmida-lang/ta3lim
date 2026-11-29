@@ -9,7 +9,13 @@
 	import { toasts } from '#lib/stores/toasts.svelte.ts';
 
 	let busy = $state<string | null>(null);
-	const icons = { android: Smartphone, android_tv: Tv, windows: Monitor, web: Globe, ios_pwa: Laptop };
+	const icons = {
+		android: Smartphone,
+		android_tv: Tv,
+		windows: Monitor,
+		web: Globe,
+		ios_pwa: Laptop
+	};
 
 	async function revoke(id: string) {
 		busy = id;
@@ -33,9 +39,14 @@
 					<Icon size={24} />
 					<div class="spacer">
 						<strong>{d.name || t(`devices.platforms.${d.platform}`)}</strong>
-						<p class="footnote muted">{t(`devices.platforms.${d.platform}`)} · {t('devices.lastSeen')} {fmtRelative(d.last_seen_at)}</p>
+						<p class="footnote muted">
+							{t(`devices.platforms.${d.platform}`)} · {t('devices.lastSeen')}
+							{fmtRelative(d.last_seen_at)}
+						</p>
 					</div>
-					<Button size="sm" variant="danger" loading={busy === d.id} onclick={() => revoke(d.id)}>{t('devices.signOutDevice')}</Button>
+					<Button size="sm" variant="danger" loading={busy === d.id} onclick={() => revoke(d.id)}>
+						{t('devices.signOutDevice')}
+					</Button>
 				</div>
 			</Card>
 		{/each}

@@ -17,7 +17,9 @@
 
 	const id = $derived(page.params.id ?? '');
 	const conv = query(() => api.conversation(id));
-	const msgs = query(() => api.messages(id), { watch: [{ table: 'messages', filter: `conversation_id=eq.${id}` }] });
+	const msgs = query(() => api.messages(id), {
+		watch: [{ table: 'messages', filter: `conversation_id=eq.${id}` }]
+	});
 	const sorted = $derived([...(msgs.data ?? [])].reverse());
 
 	let text = $state('');
@@ -84,8 +86,17 @@
 	{:else if conv.data}
 		{@const c = conv.data}
 		{@const me = c.me}
-		<PageHeader title={me === c.conversation.student_id ? c.conversation.teacher_name : c.conversation.student_name} back="/chat" large={false} />
-		<p class="notice footnote"><ShieldAlert size={16} /> {c.viewer_is_admin ? t('chat.adminView') : t('chat.monitoredNotice')}</p>
+		<PageHeader
+			title={me === c.conversation.student_id
+				? c.conversation.teacher_name
+				: c.conversation.student_name}
+			back="/chat"
+			large={false}
+		/>
+		<p class="notice footnote">
+			<ShieldAlert size={16} />
+			{c.viewer_is_admin ? t('chat.adminView') : t('chat.monitoredNotice')}
+		</p>
 
 		<div class="msgs" bind:this={list} role="log" aria-live="polite">
 			{#each sorted as m (m.id)}
@@ -94,7 +105,14 @@
 					{#if m.body}<p>{m.body}</p>{/if}
 					<span class="meta footnote">
 						{fmtTime(m.created_at)}
-						{#if m.sender_id !== me && !c.viewer_is_admin}<button type="button" class="report" onclick={() => report(m.id)} aria-label={t('chat.report')}><Flag size={12} /></button>{/if}
+						{#if m.sender_id !== me && !c.viewer_is_admin}<button
+								type="button"
+								class="report"
+								onclick={() => report(m.id)}
+								aria-label={t('chat.report')}
+							>
+								<Flag size={12} />
+							</button>{/if}
 					</span>
 				</div>
 			{/each}
@@ -104,11 +122,36 @@
 			<p class="ro footnote"><Lock size={14} /> {t('chat.readOnly')}</p>
 		{:else if !c.viewer_is_admin}
 			<form class="composer" onsubmit={send}>
-				<input class="visually-hidden" type="file" accept="image/*" bind:this={fileInput} onchange={(e) => attach(e.currentTarget.files)} />
-				<IconButton label={t('chat.attach')} onclick={() => fileInput?.click()} disabled={busy}><ImagePlus size={20} /></IconButton>
-				<textarea bind:value={text} rows="1" maxlength={2000} placeholder={t('chat.typeMessage')} aria-label={t('chat.typeMessage')}
-					onkeydown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }}></textarea>
-				<IconButton type="submit" label={t('common.send')} tone="brand" disabled={busy || !text.trim()}><Send size={20} class="flip-rtl" /></IconButton>
+				<input
+					class="visually-hidden"
+					type="file"
+					accept="image/*"
+					bind:this={fileInput}
+					onchange={(e) => attach(e.currentTarget.files)}
+				/>
+				<IconButton label={t('chat.attach')} onclick={() => fileInput?.click()} disabled={busy}>
+					<ImagePlus size={20} />
+				</IconButton>
+				<textarea
+					bind:value={text}
+					rows="1"
+					maxlength={2000}
+					placeholder={t('chat.typeMessage')}
+					aria-label={t('chat.typeMessage')}
+					onkeydown={(e) => {
+						if (e.key === 'Enter' && !e.shiftKey) {
+							e.preventDefault();
+							void send();
+						}
+					}}></textarea>
+				<IconButton
+					type="submit"
+					label={t('common.send')}
+					tone="brand"
+					disabled={busy || !text.trim()}
+				>
+					<Send size={20} class="flip-rtl" />
+				</IconButton>
 			</form>
 		{/if}
 	{/if}

@@ -1,10 +1,15 @@
+/* eslint-disable svelte/prefer-svelte-reactivity -- Date objects here are short-lived formatting inputs, never state */
 import { ar, type Dict } from './ar';
 import { fr } from './fr';
 
 export type Locale = 'ar' | 'fr';
 
 type Leaves<T, P extends string = ''> = {
-	[K in keyof T & string]: T[K] extends string ? `${P}${K}` : T[K] extends readonly string[] ? `${P}${K}` : Leaves<T[K], `${P}${K}.`>;
+	[K in keyof T & string]: T[K] extends string
+		? `${P}${K}`
+		: T[K] extends readonly string[]
+			? `${P}${K}`
+			: Leaves<T[K], `${P}${K}.`>;
 }[keyof T & string];
 
 export type TKey = Leaves<Dict>;
@@ -51,7 +56,8 @@ export function apply(locale: Locale = i18n.locale): void {
 function lookup(dict: unknown, key: string): unknown {
 	let cur: unknown = dict;
 	for (const part of key.split('.')) {
-		if (cur && typeof cur === 'object' && part in (cur as Record<string, unknown>)) cur = (cur as Record<string, unknown>)[part];
+		if (cur && typeof cur === 'object' && part in (cur as Record<string, unknown>))
+			cur = (cur as Record<string, unknown>)[part];
 		else return undefined;
 	}
 	return cur;
@@ -79,7 +85,10 @@ export function errorMessage(code: string | undefined | null): string {
 
 const TZ = 'Africa/Algiers';
 
-export function fmtDate(d: string | Date | null | undefined, opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }): string {
+export function fmtDate(
+	d: string | Date | null | undefined,
+	opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }
+): string {
 	if (!d) return '—';
 	return new Intl.DateTimeFormat(i18n.intl, { timeZone: TZ, ...opts }).format(new Date(d));
 }
@@ -92,7 +101,10 @@ export function fmtTime(d: string | Date | null | undefined): string {
 	return fmtDate(d, { timeStyle: 'short' });
 }
 
-export function fmtNumber(n: number | string | null | undefined, opts: Intl.NumberFormatOptions = {}): string {
+export function fmtNumber(
+	n: number | string | null | undefined,
+	opts: Intl.NumberFormatOptions = {}
+): string {
 	if (n === null || n === undefined || n === '') return '—';
 	return new Intl.NumberFormat(i18n.intl, opts).format(Number(n));
 }

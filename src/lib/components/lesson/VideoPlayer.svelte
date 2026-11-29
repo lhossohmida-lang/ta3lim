@@ -11,7 +11,12 @@
 		src: string;
 		startAt?: number;
 		live?: boolean;
-		onprogress?: (position: number, percent: number, watchedDelta: number, duration: number) => void;
+		onprogress?: (
+			position: number,
+			percent: number,
+			watchedDelta: number,
+			duration: number
+		) => void;
 		onended?: () => void;
 	}
 	let { src, startAt = 0, live = false, onprogress, onended }: Props = $props();
@@ -57,7 +62,8 @@
 
 	function loaded() {
 		loading = false;
-		if (video && startAt > 5 && !live && startAt < (video.duration || Infinity) - 5) video.currentTime = startAt;
+		if (video && startAt > 5 && !live && startAt < (video.duration || Infinity) - 5)
+			video.currentTime = startAt;
 	}
 
 	function tick() {
@@ -83,7 +89,6 @@
 </script>
 
 <div class="player" oncontextmenu={(e) => e.preventDefault()} role="presentation">
-	<!-- svelte-ignore a11y_media_has_caption -->
 	<video
 		bind:this={video}
 		controls

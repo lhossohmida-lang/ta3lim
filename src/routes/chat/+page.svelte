@@ -18,7 +18,9 @@
 	import { session } from '#lib/stores/session.svelte.ts';
 	import { toasts } from '#lib/stores/toasts.svelte.ts';
 
-	const list = query(() => api.conversations(), { watch: [{ table: 'messages' }, { table: 'conversations' }] });
+	const list = query(() => api.conversations(), {
+		watch: [{ table: 'messages' }, { table: 'conversations' }]
+	});
 	const teachers = query(() => api.teachers());
 
 	let open = $state(!!page.url.searchParams.get('teacher'));
@@ -39,13 +41,24 @@
 	<PageHeader title={t('chat.title')}>
 		{#snippet actions()}
 			{#if session.me?.role === 'student'}
-				<Button size="sm" onclick={() => (open = true)} disabled={!session.subscribed}>{#snippet icon()}<MessageCirclePlus size={16} />{/snippet}{t('chat.request')}</Button>
+				<Button size="sm" onclick={() => (open = true)} disabled={!session.subscribed}>
+					{#snippet icon()}<MessageCirclePlus size={16} />{/snippet}{t('chat.request')}
+				</Button>
 			{/if}
 		{/snippet}
 	</PageHeader>
 
 	{#if session.me?.role === 'student' && !session.subscribed}
-		<Card tone="brand"><div class="row"><Lock size={18} /><span class="spacer">{t('common.subscribeToUnlock')}</span><Button size="sm" href="/subscription">{t('common.subscribe')}</Button></div></Card>
+		<Card tone="brand">
+			<div class="row">
+				<Lock size={18} /><span class="spacer">{t('common.subscribeToUnlock')}</span><Button
+					size="sm"
+					href="/subscription"
+				>
+					{t('common.subscribe')}
+				</Button>
+			</div>
+		</Card>
 	{/if}
 
 	{#if list.loading && !list.data}
@@ -65,7 +78,9 @@
 			</Card>
 		{/if}
 		{#if !list.data.conversations.length}
-			<EmptyState title={t('chat.noConversations')}>{#snippet icon()}<MessageCircle size={40} />{/snippet}</EmptyState>
+			<EmptyState title={t('chat.noConversations')}>
+				{#snippet icon()}<MessageCircle size={40} />{/snippet}
+			</EmptyState>
 		{:else}
 			<Card pad="none">
 				{#each list.data.conversations as c (c.id)}
@@ -76,7 +91,9 @@
 							<span class="footnote muted clip">{c.last_message ?? ''}</span>
 						</span>
 						<span class="end">
-							{#if c.last_message_at}<span class="footnote faint">{fmtRelative(c.last_message_at)}</span>{/if}
+							{#if c.last_message_at}<span class="footnote faint">
+									{fmtRelative(c.last_message_at)}
+								</span>{/if}
 							{#if c.unread}<span class="unread num">{c.unread}</span>{/if}
 							{#if c.read_only}<Lock size={14} />{/if}
 						</span>
@@ -88,12 +105,19 @@
 </div>
 
 <Sheet bind:open title={t('chat.request')}>
-	<Select label={t('chat.chooseTeacher')} bind:value={teacher} options={(teachers.data ?? []).map((x) => ({ value: x.user_id, label: x.display_name }))} placeholder="—" />
+	<Select
+		label={t('chat.chooseTeacher')}
+		bind:value={teacher}
+		options={(teachers.data ?? []).map((x) => ({ value: x.user_id, label: x.display_name }))}
+		placeholder="—"
+	/>
 	<Textarea label={t('chat.requestReason')} bind:value={reason} maxlength={500} rows={3} />
 	<p class="footnote muted">{t('chat.monitoredNotice')}</p>
 	{#snippet footer()}
 		<Button variant="ghost" onclick={() => (open = false)}>{t('common.cancel')}</Button>
-		<Button loading={request.busy} disabled={!teacher} onclick={() => request.run()}>{t('common.send')}</Button>
+		<Button loading={request.busy} disabled={!teacher} onclick={() => request.run()}>
+			{t('common.send')}
+		</Button>
 	{/snippet}
 </Sheet>
 

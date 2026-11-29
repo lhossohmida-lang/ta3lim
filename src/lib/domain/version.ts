@@ -52,10 +52,15 @@ export function validateAndroidManifest(m: unknown): m is AndroidManifest {
 	);
 }
 
-export type UpdateDecision = { kind: 'none' } | { kind: 'optional'; version: string } | { kind: 'mandatory'; version: string };
+export type UpdateDecision =
+	{ kind: 'none' } | { kind: 'optional'; version: string } | { kind: 'mandatory'; version: string };
 
 export function decideAndroidUpdate(installedCode: number, m: AndroidManifest): UpdateDecision {
 	if (m.versionCode <= installedCode) return { kind: 'none' };
-	const mandatory = !!m.mandatory || (m.minSupportedVersionCode !== undefined && installedCode < m.minSupportedVersionCode);
-	return mandatory ? { kind: 'mandatory', version: m.version } : { kind: 'optional', version: m.version };
+	const mandatory =
+		!!m.mandatory ||
+		(m.minSupportedVersionCode !== undefined && installedCode < m.minSupportedVersionCode);
+	return mandatory
+		? { kind: 'mandatory', version: m.version }
+		: { kind: 'optional', version: m.version };
 }

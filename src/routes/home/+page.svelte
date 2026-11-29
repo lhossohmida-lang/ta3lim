@@ -18,7 +18,10 @@
 	import { cached } from '#lib/offline/cache.ts';
 	import { daysUntil } from '#lib/domain/time.ts';
 
-	const home = query(() => cached('home', () => api.home()), { watch: [{ table: 'live_sessions' }], poll: 120_000 });
+	const home = query(() => cached('home', () => api.home()), {
+		watch: [{ table: 'live_sessions' }],
+		poll: 120_000
+	});
 	const recs = query(() => cached('recs', () => api.recommendations()));
 
 	const firstName = $derived((session.me?.full_name ?? '').split(' ')[0]);
@@ -32,7 +35,10 @@
 </script>
 
 <div class="page">
-	<PageHeader title="{t('home.greeting')}{firstName ? `، ${firstName}` : ''}" subtitle={t('app.tagline')} />
+	<PageHeader
+		title="{t('home.greeting')}{firstName ? `، ${firstName}` : ''}"
+		subtitle={t('app.tagline')}
+	/>
 
 	{#if home.loading && !home.data}
 		<div class="row"><Skeleton h={64} w={64} r="50%" count={4} /></div>
@@ -75,7 +81,9 @@
 							<LessonIcon type={d.type} />
 							<span class="spacer">
 								<strong>{d.title}</strong>
-								<span class="footnote muted">{d.subject_name} · {t('deadline.dueAt')}: {fmtDateTime(d.due_at)}</span>
+								<span class="footnote muted">
+									{d.subject_name} · {t('deadline.dueAt')}: {fmtDateTime(d.due_at)}
+								</span>
 							</span>
 							<DeadlineBadge state={d.state} />
 						</a>

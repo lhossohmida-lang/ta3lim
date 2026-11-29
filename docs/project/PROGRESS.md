@@ -24,29 +24,40 @@
 - التطبيق: SvelteKit 3 SPA، مشغل محلي PGlite يعمل في المتصفح بنفس migrations، مشغل Supabase، المصادقة، الأجهزة، MFA، الرئيسية، المواد، واجهة الأستاذ، الدرس (فيديو HLS/MP4 + PDF + صور + ملفات + علامة مائية + تقدم + تحميل مشفر)، QCM، الامتحان الورقي (تصوير + طابور دون اتصال)، عرض التصحيح، الآجال، اللايف (مشغل + دردشة + إشراف + مفاتيح البث)، الدردشة، الألعاب (طابور، شبح، جولات، ترتيب)، البنك، البحث، الإشعارات، التحميلات، الإعدادات، الاشتراك والدفع.
 - `pnpm check`: 0 أخطاء.
 
-## قيد التنفيذ
-- واجهات الأستاذ (المساحات، محرر الدرس، الرفع، منشئ QCM، التصحيح فوق الصور، اللايف، الإحصائيات، AI، المحذوفات).
-- لوحة المدير بكل صفحاتها.
+- واجهات الأستاذ والمدير كاملة (محرر الدرس، رفع TUS قابل للاستئناف، منشئ QCM، التصحيح فوق الصور + ملاحظة صوتية، اللايف، الإحصائيات، AI، المحذوفات، المتأخرون؛ لوحة المدير بكل المؤشرات والصفحات).
+- Edge Functions: `ai-assistant` (OpenRouter)، `push-dispatch` (FCM v1)، `live-provider` (Cloudflare Stream + webhook موقّع).
+- Android: مشروع Capacitor + plugins أصلية (AppUpdater: تنزيل مستأنف + SHA-256 + تحقق الشهادة + مثبت النظام؛ SecureScreen: FLAG_SECURE) + TV leanback + deep link. **APK debug مبني بنجاح** (Gradle 9.3.1 المحلي لأن github.com محجوب).
+- Windows: مشروع Tauri 2 (updater موقّع، deep link، single instance، contentProtected) — لم يُبنَ (Rust/MSVC غير مثبتين).
+- السكربتات: `db-push`, `db-backup`, `keys:android`, `keys:tauri`, `release`, `rollback`, `lint-rtl`, `gradle`, `icons`.
+- `pnpm verify` ناجح: typecheck 0 أخطاء، lint + RTL lint ناجح، 65 اختباراً ناجحاً (46 DB + 19 وحدة).
 
-## لم يبدأ
-- كل ما بعد المرحلة 1 (انظر `IMPLEMENTATION_PLAN.md`).
+## لم يبدأ / متبقٍ
+1. اختبارات e2e (Playwright) لسيناريوهات `TESTING_STRATEGY.md §4`.
+2. تحديث `FEATURES.md` (الحالات ⇐ ✅/🔑) و`DECISIONS.md` (D-026 fallback index.html، D-027 Gradle محلي، D-028 ESLint غير type-aware).
+3. فحص بصري للشاشات في المتصفح (أستاذ/مدير/هاتف/TV `?tv=1`).
+4. تطبيق migrations على Supabase (`pnpm db:push`) — ينتظر `SUPABASE_DB_URL`.
+5. بناء APK release (`pnpm keys:android` ثم `pnpm android:build`).
+6. دفع الـ commits إلى GitHub عند توفر الاتصال (`git push -u origin main`).
 
 ## الأخطاء المعروفة
-- الدفع إلى GitHub فشل: `Failed to connect to github.com port 443` (الشبكة الحالية تحجب github.com). الـ commits محفوظة محلياً وتُدفع عند توفر الاتصال.
+- github.com غير قابل للوصول من هذه الشبكة (المنفذ 443): الدفع إلى GitHub وتنزيل Gradle من GitHub يفشلان. الحل المؤقت: Gradle 9.3.1 المخزن محلياً.
+- بناء Windows يتطلب تثبيت Rust + Visual Studio Build Tools.
 
 ## ينتظر من المالك (لا يوقف العمل)
 | المطلوب | أين يوضع | لماذا |
 |---------|---------|------|
-| كلمة سر قاعدة Supabase (رابط Session Pooler) | `.env.local` ⇐ `SUPABASE_DB_URL` | `pnpm db:push` |
+| رابط قاعدة Supabase (Session Pooler مع كلمة السر) | `.env.local` ⇐ `SUPABASE_DB_URL` | `pnpm db:push` |
+| مفتاح service role | `.env.local` ⇐ `SUPABASE_SERVICE_ROLE_KEY` | `pnpm release` |
+| مفتاح OpenRouter | `npx supabase secrets set OPENROUTER_API_KEY=…` | الذكاء الاصطناعي الحقيقي |
+| Firebase service account JSON + VAPID key | Edge secret `FCM_SERVICE_ACCOUNT_JSON` + `.env.local` ⇐ `PUBLIC_FIREBASE_VAPID_KEY` | الإشعارات الفورية |
+| حساب Cloudflare Stream | Edge secrets `CF_ACCOUNT_ID`, `CF_STREAM_TOKEN`, `CF_STREAM_CUSTOMER_CODE`, `LIVE_WEBHOOK_SECRET` | البث الحقيقي |
 
 ## سجل الاختبارات
 | التاريخ | الأمر | النتيجة |
 |---------|-------|---------|
-| — | — | — |
+| 2026-11-29 | `pnpm verify` | ✅ check 0 أخطاء · lint ✅ · 65/65 اختبار |
+| 2026-11-29 | `node scripts/gradle.mjs assembleDebug` | ✅ app-debug.apk (13.8 MB) |
+| 2026-11-29 | `pnpm build` | ✅ build/ (SPA + SW + manifest) |
 
 ## الخطوة التالية المحددة
-1. `src/routes/teacher/**` (لوحة، spaces/[id] مع سحب الترتيب، lessons/[id] محرر + Uploader + QuizBuilder، grading + grading/[id] مع Annotator والتسجيل الصوتي، live، stats، ai، late، trash، profile).
-2. `src/routes/admin/**`.
-3. Edge Functions (`supabase/functions/ai-assistant|push-dispatch|live-provider`).
-4. Capacitor Android (+ plugins Java AppUpdater/SecureScreen + TV) ثم Tauri ثم scripts (db-push, release, rollback, keys).
-5. اختبارات الوحدة + e2e + lint-rtl + تحديث FEATURES.md.
+كتابة `tests/e2e/*.e2e.ts` (Playwright، المشغل المحلي) لسيناريوهات التلميذ/الأستاذ/المدير، ثم تحديث FEATURES.md وDECISIONS.md، ثم فحص الشاشات بصرياً.

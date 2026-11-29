@@ -52,13 +52,24 @@
 	const save = action(async () => {
 		const updates: [string, unknown][] = [
 			['subscription_price_dzd', price === '' ? null : Number(price)],
-			['payment_info', { rip: rip.trim(), holder: holder.trim(), bank: bank.trim(), instructions: instructions.trim() }],
+			[
+				'payment_info',
+				{
+					rip: rip.trim(),
+					holder: holder.trim(),
+					bank: bank.trim(),
+					instructions: instructions.trim()
+				}
+			],
 			['max_devices', Number(maxDevices) || 3],
 			['offline_license_days', Number(licenseDays) || 14],
 			['chat_filter', { block_links: blockLinks, block_phones: blockPhones }],
 			['require_phone_for_payment', requirePhone],
 			['admin_mfa_required', mfa],
-			['exam_dates', { BAC: bac ? `${bac}T08:00:00+01:00` : null, BEM: bem ? `${bem}T08:00:00+01:00` : null }],
+			[
+				'exam_dates',
+				{ BAC: bac ? `${bac}T08:00:00+01:00` : null, BEM: bem ? `${bem}T08:00:00+01:00` : null }
+			],
 			['support_contact', support.trim()]
 		];
 		for (const [k, v] of updates) await api.updateSetting(k, v);
@@ -82,8 +93,22 @@
 	</Card>
 	<Card pad="lg">
 		<div class="stack">
-			<Input label={t('admin.maxDevices')} type="number" min="1" max="10" bind:value={maxDevices} ltr />
-			<Input label={t('admin.licenseDays')} type="number" min="1" max="60" bind:value={licenseDays} ltr />
+			<Input
+				label={t('admin.maxDevices')}
+				type="number"
+				min="1"
+				max="10"
+				bind:value={maxDevices}
+				ltr
+			/>
+			<Input
+				label={t('admin.licenseDays')}
+				type="number"
+				min="1"
+				max="60"
+				bind:value={licenseDays}
+				ltr
+			/>
 			<Toggle label="{t('admin.chatFilter')} — links" bind:checked={blockLinks} />
 			<Toggle label="{t('admin.chatFilter')} — phones" bind:checked={blockPhones} />
 			<Toggle label={t('admin.mfaRequired')} bind:checked={mfa} />

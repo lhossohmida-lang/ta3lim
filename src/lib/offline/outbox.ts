@@ -24,15 +24,28 @@ const PERMANENT = new Set([
 
 const handlers: Record<OutboxKind, Handler> = {
 	async quiz_submit(p) {
-		const result = await api.quizSubmit(p.lessonId as string, p.answers as Record<string, string[]>, p.clientId as string, (p.startedAt as string) ?? null);
-		await offlineDb.quizResults.put({ clientId: p.clientId as string, lessonId: p.lessonId as string, result, at: Date.now() });
+		const result = await api.quizSubmit(
+			p.lessonId as string,
+			p.answers as Record<string, string[]>,
+			p.clientId as string,
+			(p.startedAt as string) ?? null
+		);
+		await offlineDb.quizResults.put({
+			clientId: p.clientId as string,
+			lessonId: p.lessonId as string,
+			result,
+			at: Date.now()
+		});
 		return result;
 	},
 	async exam_submit(p) {
 		const b = await backend();
 		const pages = p.pages as { blob: Blob; width: number; height: number; path: string }[];
 		for (const page of pages) {
-			await b.files.upload('submissions', page.path, page.blob, { contentType: page.blob.type || 'image/jpeg', upsert: true });
+			await b.files.upload('submissions', page.path, page.blob, {
+				contentType: page.blob.type || 'image/jpeg',
+				upsert: true
+			});
 		}
 		return api.examSubmit(
 			p.lessonId as string,
@@ -41,11 +54,21 @@ const handlers: Record<OutboxKind, Handler> = {
 		);
 	},
 	async progress(p) {
-		return api.saveProgress(p.lessonId as string, p.position as number, p.percent as number, p.watched as number, !!p.complete);
+		return api.saveProgress(
+			p.lessonId as string,
+			p.position as number,
+			p.percent as number,
+			p.watched as number,
+			!!p.complete
+		);
 	}
 };
 
-export async function enqueue(kind: OutboxKind, key: string, payload: Record<string, unknown>): Promise<void> {
+export async function enqueue(
+	kind: OutboxKind,
+	key: string,
+	payload: Record<string, unknown>
+): Promise<void> {
 	await offlineDb.transaction('rw', offlineDb.outbox, async () => {
 		if (kind === 'progress') await offlineDb.outbox.where('key').equals(key).delete();
 		await offlineDb.outbox.add({ kind, key, payload, createdAt: Date.now(), attempts: 0 });
@@ -87,7 +110,10 @@ export async function flush(): Promise<{ sent: number; failed: string[] }> {
 					await offlineDb.outbox.delete(item.id!);
 					failed.push(err.code);
 				} else {
-					await offlineDb.outbox.update(item.id!, { attempts: item.attempts + 1, lastError: err.code });
+					await offlineDb.outbox.update(item.id!, {
+						attempts: item.attempts + 1,
+						lastError: err.code
+					});
 				}
 			}
 		}

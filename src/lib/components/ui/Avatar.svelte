@@ -17,7 +17,14 @@
 	);
 </script>
 
-<span class="avatar" class:live style:inline-size="{size}px" style:block-size="{size}px" style:font-size="{size * 0.42}px" aria-hidden="true">
+<span
+	class="avatar"
+	class:live
+	style:inline-size="{size}px"
+	style:block-size="{size}px"
+	style:font-size="{size * 0.42}px"
+	aria-hidden="true"
+>
 	{#if emoji}
 		<span>{emoji}</span>
 	{:else}

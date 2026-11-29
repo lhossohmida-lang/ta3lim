@@ -34,15 +34,25 @@
 <div class="page narrow">
 	<PageHeader title={t('teacher.trash')} back="/teacher" />
 	{#if !dash.data?.trash.length}
-		<EmptyState title={t('common.empty')}>{#snippet icon()}<Trash2 size={40} />{/snippet}</EmptyState>
+		<EmptyState title={t('common.empty')}>
+			{#snippet icon()}<Trash2 size={40} />{/snippet}
+		</EmptyState>
 	{:else}
 		<Card pad="none">
 			{#each dash.data.trash as l (l.id)}
 				<div class="row line">
 					<LessonIcon type={l.type} />
-					<span class="spacer col"><strong>{l.title}</strong><span class="footnote muted">{fmtRelative(l.deleted_at)}</span></span>
-					<Button size="sm" variant="secondary" onclick={() => restore(l.id)}>{#snippet icon()}<Undo2 size={14} />{/snippet}{t('teacher.restore')}</Button>
-					{#if session.isAdmin}<Button size="sm" variant="danger" onclick={() => purge(l.id)}>{t('teacher.purge')}</Button>{/if}
+					<span class="spacer col">
+						<strong>{l.title}</strong><span class="footnote muted">
+							{fmtRelative(l.deleted_at)}
+						</span>
+					</span>
+					<Button size="sm" variant="secondary" onclick={() => restore(l.id)}>
+						{#snippet icon()}<Undo2 size={14} />{/snippet}{t('teacher.restore')}
+					</Button>
+					{#if session.isAdmin}<Button size="sm" variant="danger" onclick={() => purge(l.id)}>
+							{t('teacher.purge')}
+						</Button>{/if}
 				</div>
 			{/each}
 		</Card>

@@ -5,7 +5,10 @@
 	import { t, fmtDuration } from '../../i18n/index.svelte';
 	import { toasts } from '../../stores/toasts.svelte';
 
-	let { blob = $bindable<Blob | null>(null), existingUrl = null }: { blob?: Blob | null; existingUrl?: string | null } = $props();
+	let {
+		blob = $bindable<Blob | null>(null),
+		existingUrl = null
+	}: { blob?: Blob | null; existingUrl?: string | null } = $props();
 	let recorder: MediaRecorder | null = null;
 	let recording = $state(false);
 	let seconds = $state(0);
@@ -15,7 +18,10 @@
 	async function start() {
 		try {
 			const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-			const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].find((m) => MediaRecorder.isTypeSupported(m)) ?? '';
+			const type =
+				['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].find((m) =>
+					MediaRecorder.isTypeSupported(m)
+				) ?? '';
 			recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
 			const chunks: Blob[] = [];
 			recorder.ondataavailable = (e) => chunks.push(e.data);
@@ -46,13 +52,27 @@
 
 <div class="voice">
 	{#if recording}
-		<Button variant="danger" onclick={stop}>{#snippet icon()}<Square size={16} />{/snippet}{t('teacher.stopRecording')} · <span class="num">{fmtDuration(seconds)}</span></Button>
+		<Button variant="danger" onclick={stop}>
+			{#snippet icon()}<Square size={16} />{/snippet}{t('teacher.stopRecording')} ·
+			<span class="num">{fmtDuration(seconds)}</span>
+		</Button>
 	{:else}
-		<Button variant="secondary" onclick={start}>{#snippet icon()}<Mic size={16} />{/snippet}{t('teacher.recordVoice')}</Button>
+		<Button variant="secondary" onclick={start}>
+			{#snippet icon()}<Mic size={16} />{/snippet}{t('teacher.recordVoice')}
+		</Button>
 	{/if}
 	{#if url || existingUrl}
 		<audio controls src={url ?? existingUrl}></audio>
-		{#if url}<IconButton label={t('common.delete')} tone="danger" onclick={() => { blob = null; url = null; }}><Trash2 size={16} /></IconButton>{/if}
+		{#if url}<IconButton
+				label={t('common.delete')}
+				tone="danger"
+				onclick={() => {
+					blob = null;
+					url = null;
+				}}
+			>
+				<Trash2 size={16} />
+			</IconButton>{/if}
 	{/if}
 </div>
 

@@ -25,7 +25,12 @@
 	});
 
 	const schedule = action(async () => {
-		const live = await api.liveSchedule(space, title.trim(), description.trim(), new Date(at).toISOString());
+		const live = await api.liveSchedule(
+			space,
+			title.trim(),
+			description.trim(),
+			new Date(at).toISOString()
+		);
 		await api.liveProvision(live.id).catch(() => undefined); // provider credentials (mock locally)
 		await goto(`/live/${live.id}`);
 	});
@@ -35,19 +40,45 @@
 	<PageHeader title={t('live.schedule')} back="/teacher" />
 	<Card pad="lg">
 		<div class="stack">
-			<Select label={t('teacher.mySpaces')} bind:value={space} options={(dash.data?.spaces ?? []).map((s) => ({ value: s.id, label: `${s.subject_name} — ${s.title}` }))} />
+			<Select
+				label={t('teacher.mySpaces')}
+				bind:value={space}
+				options={(dash.data?.spaces ?? []).map((s) => ({
+					value: s.id,
+					label: `${s.subject_name} — ${s.title}`
+				}))}
+			/>
 			<Input label={t('common.title')} bind:value={title} maxlength={160} />
 			<Textarea label={t('common.description')} bind:value={description} rows={2} />
 			<Input label={t('live.startsAt')} type="datetime-local" bind:value={at} ltr />
-			<Button size="lg" loading={schedule.busy} disabled={!space || !title.trim() || !at} onclick={() => schedule.run()}>{t('live.schedule')}</Button>
+			<Button
+				size="lg"
+				loading={schedule.busy}
+				disabled={!space || !title.trim() || !at}
+				onclick={() => schedule.run()}
+			>
+				{t('live.schedule')}
+			</Button>
 		</div>
 	</Card>
 	{#if mine.data?.length}
 		<Card pad="none">
 			{#each mine.data as l (l.id)}
-				<ListRow href="/live/{l.id}" title={l.title} subtitle="{fmtDateTime(l.scheduled_at)} · {fmtNumber(l.peak_viewers)} {t('live.viewers')}">
+				<ListRow
+					href="/live/{l.id}"
+					title={l.title}
+					subtitle="{fmtDateTime(l.scheduled_at)} · {fmtNumber(l.peak_viewers)} {t('live.viewers')}"
+				>
 					{#snippet leading()}<Radio size={20} />{/snippet}
-					{#snippet trailing()}<Badge tone={l.status === 'live' ? 'live' : l.status === 'ended' ? 'neutral' : 'brand'}>{l.status === 'live' ? t('live.now') : l.status === 'ended' ? t('live.ended') : t('live.upcoming')}</Badge>{/snippet}
+					{#snippet trailing()}<Badge
+							tone={l.status === 'live' ? 'live' : l.status === 'ended' ? 'neutral' : 'brand'}
+						>
+							{l.status === 'live'
+								? t('live.now')
+								: l.status === 'ended'
+									? t('live.ended')
+									: t('live.upcoming')}
+						</Badge>{/snippet}
 				</ListRow>
 			{/each}
 		</Card>

@@ -7,7 +7,15 @@
 		error?: string | null;
 		value?: string | null;
 	}
-	let { label, hint, error, value = $bindable(''), rows = 4, id = `ta-${Math.random().toString(36).slice(2, 9)}`, ...rest }: Props = $props();
+	let {
+		label,
+		hint,
+		error,
+		value = $bindable(''),
+		rows = 4,
+		id = `ta-${Math.random().toString(36).slice(2, 9)}`,
+		...rest
+	}: Props = $props();
 </script>
 
 <Field {label} {hint} {error} {id}>

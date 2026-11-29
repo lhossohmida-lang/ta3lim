@@ -1,10 +1,26 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	let { label, value, hint, tone = 'default', href, icon }: { label: string; value: string | number; hint?: string; tone?: 'default' | 'danger' | 'brand' | 'warning'; href?: string; icon?: Snippet } = $props();
+	let {
+		label,
+		value,
+		hint,
+		tone = 'default',
+		href,
+		icon
+	}: {
+		label: string;
+		value: string | number;
+		hint?: string;
+		tone?: 'default' | 'danger' | 'brand' | 'warning';
+		href?: string;
+		icon?: Snippet;
+	} = $props();
 </script>
 
 <svelte:element this={href ? 'a' : 'div'} {href} class="tile {tone}">
-	<span class="label footnote">{#if icon}{@render icon()}{/if}{label}</span>
+	<span class="label footnote">
+		{#if icon}{@render icon()}{/if}{label}
+	</span>
 	<span class="value num">{value}</span>
 	{#if hint}<span class="hint footnote">{hint}</span>{/if}
 </svelte:element>

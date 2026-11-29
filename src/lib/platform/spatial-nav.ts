@@ -2,7 +2,8 @@
  * D-pad navigation for Android TV (and keyboard users who enable it with ?tv=1).
  * Arrow keys move focus to the nearest focusable element in that direction; Back closes/navigates back.
  */
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), video[controls]';
+const FOCUSABLE =
+	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), video[controls]';
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -18,7 +19,11 @@ function candidates(): HTMLElement[] {
 	return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
 }
 
-export function nextInDirection(from: DOMRect, items: { el: HTMLElement; rect: DOMRect }[], dir: Dir) {
+export function nextInDirection(
+	from: DOMRect,
+	items: { el: HTMLElement; rect: DOMRect }[],
+	dir: Dir
+) {
 	const cx = from.left + from.width / 2;
 	const cy = from.top + from.height / 2;
 	let best: HTMLElement | null = null;
@@ -42,7 +47,12 @@ export function nextInDirection(from: DOMRect, items: { el: HTMLElement; rect: D
 
 export function installSpatialNav(): () => void {
 	const onKey = (e: KeyboardEvent) => {
-		const map: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+		const map: Record<string, Dir> = {
+			ArrowUp: 'up',
+			ArrowDown: 'down',
+			ArrowLeft: 'left',
+			ArrowRight: 'right'
+		};
 		const dir = map[e.key];
 		const active = document.activeElement as HTMLElement | null;
 		if (e.key === 'Escape' || e.key === 'GoBack' || e.key === 'BrowserBack') {
@@ -54,12 +64,18 @@ export function installSpatialNav(): () => void {
 		}
 		if (!dir) return;
 		// let text inputs and sliders keep their own arrow handling horizontally
-		if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') && (dir === 'left' || dir === 'right')) return;
+		if (
+			active &&
+			(active.tagName === 'INPUT' || active.tagName === 'TEXTAREA') &&
+			(dir === 'left' || dir === 'right')
+		)
+			return;
 		if (active?.tagName === 'VIDEO' && (dir === 'left' || dir === 'right')) return;
 		const items = candidates()
 			.filter((el) => el !== active)
 			.map((el) => ({ el, rect: el.getBoundingClientRect() }));
-		const from = active && active !== document.body ? active.getBoundingClientRect() : new DOMRect(0, 0, 0, 0);
+		const from =
+			active && active !== document.body ? active.getBoundingClientRect() : new DOMRect(0, 0, 0, 0);
 		const next = nextInDirection(from, items, dir);
 		if (next) {
 			e.preventDefault();

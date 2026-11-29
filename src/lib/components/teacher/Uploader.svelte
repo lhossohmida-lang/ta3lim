@@ -13,7 +13,11 @@
 	import { toApiError } from '../../services/driver/types';
 	import { sha256Hex } from '../../offline/crypto';
 
-	let { lessonId, accept = '*/*', onuploaded }: { lessonId: string; accept?: string; onuploaded?: () => void } = $props();
+	let {
+		lessonId,
+		accept = '*/*',
+		onuploaded
+	}: { lessonId: string; accept?: string; onuploaded?: () => void } = $props();
 
 	interface Job {
 		id: string;
@@ -48,7 +52,13 @@
 	}
 
 	function safeName(name: string): string {
-		const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase().replace(/[^a-z0-9]/g, '') : 'bin';
+		const ext = name.includes('.')
+			? name
+					.split('.')
+					.pop()!
+					.toLowerCase()
+					.replace(/[^a-z0-9]/g, '')
+			: 'bin';
 		return `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 	}
 
@@ -73,7 +83,17 @@
 				}
 			});
 			const existing = await api.lessonAssets(lessonId);
-			await api.addAsset({ lesson_id: lessonId, kind: kindOf(job.file), path, file_name: job.file.name.slice(0, 200), mime: job.file.type || 'application/octet-stream', size_bytes: job.file.size, sha256: hash, duration_seconds: duration, order_index: existing.length });
+			await api.addAsset({
+				lesson_id: lessonId,
+				kind: kindOf(job.file),
+				path,
+				file_name: job.file.name.slice(0, 200),
+				mime: job.file.type || 'application/octet-stream',
+				size_bytes: job.file.size,
+				sha256: hash,
+				duration_seconds: duration,
+				order_index: existing.length
+			});
 			if (duration) {
 				const total = existing.reduce((s, a) => s + (a.duration_seconds || 0), 0) + duration;
 				await api.updateLesson(lessonId, { duration_seconds: total });
@@ -90,14 +110,26 @@
 
 	async function add(files: FileList | null) {
 		if (!files) return;
-		const fresh = Array.from(files).map((file) => ({ id: crypto.randomUUID(), file, progress: 0, status: 'queued' as const }));
+		const fresh = Array.from(files).map((file) => ({
+			id: crypto.randomUUID(),
+			file,
+			progress: 0,
+			status: 'queued' as const
+		}));
 		jobs = [...jobs, ...fresh];
 		for (const j of fresh) await run(jobs.find((x) => x.id === j.id)!);
 	}
 </script>
 
 <div class="uploader">
-	<input bind:this={input} class="visually-hidden" type="file" multiple {accept} onchange={(e) => add(e.currentTarget.files)} />
+	<input
+		bind:this={input}
+		class="visually-hidden"
+		type="file"
+		multiple
+		{accept}
+		onchange={(e) => add(e.currentTarget.files)}
+	/>
 	<button
 		type="button"
 		class="drop"
@@ -118,14 +150,21 @@
 				<span class="footnote muted num">{fmtBytes(j.file.size)}</span>
 				{#if j.status === 'uploading'}
 					<span class="footnote num">{Math.round(j.progress)}%</span>
-					<IconButton label={t('common.cancel')} onclick={() => j.ctrl?.abort()}><X size={16} /></IconButton>
+					<IconButton label={t('common.cancel')} onclick={() => j.ctrl?.abort()}>
+						<X size={16} />
+					</IconButton>
 				{:else if j.status === 'error'}
-					<Button size="sm" variant="secondary" onclick={() => run(j)}>{#snippet icon()}<RotateCcw size={14} />{/snippet}{t('teacher.resumeUpload')}</Button>
+					<Button size="sm" variant="secondary" onclick={() => run(j)}>
+						{#snippet icon()}<RotateCcw size={14} />{/snippet}{t('teacher.resumeUpload')}
+					</Button>
 				{:else if j.status === 'done'}
 					<span class="footnote ok">✓ {t('teacher.uploadDone')}</span>
 				{/if}
 			</div>
-			<ProgressBar value={j.progress} tone={j.status === 'error' ? 'danger' : j.status === 'done' ? 'success' : 'brand'} />
+			<ProgressBar
+				value={j.progress}
+				tone={j.status === 'error' ? 'danger' : j.status === 'done' ? 'success' : 'brand'}
+			/>
 			{#if j.error}<p class="footnote err">{j.error}</p>{/if}
 		</div>
 	{/each}

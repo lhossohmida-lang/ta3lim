@@ -36,7 +36,16 @@
 		if (!files) return;
 		for (const f of Array.from(files).slice(0, 30 - shots.length)) {
 			const c = await compressImage(f);
-			shots = [...shots, { key: crypto.randomUUID(), blob: c.blob, url: URL.createObjectURL(c.blob), width: c.width, height: c.height }];
+			shots = [
+				...shots,
+				{
+					key: crypto.randomUUID(),
+					blob: c.blob,
+					url: URL.createObjectURL(c.blob),
+					width: c.width,
+					height: c.height
+				}
+			];
 		}
 	}
 
@@ -58,7 +67,12 @@
 		if (!uid || !shots.length) return;
 		busy = true;
 		const clientId = crypto.randomUUID();
-		const pages = shots.map((s, i) => ({ blob: s.blob, width: s.width, height: s.height, path: `${uid}/${clientId}/${i + 1}.jpg` }));
+		const pages = shots.map((s, i) => ({
+			blob: s.blob,
+			width: s.width,
+			height: s.height,
+			path: `${uid}/${clientId}/${i + 1}.jpg`
+		}));
 		try {
 			if (!connectivity.online) throw Object.assign(new Error('offline'), { code: 'NETWORK' });
 			const b = await backend();
@@ -69,7 +83,11 @@
 					onProgress: (sent, total) => (progress = ((i + sent / total) / pages.length) * 100)
 				});
 			}
-			await api.examSubmit(id, pages.map(({ path, width, height }) => ({ path, width, height })), clientId);
+			await api.examSubmit(
+				id,
+				pages.map(({ path, width, height }) => ({ path, width, height })),
+				clientId
+			);
 			toasts.success(t('exam.submitted'));
 			await goto(`/lessons/${id}`, { replace: true });
 		} catch (e) {
@@ -85,18 +103,43 @@
 </script>
 
 <div class="page narrow">
-	<PageHeader title={t('exam.submit')} subtitle={t('exam.maxPages')} back="/lessons/{id}" large={false} />
+	<PageHeader
+		title={t('exam.submit')}
+		subtitle={t('exam.maxPages')}
+		back="/lessons/{id}"
+		large={false}
+	/>
 
-	<input bind:this={cameraInput} class="visually-hidden" type="file" accept="image/*" capture="environment" onchange={(e) => add(e.currentTarget.files)} />
-	<input bind:this={galleryInput} class="visually-hidden" type="file" accept="image/*" multiple onchange={(e) => add(e.currentTarget.files)} />
+	<input
+		bind:this={cameraInput}
+		class="visually-hidden"
+		type="file"
+		accept="image/*"
+		capture="environment"
+		onchange={(e) => add(e.currentTarget.files)}
+	/>
+	<input
+		bind:this={galleryInput}
+		class="visually-hidden"
+		type="file"
+		accept="image/*"
+		multiple
+		onchange={(e) => add(e.currentTarget.files)}
+	/>
 
 	<div class="row wrap">
-		<Button size="lg" onclick={() => cameraInput?.click()}>{#snippet icon()}<Camera size={20} />{/snippet}{t('exam.takePhoto')}</Button>
-		<Button size="lg" variant="secondary" onclick={() => galleryInput?.click()}>{#snippet icon()}<ImagePlus size={20} />{/snippet}{t('exam.addPhoto')}</Button>
+		<Button size="lg" onclick={() => cameraInput?.click()}>
+			{#snippet icon()}<Camera size={20} />{/snippet}{t('exam.takePhoto')}
+		</Button>
+		<Button size="lg" variant="secondary" onclick={() => galleryInput?.click()}>
+			{#snippet icon()}<ImagePlus size={20} />{/snippet}{t('exam.addPhoto')}
+		</Button>
 	</div>
 
 	{#if !connectivity.online}
-		<Card tone="muted"><div class="row"><WifiOff size={18} /><span>{t('exam.queuedOffline')}</span></div></Card>
+		<Card tone="muted">
+			<div class="row"><WifiOff size={18} /><span>{t('exam.queuedOffline')}</span></div>
+		</Card>
 	{/if}
 
 	{#if shots.length === 0}
@@ -111,16 +154,24 @@
 						<img src={s.url} alt="{t('exam.pages')} {i + 1}" />
 						<div class="tools">
 							<span class="num footnote">{i + 1}</span>
-							<IconButton label="↑" onclick={() => move(i, -1)} disabled={i === 0}><ArrowUp size={18} /></IconButton>
-							<IconButton label="↓" onclick={() => move(i, 1)} disabled={i === shots.length - 1}><ArrowDown size={18} /></IconButton>
-							<IconButton label={t('common.delete')} tone="danger" onclick={() => remove(i)}><Trash2 size={18} /></IconButton>
+							<IconButton label="↑" onclick={() => move(i, -1)} disabled={i === 0}>
+								<ArrowUp size={18} />
+							</IconButton>
+							<IconButton label="↓" onclick={() => move(i, 1)} disabled={i === shots.length - 1}>
+								<ArrowDown size={18} />
+							</IconButton>
+							<IconButton label={t('common.delete')} tone="danger" onclick={() => remove(i)}>
+								<Trash2 size={18} />
+							</IconButton>
 						</div>
 					</div>
 				</Card>
 			{/each}
 		</div>
 		{#if busy && progress > 0}<ProgressBar value={progress} />{/if}
-		<Button size="lg" block loading={busy} onclick={submit}>{t('exam.submit')} ({shots.length})</Button>
+		<Button size="lg" block loading={busy} onclick={submit}>
+			{t('exam.submit')} ({shots.length})
+		</Button>
 	{/if}
 </div>
 

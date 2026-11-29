@@ -31,7 +31,11 @@
 
 	const save = action(async () => {
 		if (!session.me) return;
-		await api.updateTeacherProfile(session.me.id, { display_name: name.trim(), bio: bio.trim(), photo_path: photo });
+		await api.updateTeacherProfile(session.me.id, {
+			display_name: name.trim(),
+			bio: bio.trim(),
+			photo_path: photo
+		});
 		toasts.success(t('common.saved'));
 	});
 
@@ -42,7 +46,10 @@
 			const c = await compressImage(f, 800, 0.85);
 			const path = `${session.me.id}/photo-${Date.now()}.jpg`;
 			const b = await backend();
-			await b.files.upload('teacher-media', path, c.blob, { contentType: 'image/jpeg', upsert: true });
+			await b.files.upload('teacher-media', path, c.blob, {
+				contentType: 'image/jpeg',
+				upsert: true
+			});
 			photo = path;
 			await save.run();
 		} catch (e) {
@@ -56,13 +63,23 @@
 	<Card pad="lg">
 		<div class="stack">
 			<div class="row">
-				<Avatar name={name} path={photo} size={80} />
-				<input bind:this={fileInput} class="visually-hidden" type="file" accept="image/*" onchange={(e) => upload(e.currentTarget.files)} />
-				<Button variant="secondary" onclick={() => fileInput?.click()}>{#snippet icon()}<Camera size={16} />{/snippet}{t('common.edit')}</Button>
+				<Avatar {name} path={photo} size={80} />
+				<input
+					bind:this={fileInput}
+					class="visually-hidden"
+					type="file"
+					accept="image/*"
+					onchange={(e) => upload(e.currentTarget.files)}
+				/>
+				<Button variant="secondary" onclick={() => fileInput?.click()}>
+					{#snippet icon()}<Camera size={16} />{/snippet}{t('common.edit')}
+				</Button>
 			</div>
 			<Input label={t('common.name')} bind:value={name} maxlength={80} />
 			<Textarea label={t('common.description')} bind:value={bio} rows={5} maxlength={1000} />
-			<Button loading={save.busy} disabled={!name.trim()} onclick={() => save.run()}>{t('common.save')}</Button>
+			<Button loading={save.busy} disabled={!name.trim()} onclick={() => save.run()}>
+				{t('common.save')}
+			</Button>
 		</div>
 	</Card>
 </div>

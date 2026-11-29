@@ -10,7 +10,9 @@
 
 <div class="err">
 	<span class="icon">
-		{#if locked}<Lock size={36} />{:else if error?.code === 'NETWORK'}<WifiOff size={36} />{:else}<CircleAlert size={36} />{/if}
+		{#if locked}<Lock size={36} />{:else if error?.code === 'NETWORK'}<WifiOff
+				size={36}
+			/>{:else}<CircleAlert size={36} />{/if}
 	</span>
 	<h3>{errorMessage(error?.code)}</h3>
 	{#if locked}

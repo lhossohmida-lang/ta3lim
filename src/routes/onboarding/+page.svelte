@@ -22,8 +22,15 @@
 	let busy = $state(false);
 
 	const levelOptions = Object.keys(ar.levels).map((k) => ({ value: k, label: t(`levels.${k}`) }));
-	const streamOptions = Object.keys(ar.streams).map((k) => ({ value: k, label: t(`streams.${k}`) }));
-	const visibleSubjects = $derived((subjects.data ?? []).filter((s) => s.is_published && (!s.levels.length || s.levels.includes(level))));
+	const streamOptions = Object.keys(ar.streams).map((k) => ({
+		value: k,
+		label: t(`streams.${k}`)
+	}));
+	const visibleSubjects = $derived(
+		(subjects.data ?? []).filter(
+			(s) => s.is_published && (!s.levels.length || s.levels.includes(level))
+		)
+	);
 
 	function toggle(id: string) {
 		chosen = chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id];
@@ -32,7 +39,13 @@
 	async function save() {
 		busy = true;
 		try {
-			await api.updateProfile({ full_name: name, locale: i18n.locale, level, stream: level.endsWith('AS') ? stream || null : null, wilaya: wilaya || null });
+			await api.updateProfile({
+				full_name: name,
+				locale: i18n.locale,
+				level,
+				stream: level.endsWith('AS') ? stream || null : null,
+				wilaya: wilaya || null
+			});
 			await api.followSubjects(chosen.length ? chosen : visibleSubjects.map((s) => s.id));
 			await session.reloadMe();
 			await goto('/home', { replace: true });
@@ -49,16 +62,32 @@
 		<Input label={t('auth.fullName')} bind:value={name} />
 		<Select label={t('onboarding.level')} bind:value={level} options={levelOptions} />
 		{#if level.endsWith('AS') && level !== '1AS'}
-			<Select label={t('onboarding.stream')} bind:value={stream} options={streamOptions} placeholder="—" />
+			<Select
+				label={t('onboarding.stream')}
+				bind:value={stream}
+				options={streamOptions}
+				placeholder="—"
+			/>
 		{/if}
-		<Select label={t('onboarding.wilaya')} bind:value={wilaya} options={WILAYAS.map((w) => ({ value: w, label: w }))} placeholder="—" />
+		<Select
+			label={t('onboarding.wilaya')}
+			bind:value={wilaya}
+			options={WILAYAS.map((w) => ({ value: w, label: w }))}
+			placeholder="—"
+		/>
 	</div>
 
 	<div class="stack">
 		<h3>{t('onboarding.subjects')}</h3>
 		<div class="chips">
 			{#each visibleSubjects as s (s.id)}
-				<button type="button" class="chip" class:on={chosen.includes(s.id)} aria-pressed={chosen.includes(s.id)} onclick={() => toggle(s.id)}>
+				<button
+					type="button"
+					class="chip"
+					class:on={chosen.includes(s.id)}
+					aria-pressed={chosen.includes(s.id)}
+					onclick={() => toggle(s.id)}
+				>
 					<SubjectIcon name={s.icon} size={18} />
 					{i18n.locale === 'fr' && s.name_fr ? s.name_fr : s.name_ar}
 				</button>
@@ -66,7 +95,9 @@
 		</div>
 	</div>
 
-	<Button size="lg" block loading={busy} onclick={save} disabled={name.trim().length < 2}>{t('onboarding.start')}</Button>
+	<Button size="lg" block loading={busy} onclick={save} disabled={name.trim().length < 2}>
+		{t('onboarding.start')}
+	</Button>
 </AuthLayout>
 
 <style>

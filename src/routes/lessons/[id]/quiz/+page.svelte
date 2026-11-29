@@ -23,7 +23,9 @@
 	const quiz = query(() => cached(`quiz:${id}`, () => api.quizStart(id)));
 	const key = query(async () => {
 		const q = await cached(`quiz:${id}`, () => api.quizStart(id));
-		return q.lesson.practice_offline ? cached(`quizkey:${id}`, () => api.quizPracticeKey(id)) : null;
+		return q.lesson.practice_offline
+			? cached(`quizkey:${id}`, () => api.quizPracticeKey(id))
+			: null;
 	});
 
 	const storageKey = $derived(`ta3lim.quiz.${id}`);
@@ -38,7 +40,11 @@
 		// resume an unfinished attempt after a reload / app restart
 		const saved = sessionStorage.getItem(storageKey);
 		if (saved) {
-			const s = JSON.parse(saved) as { answers: Record<string, string[]>; clientId: string; startedAt: string };
+			const s = JSON.parse(saved) as {
+				answers: Record<string, string[]>;
+				clientId: string;
+				startedAt: string;
+			};
 			answers = s.answers;
 			clientId = s.clientId;
 			startedAt = s.startedAt;
@@ -54,7 +60,10 @@
 
 	function choose(qid: string, oid: string, multi: boolean) {
 		const cur = answers[qid] ?? [];
-		answers = { ...answers, [qid]: multi ? (cur.includes(oid) ? cur.filter((x) => x !== oid) : [...cur, oid]) : [oid] };
+		answers = {
+			...answers,
+			[qid]: multi ? (cur.includes(oid) ? cur.filter((x) => x !== oid) : [...cur, oid]) : [oid]
+		};
 		persist();
 	}
 
@@ -102,7 +111,9 @@
 		{@const q = quiz.data}
 		<PageHeader title={q.lesson.title} back="/lessons/{id}" large={false} />
 		<div class="row wrap">
-			{#if q.lesson.due_at}<span class="footnote muted">{t('deadline.dueAt')}: {fmtDateTime(q.lesson.due_at)}</span>{/if}
+			{#if q.lesson.due_at}<span class="footnote muted">
+					{t('deadline.dueAt')}: {fmtDateTime(q.lesson.due_at)}
+				</span>{/if}
 			{#if q.attempts > 0}<Badge>{t('quiz.practice')}</Badge>{/if}
 			{#if q.state === 'late'}<Badge tone="late">{t('deadline.late')}</Badge>{/if}
 		</div>
@@ -110,7 +121,8 @@
 		{#if result}
 			<Card tone={queued ? 'muted' : 'brand'} pad="lg">
 				<div class="score">
-					{#if queued}<WifiOff size={24} /><p>{t('quiz.queuedOffline')}</p>{/if}
+					{#if queued}<WifiOff size={24} />
+						<p>{t('quiz.queuedOffline')}</p>{/if}
 					<span class="big num">{result.score} / {result.max_score}</span>
 					<span class="muted">{t('quiz.score')}</span>
 					{#if result.is_practice}<Badge>{t('quiz.practice')}</Badge>{/if}
@@ -128,26 +140,57 @@
 			<Card pad="lg">
 				<fieldset class="q" disabled={!!result}>
 					<legend>
-						<span class="qn footnote muted">{t('quiz.question')} {i + 1} · {question.points} {t('games.points')}</span>
+						<span class="qn footnote muted">
+							{t('quiz.question')}
+							{i + 1} · {question.points}
+							{t('games.points')}
+						</span>
 						<span class="prompt">{question.prompt}</span>
-						<span class="footnote faint">{question.multi_correct ? t('quiz.multi') : t('quiz.single')}</span>
+						<span class="footnote faint">
+							{question.multi_correct ? t('quiz.multi') : t('quiz.single')}
+						</span>
 					</legend>
-					{#if question.image_path}<MediaImage bucket="lesson-content" path={question.image_path} class="q-img" />{/if}
+					{#if question.image_path}<MediaImage
+							bucket="lesson-content"
+							path={question.image_path}
+							class="q-img"
+						/>{/if}
 					<div class="opts">
 						{#each question.options as o (o.id)}
 							{@const chosen = (answers[question.id] ?? []).includes(o.id)}
 							{@const correct = r?.correct.includes(o.id)}
-							<label class="opt" class:chosen class:correct={r && correct} class:wrong={r && chosen && !correct}>
-								<input type={question.multi_correct ? 'checkbox' : 'radio'} name={question.id} checked={chosen} onchange={() => choose(question.id, o.id, question.multi_correct)} />
+							<label
+								class="opt"
+								class:chosen
+								class:correct={r && correct}
+								class:wrong={r && chosen && !correct}
+							>
+								<input
+									type={question.multi_correct ? 'checkbox' : 'radio'}
+									name={question.id}
+									checked={chosen}
+									onchange={() => choose(question.id, o.id, question.multi_correct)}
+								/>
 								<span class="label">{o.label}</span>
-								{#if r && correct}<CircleCheck size={18} />{:else if r && chosen}<CircleX size={18} />{/if}
+								{#if r && correct}<CircleCheck size={18} />{:else if r && chosen}<CircleX
+										size={18}
+									/>{/if}
 							</label>
 						{/each}
 					</div>
 					{#if r}
 						<div class="expl">
-							<Badge tone={r.is_correct ? 'done' : r.score > 0 ? 'soon' : 'late'}>{r.is_correct ? t('quiz.correct') : r.score > 0 ? t('quiz.partial') : t('quiz.wrong')} · {r.score}/{r.points}</Badge>
-							{#if r.explanation}<p><strong>{t('quiz.explanation')}:</strong> {r.explanation}</p>{/if}
+							<Badge tone={r.is_correct ? 'done' : r.score > 0 ? 'soon' : 'late'}>
+								{r.is_correct
+									? t('quiz.correct')
+									: r.score > 0
+										? t('quiz.partial')
+										: t('quiz.wrong')} · {r.score}/{r.points}
+							</Badge>
+							{#if r.explanation}<p>
+									<strong>{t('quiz.explanation')}:</strong>
+									{r.explanation}
+								</p>{/if}
 						</div>
 					{/if}
 				</fieldset>
@@ -161,7 +204,9 @@
 					<Button variant="ghost" href="/lessons/{id}">{t('common.back')}</Button>
 				</div>
 			{:else}
-				<Button size="lg" block loading={busy} disabled={answeredCount === 0} onclick={submit}>{t('quiz.submit')} ({answeredCount}/{q.questions.length})</Button>
+				<Button size="lg" block loading={busy} disabled={answeredCount === 0} onclick={submit}>
+					{t('quiz.submit')} ({answeredCount}/{q.questions.length})
+				</Button>
 			{/if}
 		{/if}
 	{/if}

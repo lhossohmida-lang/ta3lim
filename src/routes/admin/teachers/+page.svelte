@@ -38,7 +38,9 @@
 
 <div class="page narrow">
 	<PageHeader title={t('admin.teachers')} back="/admin">
-		{#snippet actions()}<Button size="sm" onclick={() => (open = true)}>{#snippet icon()}<Plus size={16} />{/snippet}{t('admin.assignTeacher')}</Button>{/snippet}
+		{#snippet actions()}<Button size="sm" onclick={() => (open = true)}>
+				{#snippet icon()}<Plus size={16} />{/snippet}{t('admin.assignTeacher')}
+			</Button>{/snippet}
 	</PageHeader>
 	<p class="footnote muted">{t('admin.promoteTeacher')}: {t('admin.users')} ⇐ …</p>
 	{#each teachers.data ?? [] as tp (tp.user_id)}
@@ -47,14 +49,23 @@
 				<div class="row">
 					<Avatar name={tp.display_name} path={tp.photo_path} size={48} />
 					<strong class="spacer">{tp.display_name}</strong>
-					<IconButton label={t('teacher.stats')} href="/teacher/stats?teacher={tp.user_id}"><ChartColumn size={18} /></IconButton>
+					<IconButton label={t('teacher.stats')} href="/teacher/stats?teacher={tp.user_id}">
+						<ChartColumn size={18} />
+					</IconButton>
 				</div>
 				{#each (spaces.data ?? []).filter((s) => s.teacher_id === tp.user_id) as s (s.id)}
 					<div class="row footnote">
 						<span class="spacer">{subjectName(s.subject_id)} — {s.title}</span>
 						{#if s.is_hidden}<Badge>{t('common.hidden')}</Badge>{/if}
-						<IconButton label={s.is_hidden ? t('common.show') : t('common.hide')} onclick={() => toggleHidden(s.id, s.is_hidden)}>{#if s.is_hidden}<Eye size={16} />{:else}<EyeOff size={16} />{/if}</IconButton>
-						<IconButton label={t('common.edit')} href="/teacher/spaces/{s.id}"><Settings2 size={16} /></IconButton>
+						<IconButton
+							label={s.is_hidden ? t('common.show') : t('common.hide')}
+							onclick={() => toggleHidden(s.id, s.is_hidden)}
+						>
+							{#if s.is_hidden}<Eye size={16} />{:else}<EyeOff size={16} />{/if}
+						</IconButton>
+						<IconButton label={t('common.edit')} href="/teacher/spaces/{s.id}">
+							<Settings2 size={16} />
+						</IconButton>
 					</div>
 				{/each}
 			</div>
@@ -63,8 +74,24 @@
 </div>
 
 <Sheet bind:open title={t('admin.assignTeacher')}>
-	<Select label={t('admin.teachers')} bind:value={teacher} placeholder="—" options={(teachers.data ?? []).map((x) => ({ value: x.user_id, label: x.display_name }))} />
-	<Select label={t('admin.subjects')} bind:value={subject} placeholder="—" options={(subjects.data ?? []).map((x) => ({ value: x.id, label: x.name_ar }))} />
+	<Select
+		label={t('admin.teachers')}
+		bind:value={teacher}
+		placeholder="—"
+		options={(teachers.data ?? []).map((x) => ({ value: x.user_id, label: x.display_name }))}
+	/>
+	<Select
+		label={t('admin.subjects')}
+		bind:value={subject}
+		placeholder="—"
+		options={(subjects.data ?? []).map((x) => ({ value: x.id, label: x.name_ar }))}
+	/>
 	<Input label={t('common.title')} bind:value={title} maxlength={120} />
-	{#snippet footer()}<Button loading={assign.busy} disabled={!teacher || !subject} onclick={() => assign.run()}>{t('common.save')}</Button>{/snippet}
+	{#snippet footer()}<Button
+			loading={assign.busy}
+			disabled={!teacher || !subject}
+			onclick={() => assign.run()}
+		>
+			{t('common.save')}
+		</Button>{/snippet}
 </Sheet>

@@ -20,7 +20,7 @@ pnpm dev                             # المشغل المحلي: لا يحتا�
 
 ## 2. بيئة الإنتاج
 - **Supabase**: المشروع `gyjmfgjkkoilxxwxwjgt` (المنطقة حسب الإنشاء). خطة Pro مستحسنة للإنتاج (نسخ احتياطية يومية + PITR اختياري + حدود حجم أكبر).
-- **الويب/PWA**: موقع ثابت من `build/` على Cloudflare Pages (مجاني، CDN قريب من الجزائر) أو أي استضافة ثابتة. مع fallback SPA إلى `200.html`.
+- **الويب/PWA**: موقع ثابت من `build/` على Cloudflare Pages (مجاني، CDN قريب من الجزائر) أو أي استضافة ثابتة. مع fallback SPA إلى `index.html`.
 - **الإصدارات**: Supabase Storage bucket `releases` (عام) — أو GitHub Releases (`RELEASE_TARGET=github`).
 
 ## 3. نشر قاعدة البيانات

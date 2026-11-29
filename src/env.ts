@@ -12,7 +12,8 @@ export const variables = defineEnvVars({
 		static: true,
 		schema: (value) => {
 			const v = (value ?? 'local').trim() || 'local';
-			if (v !== 'local' && v !== 'supabase') throw new Error('PUBLIC_BACKEND must be "local" or "supabase"');
+			if (v !== 'local' && v !== 'supabase')
+				throw new Error('PUBLIC_BACKEND must be "local" or "supabase"');
 			return v;
 		}
 	},

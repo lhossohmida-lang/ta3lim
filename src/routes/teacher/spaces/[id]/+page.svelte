@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { Plus, GripVertical, ArrowUp, ArrowDown, Trash2, Pencil, Eye, EyeOff } from '@lucide/svelte';
+	import {
+		Plus,
+		GripVertical,
+		ArrowUp,
+		ArrowDown,
+		Trash2,
+		Pencil,
+		Eye,
+		EyeOff
+	} from '@lucide/svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -54,7 +63,10 @@
 	async function reorder(next: ChapterBlock[]) {
 		chapters = next;
 		try {
-			await api.reorderChapters(id, next.map((c) => c.id));
+			await api.reorderChapters(
+				id,
+				next.map((c) => c.id)
+			);
 		} catch (e) {
 			toasts.error(e);
 			await data.reload();
@@ -82,7 +94,12 @@
 		[ls[i], ls[j]] = [ls[j], ls[i]];
 		c.lessons = ls;
 		chapters = [...chapters];
-		await api.reorderLessons(c.id, ls.map((l) => l.id)).catch((e) => toasts.error(e));
+		await api
+			.reorderLessons(
+				c.id,
+				ls.map((l) => l.id)
+			)
+			.catch((e) => toasts.error(e));
 	}
 	async function toggleChapter(c: ChapterBlock) {
 		await api.updateChapter(c.id, { is_published: !c.is_published }).catch((e) => toasts.error(e));
@@ -109,15 +126,40 @@
 		{@const d = data.data}
 		<PageHeader title={d.subject.name_ar} subtitle={d.space.title} back="/teacher">
 			{#snippet actions()}
-				<Button size="sm" variant="secondary" href="/spaces/{d.space.id}">{#snippet icon()}<Eye size={16} />{/snippet}{t('common.open')}</Button>
+				<Button size="sm" variant="secondary" href="/spaces/{d.space.id}">
+					{#snippet icon()}<Eye size={16} />{/snippet}{t('common.open')}
+				</Button>
 			{/snippet}
 		</PageHeader>
 		<Card>
-			<Toggle label={t('common.hidden')} description={t('teacher.reorderHint')} checked={d.space.is_hidden} onchange={toggleSpaceHidden} />
+			<Toggle
+				label={t('common.hidden')}
+				description={t('teacher.reorderHint')}
+				checked={d.space.is_hidden}
+				onchange={toggleSpaceHidden}
+			/>
 		</Card>
 		<div class="row wrap">
-			<Button onclick={() => { editChapter = null; chapterTitle = ''; chapterSheet = true; }}>{#snippet icon()}<Plus size={16} />{/snippet}{t('teacher.addChapter')}</Button>
-			<Button variant="secondary" disabled={!chapters.length} onclick={() => { lessonChapter = chapters[0]?.id ?? ''; lessonTitle = ''; lessonSheet = true; }}>{#snippet icon()}<Plus size={16} />{/snippet}{t('teacher.addLesson')}</Button>
+			<Button
+				onclick={() => {
+					editChapter = null;
+					chapterTitle = '';
+					chapterSheet = true;
+				}}
+			>
+				{#snippet icon()}<Plus size={16} />{/snippet}{t('teacher.addChapter')}
+			</Button>
+			<Button
+				variant="secondary"
+				disabled={!chapters.length}
+				onclick={() => {
+					lessonChapter = chapters[0]?.id ?? '';
+					lessonTitle = '';
+					lessonSheet = true;
+				}}
+			>
+				{#snippet icon()}<Plus size={16} />{/snippet}{t('teacher.addLesson')}
+			</Button>
 		</div>
 		<p class="footnote muted">{t('teacher.reorderHint')}</p>
 
@@ -134,25 +176,70 @@
 					<span class="grip" aria-hidden="true"><GripVertical size={18} /></span>
 					<h3 class="spacer">{c.title}</h3>
 					{#if !c.is_published}<Badge>{t('teacher.draft')}</Badge>{/if}
-					<IconButton label="↑" onclick={() => moveChapter(i, -1)} disabled={i === 0}><ArrowUp size={16} /></IconButton>
-					<IconButton label="↓" onclick={() => moveChapter(i, 1)} disabled={i === chapters.length - 1}><ArrowDown size={16} /></IconButton>
-					<IconButton label={c.is_published ? t('teacher.unpublish') : t('teacher.publish')} onclick={() => toggleChapter(c)}>{#if c.is_published}<EyeOff size={16} />{:else}<Eye size={16} />{/if}</IconButton>
-					<IconButton label={t('common.edit')} onclick={() => { editChapter = c; chapterTitle = c.title; chapterSheet = true; }}><Pencil size={16} /></IconButton>
-					<IconButton label={t('common.delete')} tone="danger" onclick={() => deleteChapter(c)}><Trash2 size={16} /></IconButton>
+					<IconButton label="↑" onclick={() => moveChapter(i, -1)} disabled={i === 0}>
+						<ArrowUp size={16} />
+					</IconButton>
+					<IconButton
+						label="↓"
+						onclick={() => moveChapter(i, 1)}
+						disabled={i === chapters.length - 1}
+					>
+						<ArrowDown size={16} />
+					</IconButton>
+					<IconButton
+						label={c.is_published ? t('teacher.unpublish') : t('teacher.publish')}
+						onclick={() => toggleChapter(c)}
+					>
+						{#if c.is_published}<EyeOff size={16} />{:else}<Eye size={16} />{/if}
+					</IconButton>
+					<IconButton
+						label={t('common.edit')}
+						onclick={() => {
+							editChapter = c;
+							chapterTitle = c.title;
+							chapterSheet = true;
+						}}
+					>
+						<Pencil size={16} />
+					</IconButton>
+					<IconButton label={t('common.delete')} tone="danger" onclick={() => deleteChapter(c)}>
+						<Trash2 size={16} />
+					</IconButton>
 				</div>
 				<Card pad="none">
 					{#each c.lessons as l, k (l.id)}
 						<div class="row lesson">
 							<LessonIcon type={l.type} />
 							<a class="spacer" href="/teacher/lessons/{l.id}">{l.title}</a>
-							{#if !l.is_published}<Badge>{t('teacher.draft')}</Badge>{:else}<Badge tone="done">{t('teacher.published')}</Badge>{/if}
-							<IconButton label="↑" onclick={() => moveLesson(c, k, -1)} disabled={k === 0}><ArrowUp size={14} /></IconButton>
-							<IconButton label="↓" onclick={() => moveLesson(c, k, 1)} disabled={k === c.lessons.length - 1}><ArrowDown size={14} /></IconButton>
+							{#if !l.is_published}<Badge>{t('teacher.draft')}</Badge>{:else}<Badge tone="done">
+									{t('teacher.published')}
+								</Badge>{/if}
+							<IconButton label="↑" onclick={() => moveLesson(c, k, -1)} disabled={k === 0}>
+								<ArrowUp size={14} />
+							</IconButton>
+							<IconButton
+								label="↓"
+								onclick={() => moveLesson(c, k, 1)}
+								disabled={k === c.lessons.length - 1}
+							>
+								<ArrowDown size={14} />
+							</IconButton>
 						</div>
 					{:else}
 						<p class="footnote muted empty">{t('common.empty')}</p>
 					{/each}
-					<button type="button" class="add-lesson" onclick={() => { lessonChapter = c.id; lessonTitle = ''; lessonSheet = true; }}><Plus size={14} /> {t('teacher.addLesson')}</button>
+					<button
+						type="button"
+						class="add-lesson"
+						onclick={() => {
+							lessonChapter = c.id;
+							lessonTitle = '';
+							lessonSheet = true;
+						}}
+					>
+						<Plus size={14} />
+						{t('teacher.addLesson')}
+					</button>
 				</Card>
 			</section>
 		{/each}
@@ -161,14 +248,34 @@
 
 <Sheet bind:open={chapterSheet} title={editChapter ? t('common.edit') : t('teacher.addChapter')}>
 	<Input label={t('teacher.chapterTitle')} bind:value={chapterTitle} maxlength={160} />
-	{#snippet footer()}<Button loading={saveChapter.busy} disabled={!chapterTitle.trim()} onclick={() => saveChapter.run()}>{t('common.save')}</Button>{/snippet}
+	{#snippet footer()}<Button
+			loading={saveChapter.busy}
+			disabled={!chapterTitle.trim()}
+			onclick={() => saveChapter.run()}
+		>
+			{t('common.save')}
+		</Button>{/snippet}
 </Sheet>
 
 <Sheet bind:open={lessonSheet} title={t('teacher.addLesson')}>
-	<Select label={t('lesson.chapter')} bind:value={lessonChapter} options={chapters.map((c) => ({ value: c.id, label: c.title }))} />
-	<Select label={t('common.status')} bind:value={lessonType} options={types.map((x) => ({ value: x, label: t(`lessonType.${x}`) }))} />
+	<Select
+		label={t('lesson.chapter')}
+		bind:value={lessonChapter}
+		options={chapters.map((c) => ({ value: c.id, label: c.title }))}
+	/>
+	<Select
+		label={t('common.status')}
+		bind:value={lessonType}
+		options={types.map((x) => ({ value: x, label: t(`lessonType.${x}`) }))}
+	/>
 	<Input label={t('common.title')} bind:value={lessonTitle} maxlength={200} />
-	{#snippet footer()}<Button loading={createLesson.busy} disabled={!lessonTitle.trim() || !lessonChapter} onclick={() => createLesson.run()}>{t('common.create')}</Button>{/snippet}
+	{#snippet footer()}<Button
+			loading={createLesson.busy}
+			disabled={!lessonTitle.trim() || !lessonChapter}
+			onclick={() => createLesson.run()}
+		>
+			{t('common.create')}
+		</Button>{/snippet}
 </Sheet>
 
 <style>

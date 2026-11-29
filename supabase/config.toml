@@ -1,0 +1,13 @@
+# Supabase CLI configuration (used by `npx supabase functions deploy`).
+project_id = "gyjmfgjkkoilxxwxwjgt"
+
+[functions.ai-assistant]
+verify_jwt = true
+
+[functions.push-dispatch]
+# called by a Database Webhook; authenticated with the x-webhook-secret header instead of a user JWT
+verify_jwt = false
+
+[functions.live-provider]
+# receives provider webhooks (HMAC-verified); user calls are authorised via live_join() with the forwarded JWT
+verify_jwt = false

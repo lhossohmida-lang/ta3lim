@@ -9,7 +9,8 @@ import type { Session } from '../services/driver/types';
 import { deviceId, deviceName, kind } from '../platform';
 import { i18n } from '../i18n/index.svelte';
 
-export type SessionStatus = 'loading' | 'signed_out' | 'device_limit' | 'device_revoked' | 'ready' | 'error';
+export type SessionStatus =
+	'loading' | 'signed_out' | 'device_limit' | 'device_revoked' | 'ready' | 'error';
 
 class SessionStore {
 	status = $state<SessionStatus>('loading');
@@ -45,7 +46,10 @@ class SessionStore {
 		this.started = true;
 		const b = await backend();
 		b.auth.onChange((s) => {
-			const changed = s?.sessionId !== this.auth?.sessionId || s?.aal !== this.auth?.aal || s?.userId !== this.auth?.userId;
+			const changed =
+				s?.sessionId !== this.auth?.sessionId ||
+				s?.aal !== this.auth?.aal ||
+				s?.userId !== this.auth?.userId;
 			this.auth = s;
 			if (changed) void this.refresh();
 		});
@@ -81,7 +85,12 @@ class SessionStore {
 				return;
 			}
 			this.me = await api.me();
-			if (this.me?.locale && this.me.locale !== i18n.locale && !localStorage.getItem('ta3lim.locale')) i18n.set(this.me.locale);
+			if (
+				this.me?.locale &&
+				this.me.locale !== i18n.locale &&
+				!localStorage.getItem('ta3lim.locale')
+			)
+				i18n.set(this.me.locale);
 			this.status = 'ready';
 			this.error = null;
 		} catch (e) {

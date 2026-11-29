@@ -72,10 +72,19 @@
 				<code class="ltr secret">{enrollment.secret}</code>
 			{/if}
 			<form class="stack" onsubmit={verify}>
-				<Input label={t('auth.mfaCode')} inputmode="numeric" autocomplete="one-time-code" maxlength={6} ltr bind:value={code} />
+				<Input
+					label={t('auth.mfaCode')}
+					inputmode="numeric"
+					autocomplete="one-time-code"
+					maxlength={6}
+					ltr
+					bind:value={code}
+				/>
 				{#if isLocalBackend}<p class="footnote faint">{t('auth.mfaLocalHint')}</p>{/if}
 				{#if error}<p class="error">{error}</p>{/if}
-				<Button type="submit" size="lg" block loading={busy} disabled={code.trim().length !== 6}>{t('auth.verify')}</Button>
+				<Button type="submit" size="lg" block loading={busy} disabled={code.trim().length !== 6}>
+					{t('auth.verify')}
+				</Button>
 			</form>
 		{/if}
 		<Button variant="ghost" onclick={() => session.signOut()}>{t('auth.logout')}</Button>

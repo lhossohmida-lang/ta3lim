@@ -12,7 +12,13 @@
 	import { toasts } from '#lib/stores/toasts.svelte.ts';
 
 	const devices = query(() => api.myDevices());
-	const icons = { android: Smartphone, android_tv: Tv, windows: Monitor, web: Globe, ios_pwa: Tablet };
+	const icons = {
+		android: Smartphone,
+		android_tv: Tv,
+		windows: Monitor,
+		web: Globe,
+		ios_pwa: Tablet
+	};
 	let busy = $state<string | null>(null);
 
 	async function revoke(id: string) {
@@ -42,9 +48,19 @@
 					<Icon size={24} />
 					<div class="spacer">
 						<strong>{d.name || t(`devices.platforms.${d.platform}`)}</strong>
-						<p class="footnote muted">{t(`devices.platforms.${d.platform}`)} · {t('devices.lastSeen')} {fmtRelative(d.last_seen_at)} · {fmtDate(d.created_at)}</p>
+						<p class="footnote muted">
+							{t(`devices.platforms.${d.platform}`)} · {t('devices.lastSeen')}
+							{fmtRelative(d.last_seen_at)} · {fmtDate(d.created_at)}
+						</p>
 					</div>
-					{#if d.current}<Badge tone="brand">{t('devices.current')}</Badge>{:else}<Button size="sm" variant="danger" loading={busy === d.id} onclick={() => revoke(d.id)}>{t('devices.signOutDevice')}</Button>{/if}
+					{#if d.current}<Badge tone="brand">{t('devices.current')}</Badge>{:else}<Button
+							size="sm"
+							variant="danger"
+							loading={busy === d.id}
+							onclick={() => revoke(d.id)}
+						>
+							{t('devices.signOutDevice')}
+						</Button>{/if}
 				</div>
 			</Card>
 		{/each}

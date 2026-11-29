@@ -91,7 +91,15 @@ export interface Home {
 	me: Me;
 	lives: LiveCircle[];
 	subjects: HomeSubject[];
-	continue: { id: string; title: string; type: LessonType; subject_name: string; percent: number; position_seconds: number; duration_seconds: number }[];
+	continue: {
+		id: string;
+		title: string;
+		type: LessonType;
+		subject_name: string;
+		percent: number;
+		position_seconds: number;
+		duration_seconds: number;
+	}[];
 	deadlines: DeadlineItem[];
 	unread_notifications: number;
 	exam_dates: { BAC: string | null; BEM: string | null } | null;
@@ -145,7 +153,14 @@ export interface TeacherProfile {
 }
 
 export interface SpacePage {
-	space: { id: string; subject_id: string; teacher_id: string; title: string; description: string; is_hidden: boolean };
+	space: {
+		id: string;
+		subject_id: string;
+		teacher_id: string;
+		title: string;
+		description: string;
+		is_hidden: boolean;
+	};
 	subject: { id: string; name_ar: string; name_fr: string; icon: string };
 	teacher: TeacherProfile;
 	can_manage: boolean;
@@ -201,8 +216,25 @@ export interface LessonPage {
 	server_now: string;
 	assets: Asset[];
 	progress: { position_seconds: number; percent: number; completed_at: string | null } | null;
-	quiz: { questions: number; attempts: { id: string; score: number; max_score: number; submitted_at: string; is_late: boolean; is_practice: boolean }[] } | null;
-	submission: { id: string; status: 'submitted' | 'in_review' | 'graded' | 'returned'; score: number | null; submitted_at: string; is_late: boolean; graded_at: string | null } | null;
+	quiz: {
+		questions: number;
+		attempts: {
+			id: string;
+			score: number;
+			max_score: number;
+			submitted_at: string;
+			is_late: boolean;
+			is_practice: boolean;
+		}[];
+	} | null;
+	submission: {
+		id: string;
+		status: 'submitted' | 'in_review' | 'graded' | 'returned';
+		score: number | null;
+		submitted_at: string;
+		is_late: boolean;
+		graded_at: string | null;
+	} | null;
 	siblings: { id: string; title: string; type: LessonType }[];
 }
 
@@ -216,7 +248,15 @@ export interface QuizQuestion {
 }
 
 export interface QuizStart {
-	lesson: { id: string; title: string; description: string; due_at: string | null; is_closed: boolean; allow_late: boolean; practice_offline: boolean };
+	lesson: {
+		id: string;
+		title: string;
+		description: string;
+		due_at: string | null;
+		is_closed: boolean;
+		allow_late: boolean;
+		practice_offline: boolean;
+	};
 	server_now: string;
 	state: DeadlineState;
 	attempts: number;
@@ -229,7 +269,15 @@ export interface QuizResult {
 	max_score: number;
 	is_late: boolean;
 	is_practice: boolean;
-	results: { question_id: string; chosen: string[]; correct: string[]; score: number; points: number; is_correct: boolean; explanation: string }[];
+	results: {
+		question_id: string;
+		chosen: string[];
+		correct: string[];
+		score: number;
+		points: number;
+		is_correct: boolean;
+		explanation: string;
+	}[];
 }
 
 export interface Annotation {
@@ -257,7 +305,14 @@ export interface SubmissionDetail {
 		graded_at: string | null;
 	};
 	lesson: { id: string; title: string; max_score: number; due_at: string | null };
-	pages: { id: string; path: string; order_index: number; width: number; height: number; annotations: Annotation[] }[];
+	pages: {
+		id: string;
+		path: string;
+		order_index: number;
+		width: number;
+		height: number;
+		annotations: Annotation[];
+	}[];
 }
 
 export interface Payment {
@@ -371,7 +426,16 @@ export interface GamePlayer {
 }
 
 export interface GameState {
-	match: { id: string; game_type: GameType; status: 'waiting' | 'active' | 'finished' | 'abandoned'; rounds: number; round_seconds: number; is_ghost: boolean; started_at: string; ended_at: string | null };
+	match: {
+		id: string;
+		game_type: GameType;
+		status: 'waiting' | 'active' | 'finished' | 'abandoned';
+		rounds: number;
+		round_seconds: number;
+		is_ghost: boolean;
+		started_at: string;
+		ended_at: string | null;
+	};
 	server_now: string;
 	me: string;
 	players: GamePlayer[];
@@ -379,7 +443,12 @@ export interface GameState {
 		idx: number;
 		starts_at: string;
 		ends_at: string;
-		payload: { prompt: string; options: (string | number)[]; sequence?: (string | number)[]; reveal_ms?: number } | null;
+		payload: {
+			prompt: string;
+			options: (string | number)[];
+			sequence?: (string | number)[];
+			reveal_ms?: number;
+		} | null;
 		my_answer: { answer: unknown; is_correct: boolean; points: number } | null;
 	} | null;
 	previous: { idx: number; answer: { value: unknown; explanation?: string } } | null;

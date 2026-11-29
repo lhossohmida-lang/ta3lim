@@ -10,7 +10,12 @@
 	import { updater } from '#lib/platform/updater.svelte.ts';
 	import { appVersion, kind, can } from '#lib/platform/index.ts';
 
-	const platform = kind === 'android' || kind === 'android_tv' ? 'android' : kind === 'windows' ? 'windows' : 'web';
+	const platform =
+		kind === 'android' || kind === 'android_tv'
+			? 'android'
+			: kind === 'windows'
+				? 'windows'
+				: 'web';
 	const history = query(() => api.releaseHistory(platform));
 	let checking = $state(false);
 
@@ -25,7 +30,8 @@
 		// unregister the service worker and drop app caches; IndexedDB (downloads, outbox) is untouched
 		const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
 		await Promise.all(regs.map((r) => r.unregister()));
-		for (const k of await caches.keys()) if (k.startsWith('app-') || k.startsWith('runtime')) await caches.delete(k);
+		for (const k of await caches.keys())
+			if (k.startsWith('app-') || k.startsWith('runtime')) await caches.delete(k);
 		location.reload();
 	}
 </script>
@@ -36,12 +42,22 @@
 		<div class="stack center">
 			<span class="logo">ت</span>
 			<h2>{t('app.name')}</h2>
-			<p class="muted num">{t('settings.version')} {appVersion} · {t(`devices.platforms.${kind}`)}</p>
-			<Button loading={checking} onclick={check}>{#snippet icon()}<RefreshCw size={16} />{/snippet}{t('settings.checkUpdates')}</Button>
+			<p class="muted num">
+				{t('settings.version')}
+				{appVersion} · {t(`devices.platforms.${kind}`)}
+			</p>
+			<Button loading={checking} onclick={check}>
+				{#snippet icon()}<RefreshCw size={16} />{/snippet}{t('settings.checkUpdates')}
+			</Button>
 			{#if updater.phase === 'available' || updater.phase === 'ready'}
-				<Button variant="tinted" onclick={() => updater.install()}>{#snippet icon()}<Sparkles size={16} />{/snippet}{t('update.install')} {updater.version ?? ''}</Button>
+				<Button variant="tinted" onclick={() => updater.install()}>
+					{#snippet icon()}<Sparkles size={16} />{/snippet}{t('update.install')}
+					{updater.version ?? ''}
+				</Button>
 			{/if}
-			{#if can.serviceWorker}<Button size="sm" variant="ghost" onclick={forceRefresh}>{t('settings.forceRefresh')}</Button>{/if}
+			{#if can.serviceWorker}<Button size="sm" variant="ghost" onclick={forceRefresh}>
+					{t('settings.forceRefresh')}
+				</Button>{/if}
 		</div>
 	</Card>
 	{#if history.data?.length}
@@ -50,7 +66,13 @@
 			{#each history.data as r (r.version)}
 				<Card>
 					<div class="stack">
-						<div class="row"><strong class="num">{r.version}</strong><span class="spacer"></span><span class="footnote muted">{fmtDate(r.published_at)}</span></div>
+						<div class="row">
+							<strong class="num">{r.version}</strong><span class="spacer"></span><span
+								class="footnote muted"
+							>
+								{fmtDate(r.published_at)}
+							</span>
+						</div>
 						{#if r.notes}<p class="notes">{r.notes}</p>{/if}
 					</div>
 				</Card>

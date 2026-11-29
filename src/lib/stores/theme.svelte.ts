@@ -23,7 +23,9 @@ class Theme {
 	private apply() {
 		this.resolved = this.pref === 'system' ? (this.media?.matches ? 'dark' : 'light') : this.pref;
 		document.documentElement.dataset.theme = this.resolved;
-		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', this.resolved === 'dark' ? '#0c0c0b' : '#fafaf9');
+		document
+			.querySelector('meta[name="theme-color"]')
+			?.setAttribute('content', this.resolved === 'dark' ? '#0c0c0b' : '#fafaf9');
 	}
 }
 

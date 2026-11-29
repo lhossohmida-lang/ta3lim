@@ -15,7 +15,10 @@
 		busy = true;
 		try {
 			const b = await backend();
-			await b.auth.resetPassword(email.trim(), `${PUBLIC_APP_URL || location.origin}/reset-password`);
+			await b.auth.resetPassword(
+				email.trim(),
+				`${PUBLIC_APP_URL || location.origin}/reset-password`
+			);
 		} catch {
 			/* never reveal whether the e-mail exists */
 		} finally {
@@ -31,8 +34,18 @@
 		<Button href="/login" variant="secondary" size="lg" block>{t('auth.login')}</Button>
 	{:else}
 		<form class="stack" onsubmit={submit}>
-			<Input label={t('auth.email')} type="email" inputmode="email" autocomplete="email" ltr bind:value={email} required />
-			<Button type="submit" size="lg" block loading={busy} disabled={!email}>{t('auth.sendReset')}</Button>
+			<Input
+				label={t('auth.email')}
+				type="email"
+				inputmode="email"
+				autocomplete="email"
+				ltr
+				bind:value={email}
+				required
+			/>
+			<Button type="submit" size="lg" block loading={busy} disabled={!email}>
+				{t('auth.sendReset')}
+			</Button>
 		</form>
 	{/if}
 	{#snippet footer()}<a href="/login">{t('common.back')}</a>{/snippet}

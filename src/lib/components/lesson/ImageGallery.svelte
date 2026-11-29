@@ -6,13 +6,22 @@
 
 <div class="gallery">
 	<div class="main" oncontextmenu={(e) => e.preventDefault()} role="presentation">
-		{#if images[current]}<img src={images[current].url} alt={images[current].name} draggable="false" />{/if}
+		{#if images[current]}<img
+				src={images[current].url}
+				alt={images[current].name}
+				draggable="false"
+			/>{/if}
 		<Watermark />
 	</div>
 	{#if images.length > 1}
 		<div class="thumbs">
 			{#each images as img, i (img.url)}
-				<button type="button" class:active={i === current} onclick={() => (current = i)} aria-label={img.name}>
+				<button
+					type="button"
+					class:active={i === current}
+					onclick={() => (current = i)}
+					aria-label={img.name}
+				>
 					<img src={img.url} alt="" draggable="false" />
 				</button>
 			{/each}

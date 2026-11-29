@@ -30,7 +30,9 @@
 	{:else if data.error && !data.data}
 		<ErrorState error={data.error} onretry={data.reload} />
 	{:else if !groups.length}
-		<EmptyState title={t('deadline.none_title')}>{#snippet icon()}<CalendarCheck size={40} />{/snippet}</EmptyState>
+		<EmptyState title={t('deadline.none_title')}>
+			{#snippet icon()}<CalendarCheck size={40} />{/snippet}
+		</EmptyState>
 	{:else}
 		{#each groups as g (g.key)}
 			<section class="stack">
@@ -41,7 +43,9 @@
 							<LessonIcon type={d.type} />
 							<span class="spacer col">
 								<strong>{d.title}</strong>
-								<span class="footnote muted">{d.subject_name} · {fmtDateTime(d.due_at)} ({fmtRelative(d.due_at)})</span>
+								<span class="footnote muted">
+									{d.subject_name} · {fmtDateTime(d.due_at)} ({fmtRelative(d.due_at)})
+								</span>
 							</span>
 							<DeadlineBadge state={d.state} />
 						</a>

@@ -26,7 +26,10 @@
 
 	function point(e: PointerEvent): [number, number] {
 		const r = svg!.getBoundingClientRect();
-		return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))];
+		return [
+			Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+			Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))
+		];
 	}
 
 	function commit(next: Annotation[]) {
@@ -52,7 +55,12 @@
 			return;
 		}
 		svg.setPointerCapture(e.pointerId);
-		drawing = { t: tool, pts: [x, y], color: tool === 'highlight' ? YELLOW : RED, w: tool === 'highlight' ? 0.025 : 0.004 };
+		drawing = {
+			t: tool,
+			pts: [x, y],
+			color: tool === 'highlight' ? YELLOW : RED,
+			w: tool === 'highlight' ? 0.025 : 0.004
+		};
 	}
 
 	function move(e: PointerEvent) {
@@ -82,20 +90,48 @@
 		return best;
 	}
 
-	const path = (pts: number[] = []) => pts.reduce((s, v, i) => s + (i % 2 === 0 ? `${i === 0 ? 'M' : ' L'}${v * 1000}` : `,${v * 1000 * ratio}`), '');
+	const path = (pts: number[] = []) =>
+		pts.reduce(
+			(s, v, i) =>
+				s + (i % 2 === 0 ? `${i === 0 ? 'M' : ' L'}${v * 1000}` : `,${v * 1000 * ratio}`),
+			''
+		);
 </script>
 
 <div class="annotator">
 	{#if editable}
 		<div class="toolbar" role="toolbar">
 			{#each [['pen', Pen], ['highlight', Highlighter], ['text', Type], ['check', Check], ['cross', X], ['erase', Eraser]] as const as [key, Icon] (key)}
-				<button type="button" class:active={tool === key} aria-pressed={tool === key} title={t(`teacher.tools.${key === 'erase' ? 'erase' : key}`)} onclick={() => (tool = key)}><Icon size={18} /></button>
+				<button
+					type="button"
+					class:active={tool === key}
+					aria-pressed={tool === key}
+					title={t(`teacher.tools.${key === 'erase' ? 'erase' : key}`)}
+					onclick={() => (tool = key)}
+				>
+					<Icon size={18} />
+				</button>
 			{/each}
-			<button type="button" title={t('teacher.tools.undo')} onclick={() => commit(annotations.slice(0, -1))} disabled={!annotations.length}><Undo2 size={18} /></button>
+			<button
+				type="button"
+				title={t('teacher.tools.undo')}
+				onclick={() => commit(annotations.slice(0, -1))}
+				disabled={!annotations.length}
+			>
+				<Undo2 size={18} />
+			</button>
 		</div>
 	{/if}
 	<div class="sheet">
-		<img {src} alt="" draggable="false" onload={(e) => { const img = e.currentTarget as HTMLImageElement; ratio = img.naturalHeight / img.naturalWidth || 1.4; }} />
+		<img
+			{src}
+			alt=""
+			draggable="false"
+			onload={(e) => {
+				const img = e.currentTarget as HTMLImageElement;
+				ratio = img.naturalHeight / img.naturalWidth || 1.4;
+			}}
+		/>
 		<svg
 			bind:this={svg}
 			viewBox="0 0 1000 {1000 * ratio}"
@@ -110,13 +146,40 @@
 		>
 			{#each drawing ? [...annotations, drawing] : annotations as a, i (i)}
 				{#if a.t === 'pen' || a.t === 'highlight'}
-					<path d={path(a.pts)} fill="none" stroke={a.color} stroke-width={(a.w ?? 0.004) * 1000} stroke-linecap="round" stroke-linejoin="round" />
+					<path
+						d={path(a.pts)}
+						fill="none"
+						stroke={a.color}
+						stroke-width={(a.w ?? 0.004) * 1000}
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
 				{:else if a.t === 'text'}
-					<text x={(a.x ?? 0) * 1000} y={(a.y ?? 0) * 1000 * ratio} fill={a.color ?? RED} font-size="34" font-weight="700">{a.text}</text>
+					<text
+						x={(a.x ?? 0) * 1000}
+						y={(a.y ?? 0) * 1000 * ratio}
+						fill={a.color ?? RED}
+						font-size="34"
+						font-weight="700"
+					>
+						{a.text}
+					</text>
 				{:else if a.t === 'check'}
-					<path d="M{(a.x ?? 0) * 1000 - 22},{(a.y ?? 0) * 1000 * ratio} l18,20 l34,-42" fill="none" stroke="#1e8a4c" stroke-width="8" stroke-linecap="round" />
+					<path
+						d="M{(a.x ?? 0) * 1000 - 22},{(a.y ?? 0) * 1000 * ratio} l18,20 l34,-42"
+						fill="none"
+						stroke="#1e8a4c"
+						stroke-width="8"
+						stroke-linecap="round"
+					/>
 				{:else if a.t === 'cross'}
-					<path d="M{(a.x ?? 0) * 1000 - 20},{(a.y ?? 0) * 1000 * ratio - 20} l40,40 m0,-40 l-40,40" fill="none" stroke={RED} stroke-width="8" stroke-linecap="round" />
+					<path
+						d="M{(a.x ?? 0) * 1000 - 20},{(a.y ?? 0) * 1000 * ratio - 20} l40,40 m0,-40 l-40,40"
+						fill="none"
+						stroke={RED}
+						stroke-width="8"
+						stroke-linecap="round"
+					/>
 				{/if}
 			{/each}
 		</svg>

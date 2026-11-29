@@ -40,9 +40,12 @@
 		void (async () => {
 			const b = await backend();
 			const next: Record<string, string> = {};
-			for (const p of d.pages) next[p.id] = await b.files.signedUrl('submissions', p.path).catch(() => '');
+			for (const p of d.pages)
+				next[p.id] = await b.files.signedUrl('submissions', p.path).catch(() => '');
 			urls = next;
-			existingVoice = d.submission.voice_note_path ? await b.files.signedUrl('voice-notes', d.submission.voice_note_path).catch(() => null) : null;
+			existingVoice = d.submission.voice_note_path
+				? await b.files.signedUrl('voice-notes', d.submission.voice_note_path).catch(() => null)
+				: null;
 		})();
 	});
 
@@ -55,9 +58,18 @@
 			if (voice) {
 				const b = await backend();
 				voicePath = `${id}/${Date.now()}.${voice.type.includes('mp4') ? 'm4a' : voice.type.includes('ogg') ? 'ogg' : 'webm'}`;
-				await b.files.upload('voice-notes', voicePath, voice, { contentType: voice.type.split(';')[0] });
+				await b.files.upload('voice-notes', voicePath, voice, {
+					contentType: voice.type.split(';')[0]
+				});
 			}
-			await api.grade(id, returnIt ? null : Number(score), note, voicePath, d.pages.map((p) => ({ id: p.id, annotations: marks[p.id] ?? [] })), returnIt);
+			await api.grade(
+				id,
+				returnIt ? null : Number(score),
+				note,
+				voicePath,
+				d.pages.map((p) => ({ id: p.id, annotations: marks[p.id] ?? [] })),
+				returnIt
+			);
 			toasts.success(t('common.saved'));
 			await goto('/teacher/grading');
 		} catch (e) {
@@ -75,7 +87,12 @@
 		<ErrorState error={data.error} onretry={data.reload} />
 	{:else if data.data}
 		{@const d = data.data}
-		<PageHeader title={d.submission.student_name} subtitle={d.lesson.title} back="/teacher/grading" large={false} />
+		<PageHeader
+			title={d.submission.student_name}
+			subtitle={d.lesson.title}
+			back="/teacher/grading"
+			large={false}
+		/>
 		<div class="row wrap">
 			<Badge tone="brand">{t(`exam.${d.submission.status}`)}</Badge>
 			{#if d.submission.is_late}<Badge tone="late">{t('quiz.late')}</Badge>{/if}
@@ -94,11 +111,30 @@
 			<aside>
 				<Card pad="lg">
 					<div class="stack">
-						<Input label="{t('teacher.score')} / {d.lesson.max_score}" type="number" min="0" max={d.lesson.max_score} step="0.25" inputmode="decimal" bind:value={score} ltr />
+						<Input
+							label="{t('teacher.score')} / {d.lesson.max_score}"
+							type="number"
+							min="0"
+							max={d.lesson.max_score}
+							step="0.25"
+							inputmode="decimal"
+							bind:value={score}
+							ltr
+						/>
 						<Textarea label={t('teacher.note')} bind:value={note} rows={4} maxlength={4000} />
 						<VoiceRecorder bind:blob={voice} existingUrl={existingVoice} />
-						<Button size="lg" block loading={busy} disabled={score === '' || Number(score) < 0 || Number(score) > d.lesson.max_score} onclick={() => finish(false)}>{t('teacher.grade')}</Button>
-						<Button variant="secondary" block disabled={busy} onclick={() => finish(true)}>{t('teacher.returnToStudent')}</Button>
+						<Button
+							size="lg"
+							block
+							loading={busy}
+							disabled={score === '' || Number(score) < 0 || Number(score) > d.lesson.max_score}
+							onclick={() => finish(false)}
+						>
+							{t('teacher.grade')}
+						</Button>
+						<Button variant="secondary" block disabled={busy} onclick={() => finish(true)}>
+							{t('teacher.returnToStudent')}
+						</Button>
 					</div>
 				</Card>
 			</aside>

@@ -2,9 +2,24 @@
  * Production driver: Supabase (PostgREST + Auth + Storage + Realtime + Edge Functions).
  * Authorization is enforced by Postgres RLS/RPC — this layer only transports calls.
  */
-import { createClient, type SupabaseClient, type Session as SbSession } from '@supabase/supabase-js';
+import {
+	createClient,
+	type SupabaseClient,
+	type Session as SbSession
+} from '@supabase/supabase-js';
 import * as tus from 'tus-js-client';
-import type { AuthDriver, Backend, DbDriver, FilesDriver, Filter, FunctionsDriver, RealtimeDriver, SelectQuery, Session } from '../types';
+import type {
+	AuthDriver,
+	FilterOp,
+	Backend,
+	DbDriver,
+	FilesDriver,
+	Filter,
+	FunctionsDriver,
+	RealtimeDriver,
+	SelectQuery,
+	Session
+} from '../types';
 import { ApiError, toApiError } from '../types';
 
 function decodeClaims(token: string | undefined): Record<string, unknown> {
@@ -29,16 +44,25 @@ function toSession(s: SbSession | null): Session | null {
 	};
 }
 
-function applyFilters<Q extends { eq: Function; neq: Function; gt: Function; gte: Function; lt: Function; lte: Function; in: Function; is: Function; ilike: Function }>(q: Q, filters: Filter[] = []): Q {
-	let cur = q;
-	for (const f of filters) cur = (cur[f.op] as (c: string, v: unknown) => Q).call(cur, f.column, f.value);
-	return cur;
+type FilterChain = Record<FilterOp, (column: string, value: unknown) => FilterChain>;
+
+/** Applies our driver-neutral filters to a PostgREST query builder (eq, in, is, …). */
+function applyFilters<Q>(q: Q, filters: Filter[] = []): Q {
+	let cur = q as unknown as FilterChain;
+	for (const f of filters) cur = cur[f.op](f.column, f.value);
+	return cur as unknown as Q;
 }
 
 export function createSupabaseBackend(url: string, key: string): Backend {
-	if (!url || !key) throw new Error('PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_PUBLISHABLE_KEY are not configured');
+	if (!url || !key)
+		throw new Error('PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_PUBLISHABLE_KEY are not configured');
 	const sb: SupabaseClient = createClient(url, key, {
-		auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+		auth: {
+			flowType: 'pkce',
+			persistSession: true,
+			autoRefreshToken: true,
+			detectSessionInUrl: false
+		}
 	});
 
 	const check = <T>(res: { data: T; error: unknown }): T => {
@@ -57,17 +81,32 @@ export function createSupabaseBackend(url: string, key: string): Backend {
 		},
 		async signUp(email, password, meta) {
 			const { data, error } = await sb.auth.signUp({ email, password, options: { data: meta } });
-			if (error) throw new ApiError(/registered|exists/i.test(error.message) ? 'EMAIL_TAKEN' : /password/i.test(error.message) ? 'WEAK_PASSWORD' : 'UNKNOWN', error.message);
+			if (error)
+				throw new ApiError(
+					/registered|exists/i.test(error.message)
+						? 'EMAIL_TAKEN'
+						: /password/i.test(error.message)
+							? 'WEAK_PASSWORD'
+							: 'UNKNOWN',
+					error.message
+				);
 			return { needsConfirmation: !data.session };
 		},
 		async signIn(email, password) {
 			const { data, error } = await sb.auth.signInWithPassword({ email, password });
-			if (error) throw new ApiError(/invalid/i.test(error.message) ? 'INVALID_CREDENTIALS' : 'UNKNOWN', error.message);
+			if (error)
+				throw new ApiError(
+					/invalid/i.test(error.message) ? 'INVALID_CREDENTIALS' : 'UNKNOWN',
+					error.message
+				);
 			return toSession(data.session)!;
 		},
 		async signInWithGoogle(redirectTo) {
 			const native = redirectTo.includes('://auth') && !redirectTo.startsWith('http');
-			const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: native } });
+			const { data, error } = await sb.auth.signInWithOAuth({
+				provider: 'google',
+				options: { redirectTo, skipBrowserRedirect: native }
+			});
 			if (error) throw toApiError(error);
 			return { url: data.url };
 		},
@@ -112,12 +151,24 @@ export function createSupabaseBackend(url: string, key: string): Backend {
 			const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
 			const { data: factors } = await sb.auth.mfa.listFactors();
 			const totp = factors?.totp?.find((f) => f.status === 'verified') ?? null;
-			return { enrolled: !!totp, currentLevel: (aal?.currentLevel as 'aal1' | 'aal2') ?? 'aal1', factorId: totp?.id ?? null };
+			return {
+				enrolled: !!totp,
+				currentLevel: (aal?.currentLevel as 'aal1' | 'aal2') ?? 'aal1',
+				factorId: totp?.id ?? null
+			};
 		},
 		async mfaEnroll() {
-			const { data, error } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Ta3lim ${Date.now()}` });
+			const { data, error } = await sb.auth.mfa.enroll({
+				factorType: 'totp',
+				friendlyName: `Ta3lim ${Date.now()}`
+			});
 			if (error) throw toApiError(error);
-			return { factorId: data.id, secret: data.totp.secret, uri: data.totp.uri, qrSvg: data.totp.qr_code };
+			return {
+				factorId: data.id,
+				secret: data.totp.secret,
+				uri: data.totp.uri,
+				qrSvg: data.totp.qr_code
+			};
 		},
 		async mfaVerify(factorId, code) {
 			const { data: ch, error: e1 } = await sb.auth.mfa.challenge({ factorId });
@@ -138,7 +189,8 @@ export function createSupabaseBackend(url: string, key: string): Backend {
 		},
 		async select<T>(table: string, q: SelectQuery = {}) {
 			let query = applyFilters(sb.from(table).select(q.columns ?? '*'), q.filters);
-			for (const o of q.order ?? []) query = query.order(o.column, { ascending: o.ascending !== false });
+			for (const o of q.order ?? [])
+				query = query.order(o.column, { ascending: o.ascending !== false });
 			if (q.limit !== undefined) query = query.range(q.offset ?? 0, (q.offset ?? 0) + q.limit - 1);
 			return check(await query) as T[];
 		},
@@ -163,10 +215,19 @@ export function createSupabaseBackend(url: string, key: string): Backend {
 				const upload = new tus.Upload(file, {
 					endpoint: `${url}/storage/v1/upload/resumable`,
 					retryDelays: [0, 2000, 5000, 10000, 20000, 30000, 60000],
-					headers: { authorization: `Bearer ${token}`, apikey: key, 'x-upsert': opts.upsert ? 'true' : 'false' },
+					headers: {
+						authorization: `Bearer ${token}`,
+						apikey: key,
+						'x-upsert': opts.upsert ? 'true' : 'false'
+					},
 					uploadDataDuringCreation: true,
 					removeFingerprintOnSuccess: true,
-					metadata: { bucketName: bucket, objectName: path, contentType: opts.contentType ?? file.type ?? 'application/octet-stream', cacheControl: '3600' },
+					metadata: {
+						bucketName: bucket,
+						objectName: path,
+						contentType: opts.contentType ?? file.type ?? 'application/octet-stream',
+						cacheControl: '3600'
+					},
 					chunkSize: 6 * 1024 * 1024,
 					onError: (err) => reject(toApiError(err)),
 					onProgress: (sent, total) => opts.onProgress?.(sent, total),
@@ -187,7 +248,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
 			const pub = ['avatars', 'teacher-media', 'releases'];
 			if (pub.includes(bucket)) return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl;
 			const { data, error } = await sb.storage.from(bucket).createSignedUrl(path, expiresIn);
-			if (error) throw new ApiError(/not found/i.test(error.message) ? 'NOT_FOUND' : 'FORBIDDEN', error.message);
+			if (error)
+				throw new ApiError(
+					/not found/i.test(error.message) ? 'NOT_FOUND' : 'FORBIDDEN',
+					error.message
+				);
 			return data.signedUrl;
 		},
 		publicUrl(bucket, path) {
@@ -209,7 +274,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
 		watch(table, filter, cb) {
 			const ch = sb
 				.channel(`w${++channelSeq}-${table}`)
-				.on('postgres_changes', { event: '*', schema: 'public', table, ...(filter ? { filter } : {}) }, () => cb())
+				.on(
+					'postgres_changes',
+					{ event: '*', schema: 'public', table, ...(filter ? { filter } : {}) },
+					() => cb()
+				)
 				.subscribe();
 			return () => void sb.removeChannel(ch);
 		}

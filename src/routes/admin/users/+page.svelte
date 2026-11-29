@@ -25,8 +25,22 @@
 <div class="page">
 	<PageHeader title={t('admin.users')} back="/admin" />
 	<div class="filters">
-		<label class="search"><Search size={18} /><input bind:value={q} placeholder={t('common.search')} aria-label={t('common.search')} /></label>
-		<Select bind:value={role} placeholder={t('common.all')} options={[{ value: 'student', label: 'student' }, { value: 'teacher', label: 'teacher' }, { value: 'admin', label: 'admin' }]} />
+		<label class="search">
+			<Search size={18} /><input
+				bind:value={q}
+				placeholder={t('common.search')}
+				aria-label={t('common.search')}
+			/>
+		</label>
+		<Select
+			bind:value={role}
+			placeholder={t('common.all')}
+			options={[
+				{ value: 'student', label: 'student' },
+				{ value: 'teacher', label: 'teacher' },
+				{ value: 'admin', label: 'admin' }
+			]}
+		/>
 	</div>
 	{#if list.loading && !list.data}
 		<Skeleton h={56} count={8} />
@@ -36,8 +50,15 @@
 		<Card pad="none">
 			{#each list.data as u (u.id)}
 				<a class="row line" href="/admin/users/{u.id}">
-					<span class="spacer col"><strong>{u.full_name || u.email}</strong><span class="footnote muted ltr">{u.email} {u.phone ?? ''}</span></span>
-					<Badge tone={u.role === 'admin' ? 'accent' : u.role === 'teacher' ? 'brand' : 'neutral'}>{u.role}</Badge>
+					<span class="spacer col">
+						<strong>{u.full_name || u.email}</strong><span class="footnote muted ltr">
+							{u.email}
+							{u.phone ?? ''}
+						</span>
+					</span>
+					<Badge tone={u.role === 'admin' ? 'accent' : u.role === 'teacher' ? 'brand' : 'neutral'}>
+						{u.role}
+					</Badge>
 					{#if u.subscribed}<Badge tone="done">{t('sub.active')}</Badge>{/if}
 					{#if u.is_banned}<Badge tone="late">{t('admin.ban')}</Badge>{/if}
 					{#if u.deletion_requested_at}<Badge tone="late">{t('settings.deleteAccount')}</Badge>{/if}

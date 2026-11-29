@@ -34,26 +34,39 @@ export function localAi(question: string, ctx: Ctx): string {
 	if (/متاخر|تاخر|late/i.test(q)) {
 		if (!late.length) return 'لا يوجد تلاميذ متأخرون حالياً في نطاق صلاحياتك.';
 		lines.push(`يوجد ${late.length} حالة تأخر:`);
-		for (const l of late.slice(0, 10)) lines.push(`• ${l.student_name} — «${l.lesson_title}» (${l.subject_name})، متأخر ${l.hours_late} ساعة`);
-		if (late.length > 10) lines.push(`… و${late.length - 10} حالات أخرى (القائمة الكاملة في صفحة «المتأخرون»).`);
+		for (const l of late.slice(0, 10))
+			lines.push(
+				`• ${l.student_name} — «${l.lesson_title}» (${l.subject_name})، متأخر ${l.hours_late} ساعة`
+			);
+		if (late.length > 10)
+			lines.push(`… و${late.length - 10} حالات أخرى (القائمة الكاملة في صفحة «المتأخرون»).`);
 		return lines.join('\n');
 	}
 	if (/تصحيح|امتحان|ورق/i.test(q)) {
-		return `ينتظر ${queue.length} تسليم التصحيح.` + (queue.length ? ' افتح «التصحيح» للبدء بالأقدم.' : '');
+		return (
+			`ينتظر ${queue.length} تسليم التصحيح.` +
+			(queue.length ? ' افتح «التصحيح» للبدء بالأقدم.' : '')
+		);
 	}
 	if (/مشاهد|شاهد|view|فيديو/i.test(q)) {
 		const sorted = [...lessons].sort((a, b) => b.watch_seconds - a.watch_seconds);
 		const least = /اقل|ضعيف/.test(q);
 		const list = least ? sorted.filter((l) => l.is_published).reverse() : sorted;
 		lines.push(least ? 'الدروس الأقل مشاهدة:' : 'الدروس الأكثر مشاهدة:');
-		for (const l of list.slice(0, 5)) lines.push(`• «${l.title}» (${l.subject}) — ${mins(l.watch_seconds)} دقيقة مشاهدة، ${l.viewers} مشاهد`);
+		for (const l of list.slice(0, 5))
+			lines.push(
+				`• «${l.title}» (${l.subject}) — ${mins(l.watch_seconds)} دقيقة مشاهدة، ${l.viewers} مشاهد`
+			);
 		return list.length ? lines.join('\n') : 'لا توجد بيانات مشاهدة بعد.';
 	}
 	if (/نتيج|معدل|qcm|اختبار/i.test(q)) {
 		const quizzes = lessons.filter((l) => l.quiz_avg_pct !== null);
 		if (!quizzes.length) return 'لا توجد محاولات اختبارات محتسبة بعد.';
 		lines.push('متوسط النتائج في الاختبارات:');
-		for (const l of quizzes.sort((a, b) => (a.quiz_avg_pct ?? 0) - (b.quiz_avg_pct ?? 0)).slice(0, 6)) lines.push(`• «${l.title}»: ${l.quiz_avg_pct}%`);
+		for (const l of quizzes
+			.sort((a, b) => (a.quiz_avg_pct ?? 0) - (b.quiz_avg_pct ?? 0))
+			.slice(0, 6))
+			lines.push(`• «${l.title}»: ${l.quiz_avg_pct}%`);
 		return lines.join('\n');
 	}
 	if (platform && /دخل|مال|اشتراك|دفع|revenue/i.test(q)) {
@@ -70,7 +83,10 @@ export function localAi(question: string, ctx: Ctx): string {
 	lines.push(`• إجمالي وقت المشاهدة: ${mins(totalWatch)} دقيقة`);
 	lines.push(`• حالات التأخر: ${late.length}`);
 	lines.push(`• تسليمات تنتظر التصحيح: ${queue.length}`);
-	if (platform) lines.push(`• الاشتراكات النشطة: ${platform.subscriptions?.active ?? 0}، الدفعات المعلقة: ${platform.payments?.pending ?? 0}`);
+	if (platform)
+		lines.push(
+			`• الاشتراكات النشطة: ${platform.subscriptions?.active ?? 0}، الدفعات المعلقة: ${platform.payments?.pending ?? 0}`
+		);
 	lines.push('اسألني مثلاً عن «المتأخرين» أو «أكثر الدروس مشاهدة» أو «نتائج الاختبارات».');
 	return lines.join('\n');
 }

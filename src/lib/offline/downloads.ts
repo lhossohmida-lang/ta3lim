@@ -31,10 +31,18 @@ export async function rememberServerNow(iso: string | null | undefined) {
 }
 
 export function isDownloadable(page: LessonPage): boolean {
-	return page.access && page.lesson.downloadable && page.assets.length > 0 && page.assets.every((a) => !/\.m3u8$/i.test(a.path));
+	return (
+		page.access &&
+		page.lesson.downloadable &&
+		page.assets.length > 0 &&
+		page.assets.every((a) => !/\.m3u8$/i.test(a.path))
+	);
 }
 
-async function fetchWithProgress(url: string, onProgress: (loaded: number, total: number) => void): Promise<ArrayBuffer> {
+async function fetchWithProgress(
+	url: string,
+	onProgress: (loaded: number, total: number) => void
+): Promise<ArrayBuffer> {
 	const res = await fetch(url);
 	if (!res.ok || !res.body) throw new ApiError('NETWORK', `download failed: ${res.status}`);
 	const total = Number(res.headers.get('content-length')) || 0;
@@ -57,22 +65,35 @@ async function fetchWithProgress(url: string, onProgress: (loaded: number, total
 	return out.buffer;
 }
 
-export async function downloadLesson(page: LessonPage, onProgress: (pct: number) => void): Promise<DownloadRecord> {
+export async function downloadLesson(
+	page: LessonPage,
+	onProgress: (pct: number) => void
+): Promise<DownloadRecord> {
 	if (!isDownloadable(page)) throw new ApiError('NOT_DOWNLOADABLE');
 	const license = await api.issueLicense(page.lesson.id, deviceId());
 	const b = await backend();
 	const key = await deviceKey();
-	const totalBytes = page.assets.reduce((s, a) => s + (Number(a.size_bytes) || 0), 0) || page.assets.length;
+	const totalBytes =
+		page.assets.reduce((s, a) => s + (Number(a.size_bytes) || 0), 0) || page.assets.length;
 	let done = 0;
 	const assets: DownloadRecord['assets'] = [];
 	for (const a of page.assets) {
 		const url = await b.files.signedUrl('lesson-content', a.path, 3600);
-		const buf = await fetchWithProgress(url, (loaded) => onProgress(Math.min(99, ((done + loaded) / totalBytes) * 100)));
+		const buf = await fetchWithProgress(url, (loaded) =>
+			onProgress(Math.min(99, ((done + loaded) / totalBytes) * 100))
+		);
 		const enc = await encrypt(key, buf);
 		const blobKey = `${page.lesson.id}/${a.id}`;
 		await offlineDb.blobs.put({ key: blobKey, iv: enc.iv, data: enc.data, mime: a.mime });
 		done += Number(a.size_bytes) || buf.byteLength;
-		assets.push({ id: a.id, kind: a.kind, name: a.file_name, mime: a.mime, size: buf.byteLength, blobKey });
+		assets.push({
+			id: a.id,
+			kind: a.kind,
+			name: a.file_name,
+			mime: a.mime,
+			size: buf.byteLength,
+			blobKey
+		});
 	}
 	const record: DownloadRecord = {
 		lessonId: page.lesson.id,
@@ -104,7 +125,8 @@ export async function listDownloads(): Promise<(DownloadRecord & { valid: boolea
 export async function openAsset(lessonId: string, assetId: string): Promise<string> {
 	const rec = await offlineDb.downloads.get(lessonId);
 	if (!rec) throw new ApiError('NOT_FOUND');
-	if (!licenseValid(rec.licenseExpiresAt, Date.now(), await lastServerNow())) throw new ApiError('LICENSE_EXPIRED');
+	if (!licenseValid(rec.licenseExpiresAt, Date.now(), await lastServerNow()))
+		throw new ApiError('LICENSE_EXPIRED');
 	const asset = rec.assets.find((a) => a.id === assetId);
 	if (!asset) throw new ApiError('NOT_FOUND');
 	const blob = await offlineDb.blobs.get(asset.blobKey);

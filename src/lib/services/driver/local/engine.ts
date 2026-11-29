@@ -44,8 +44,14 @@ async function open(): Promise<PGlite> {
 			[types.INT8]: (v: string) => Number(v)
 		}
 	});
-	await pg.exec(`create schema if not exists local_meta; create table if not exists local_meta.migrations (name text primary key, applied_at timestamptz default now());`);
-	const done = new Set((await pg.query<{ name: string }>(`select name from local_meta.migrations`)).rows.map((r) => r.name));
+	await pg.exec(
+		`create schema if not exists local_meta; create table if not exists local_meta.migrations (name text primary key, applied_at timestamptz default now());`
+	);
+	const done = new Set(
+		(await pg.query<{ name: string }>(`select name from local_meta.migrations`)).rows.map(
+			(r) => r.name
+		)
+	);
 	// each step is atomic: a failure leaves the database exactly as before that step
 	const step = async (name: string, sql: string) => {
 		await pg.transaction(async (tx) => {
@@ -75,14 +81,18 @@ export async function asCaller<T>(claims: Claims, fn: (tx: Transaction) => Promi
 	const pg = await engine();
 	return pg.transaction(async (tx) => {
 		await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
-		if (claims.role === 'service_role') await tx.query(`select set_config('app.internal', 'on', true)`);
+		if (claims.role === 'service_role')
+			await tx.query(`select set_config('app.internal', 'on', true)`);
 		await tx.exec(`set local role ${claims.role}`);
 		return fn(tx);
 	});
 }
 
 /** Superuser access (local auth emulation only). */
-export async function raw<T = Record<string, unknown>>(sql: string, params: unknown[] = []): Promise<T[]> {
+export async function raw<T = Record<string, unknown>>(
+	sql: string,
+	params: unknown[] = []
+): Promise<T[]> {
 	const pg = await engine();
 	return (await pg.query<T>(sql, params)).rows;
 }

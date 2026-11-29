@@ -1,9 +1,20 @@
 <script lang="ts">
-	let { value = 0, label, tone = 'brand' }: { value?: number; label?: string; tone?: 'brand' | 'success' | 'danger' } = $props();
+	let {
+		value = 0,
+		label,
+		tone = 'brand'
+	}: { value?: number; label?: string; tone?: 'brand' | 'success' | 'danger' } = $props();
 	const pct = $derived(Math.max(0, Math.min(100, Number(value) || 0)));
 </script>
 
-<div class="bar" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+<div
+	class="bar"
+	role="progressbar"
+	aria-valuenow={Math.round(pct)}
+	aria-valuemin={0}
+	aria-valuemax={100}
+	aria-label={label}
+>
 	<span class={tone} style:inline-size="{pct}%"></span>
 </div>
 

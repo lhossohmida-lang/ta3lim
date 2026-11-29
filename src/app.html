@@ -1,8 +1,36 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="theme-color" content="#fafaf9" />
+		<meta name="color-scheme" content="light dark" />
+		<meta
+			name="description"
+			content="تعلّم — دروس، اختبارات، بث مباشر وأساتذة يرافقونك حتى البكالوريا"
+		/>
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+		<meta name="apple-mobile-web-app-title" content="تعلّم" />
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+		<script>
+			// apply theme + direction before first paint (no flash)
+			try {
+				var t = localStorage.getItem('ta3lim.theme');
+				var dark =
+					t === 'dark' ||
+					((!t || t === 'system') && matchMedia('(prefers-color-scheme: dark)').matches);
+				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+				if (localStorage.getItem('ta3lim.locale') === 'fr') {
+					document.documentElement.lang = 'fr';
+					document.documentElement.dir = 'ltr';
+				}
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body>

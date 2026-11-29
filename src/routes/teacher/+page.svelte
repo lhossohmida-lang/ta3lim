@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { ClipboardCheck, Radio, ChartColumn, Bot, Trash2, CircleAlert, UserRound, CalendarPlus } from '@lucide/svelte';
+	import {
+		ClipboardCheck,
+		Radio,
+		ChartColumn,
+		Bot,
+		Trash2,
+		CircleAlert,
+		UserRound,
+		CalendarPlus
+	} from '@lucide/svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Badge from '#lib/components/ui/Badge.svelte';
@@ -25,10 +34,28 @@
 	{:else if dash.data}
 		{@const d = dash.data}
 		<div class="grid" style:--min="160px">
-			<StatTile label={t('teacher.queue')} value={d.pending_grading} tone={d.pending_grading ? 'warning' : 'default'} href="/teacher/grading">{#snippet icon()}<ClipboardCheck size={16} />{/snippet}</StatTile>
-			<StatTile label={t('teacher.late')} value={d.late_count} tone={d.late_count ? 'danger' : 'default'} href="/teacher/late">{#snippet icon()}<CircleAlert size={16} />{/snippet}</StatTile>
-			<StatTile label={t('live.upcoming')} value={d.upcoming_lives.length} href="/teacher/live">{#snippet icon()}<Radio size={16} />{/snippet}</StatTile>
-			<StatTile label={t('teacher.trash')} value={d.trash.length} href="/teacher/trash">{#snippet icon()}<Trash2 size={16} />{/snippet}</StatTile>
+			<StatTile
+				label={t('teacher.queue')}
+				value={d.pending_grading}
+				tone={d.pending_grading ? 'warning' : 'default'}
+				href="/teacher/grading"
+			>
+				{#snippet icon()}<ClipboardCheck size={16} />{/snippet}
+			</StatTile>
+			<StatTile
+				label={t('teacher.late')}
+				value={d.late_count}
+				tone={d.late_count ? 'danger' : 'default'}
+				href="/teacher/late"
+			>
+				{#snippet icon()}<CircleAlert size={16} />{/snippet}
+			</StatTile>
+			<StatTile label={t('live.upcoming')} value={d.upcoming_lives.length} href="/teacher/live">
+				{#snippet icon()}<Radio size={16} />{/snippet}
+			</StatTile>
+			<StatTile label={t('teacher.trash')} value={d.trash.length} href="/teacher/trash">
+				{#snippet icon()}<Trash2 size={16} />{/snippet}
+			</StatTile>
 		</div>
 
 		<section class="stack">
@@ -40,9 +67,19 @@
 					{#each d.spaces as s (s.id)}
 						<Card href="/teacher/spaces/{s.id}" pad="lg">
 							<div class="stack">
-								<div class="row"><span class="ic"><SubjectIcon name={s.subject_icon} /></span><strong class="spacer">{s.subject_name}</strong>{#if s.is_hidden}<Badge>{t('common.hidden')}</Badge>{/if}</div>
+								<div class="row">
+									<span class="ic"><SubjectIcon name={s.subject_icon} /></span><strong
+										class="spacer"
+									>
+										{s.subject_name}
+									</strong>{#if s.is_hidden}<Badge>{t('common.hidden')}</Badge>{/if}
+								</div>
 								<span class="footnote muted">{s.title}</span>
-								<span class="footnote muted num">{s.chapters} {t('teacher.chapters')} · {s.lessons} {t('home.lessonsCount')}</span>
+								<span class="footnote muted num">
+									{s.chapters}
+									{t('teacher.chapters')} · {s.lessons}
+									{t('home.lessonsCount')}
+								</span>
 							</div>
 						</Card>
 					{/each}
@@ -57,7 +94,9 @@
 					{#each d.upcoming_lives as l (l.id)}
 						<ListRow href="/live/{l.id}" title={l.title} subtitle={fmtDateTime(l.scheduled_at)}>
 							{#snippet leading()}<Radio size={20} />{/snippet}
-							{#snippet trailing()}{#if l.status === 'live'}<Badge tone="live">{t('live.now')}</Badge>{/if}{/snippet}
+							{#snippet trailing()}{#if l.status === 'live'}<Badge tone="live">
+										{t('live.now')}
+									</Badge>{/if}{/snippet}
 						</ListRow>
 					{/each}
 				</Card>
@@ -65,10 +104,18 @@
 		{/if}
 
 		<Card pad="none">
-			<ListRow href="/teacher/live" title={t('live.schedule')}>{#snippet leading()}<CalendarPlus size={20} />{/snippet}</ListRow>
-			<ListRow href="/teacher/stats" title={t('teacher.stats')}>{#snippet leading()}<ChartColumn size={20} />{/snippet}</ListRow>
-			<ListRow href="/teacher/ai" title={t('ai.title')}>{#snippet leading()}<Bot size={20} />{/snippet}</ListRow>
-			<ListRow href="/teacher/profile" title={t('teacher.editProfile')}>{#snippet leading()}<UserRound size={20} />{/snippet}</ListRow>
+			<ListRow href="/teacher/live" title={t('live.schedule')}>
+				{#snippet leading()}<CalendarPlus size={20} />{/snippet}
+			</ListRow>
+			<ListRow href="/teacher/stats" title={t('teacher.stats')}>
+				{#snippet leading()}<ChartColumn size={20} />{/snippet}
+			</ListRow>
+			<ListRow href="/teacher/ai" title={t('ai.title')}>
+				{#snippet leading()}<Bot size={20} />{/snippet}
+			</ListRow>
+			<ListRow href="/teacher/profile" title={t('teacher.editProfile')}>
+				{#snippet leading()}<UserRound size={20} />{/snippet}
+			</ListRow>
 		</Card>
 	{/if}
 </div>

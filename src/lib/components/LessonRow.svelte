@@ -7,7 +7,11 @@
 	import { t, fmtDuration, fmtDateTime } from '../i18n/index.svelte';
 	import type { LessonCard } from '../services/types';
 
-	let { lesson, locked = false, href }: { lesson: LessonCard; locked?: boolean; href?: string } = $props();
+	let {
+		lesson,
+		locked = false,
+		href
+	}: { lesson: LessonCard; locked?: boolean; href?: string } = $props();
 </script>
 
 <a class="lr" href={href ?? `/lessons/${lesson.id}`}>

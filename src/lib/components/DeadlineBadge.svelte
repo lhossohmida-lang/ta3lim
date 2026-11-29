@@ -4,7 +4,17 @@
 	import type { DeadlineState } from '../services/types';
 	let { state }: { state: DeadlineState } = $props();
 	const tone = $derived(
-		({ late: 'late', soon: 'soon', done: 'done', exempt: 'neutral', closed: 'neutral', open: 'brand', none: 'neutral' } as const)[state] ?? 'neutral'
+		(
+			{
+				late: 'late',
+				soon: 'soon',
+				done: 'done',
+				exempt: 'neutral',
+				closed: 'neutral',
+				open: 'brand',
+				none: 'neutral'
+			} as const
+		)[state] ?? 'neutral'
 	);
 </script>
 

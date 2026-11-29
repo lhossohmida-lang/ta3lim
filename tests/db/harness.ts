@@ -36,7 +36,7 @@ export class TestDb {
 			try {
 				await pg.exec(m.sql);
 			} catch (e) {
-				throw new Error(`migration ${m.name} failed: ${(e as Error).message}`);
+				throw new Error(`migration ${m.name} failed: ${(e as Error).message}`, { cause: e });
 			}
 		}
 		return new TestDb(pg);
@@ -48,30 +48,53 @@ export class TestDb {
 	}
 
 	/** Run inside a transaction as the given user (RLS enforced), like a PostgREST request. */
-	async as<T>(user: TestUser | null, fn: (tx: Transaction) => Promise<T>, opts: { service?: boolean } = {}): Promise<T> {
+	async as<T>(
+		user: TestUser | null,
+		fn: (tx: Transaction) => Promise<T>,
+		opts: { service?: boolean } = {}
+	): Promise<T> {
 		return this.pg.transaction(async (tx) => {
 			const claims = opts.service
 				? { role: 'service_role' }
 				: user
-					? { sub: user.id, role: 'authenticated', session_id: user.session, aal: user.aal, email: user.email }
+					? {
+							sub: user.id,
+							role: 'authenticated',
+							session_id: user.session,
+							aal: user.aal,
+							email: user.email
+						}
 					: { role: 'anon' };
 			await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
-			await tx.exec(`set local role ${opts.service ? 'service_role' : user ? 'authenticated' : 'anon'}`);
+			await tx.exec(
+				`set local role ${opts.service ? 'service_role' : user ? 'authenticated' : 'anon'}`
+			);
 			return fn(tx);
 		});
 	}
 
 	/** Call an RPC returning jsonb as a user. */
-	async rpc<T = unknown>(user: TestUser | null, fn: string, args: Record<string, unknown> = {}): Promise<T> {
+	async rpc<T = unknown>(
+		user: TestUser | null,
+		fn: string,
+		args: Record<string, unknown> = {}
+	): Promise<T> {
 		const keys = Object.keys(args);
 		const call = `select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')}) as r`;
 		return this.as(user, async (tx) => {
-			const res = await tx.query<{ r: T }>(call, keys.map((k) => normalise(args[k])));
+			const res = await tx.query<{ r: T }>(
+				call,
+				keys.map((k) => normalise(args[k]))
+			);
 			return res.rows[0]?.r as T;
 		});
 	}
 
-	async select<T = Record<string, unknown>>(user: TestUser | null, query: string, params: unknown[] = []): Promise<T[]> {
+	async select<T = Record<string, unknown>>(
+		user: TestUser | null,
+		query: string,
+		params: unknown[] = []
+	): Promise<T[]> {
 		return this.as(user, async (tx) => (await tx.query<T>(query, params)).rows);
 	}
 
@@ -88,14 +111,20 @@ export class TestDb {
 			`insert into auth.sessions (user_id) values ($1) returning id`,
 			[id]
 		);
-		if (role !== 'student') await this.sql(`update public.profiles set role = $2 where id = $1`, [id, role]);
+		if (role !== 'student')
+			await this.sql(`update public.profiles set role = $2 where id = $1`, [id, role]);
 		if (role === 'teacher') {
-			await this.sql(`insert into public.teacher_profiles (user_id, display_name) values ($1, $2)`, [
-				id,
-				opts.name ?? 'Teacher'
-			]);
+			await this.sql(
+				`insert into public.teacher_profiles (user_id, display_name) values ($1, $2)`,
+				[id, opts.name ?? 'Teacher']
+			);
 		}
-		const user: TestUser = { id, email, session, aal: opts.aal ?? (role === 'admin' ? 'aal2' : 'aal1') };
+		const user: TestUser = {
+			id,
+			email,
+			session,
+			aal: opts.aal ?? (role === 'admin' ? 'aal2' : 'aal1')
+		};
 		if (opts.registerDevice !== false) {
 			await this.rpc(user, 'register_device', {
 				p_device_id: `device-${session}`,
@@ -133,13 +162,25 @@ export class TestDb {
 	async createLesson(
 		chapterId: string,
 		type: string,
-		fields: { title?: string; due_at?: string | null; published?: boolean; allow_late?: boolean } = {}
+		fields: {
+			title?: string;
+			due_at?: string | null;
+			published?: boolean;
+			allow_late?: boolean;
+		} = {}
 	): Promise<string> {
 		const [row] = await this.sql<{ id: string }>(
 			`insert into public.lessons (chapter_id, space_id, subject_id, type, title, is_published, due_at, allow_late)
 			 select $1, c.space_id, s.subject_id, $2::public.lesson_type, $3, $4, $5::timestamptz, $6
 			 from public.chapters c join public.teacher_spaces s on s.id = c.space_id where c.id = $1 returning id`,
-			[chapterId, type, fields.title ?? `درس ${type}`, fields.published ?? true, fields.due_at ?? null, fields.allow_late ?? true]
+			[
+				chapterId,
+				type,
+				fields.title ?? `درس ${type}`,
+				fields.published ?? true,
+				fields.due_at ?? null,
+				fields.allow_late ?? true
+			]
 		);
 		return row.id;
 	}
@@ -157,7 +198,8 @@ export const json = (value: unknown) => new JsonArg(value);
 
 function normalise(v: unknown): unknown {
 	if (v instanceof JsonArg) return JSON.stringify(v.value);
-	if (v !== null && typeof v === 'object' && !(v instanceof Date) && !Array.isArray(v)) return JSON.stringify(v);
+	if (v !== null && typeof v === 'object' && !(v instanceof Date) && !Array.isArray(v))
+		return JSON.stringify(v);
 	return v;
 }
 

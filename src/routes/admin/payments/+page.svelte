@@ -19,7 +19,9 @@
 	import type { Payment } from '#lib/services/types.ts';
 
 	let status = $state<'pending' | 'approved' | 'rejected' | 'all'>('pending');
-	const list = query(() => api.adminPayments(status === 'all' ? null : status), { watch: [{ table: 'payments' }] });
+	const list = query(() => api.adminPayments(status === 'all' ? null : status), {
+		watch: [{ table: 'payments' }]
+	});
 	$effect(() => {
 		void status;
 		void list.reload();
@@ -53,29 +55,57 @@
 
 <div class="page">
 	<PageHeader title={t('admin.payments')} back="/admin" />
-	<Segmented bind:value={status} options={[{ value: 'pending', label: t('sub.pending') }, { value: 'approved', label: t('sub.approved') }, { value: 'rejected', label: t('sub.rejected') }, { value: 'all', label: t('common.all') }]} />
+	<Segmented
+		bind:value={status}
+		options={[
+			{ value: 'pending', label: t('sub.pending') },
+			{ value: 'approved', label: t('sub.approved') },
+			{ value: 'rejected', label: t('sub.rejected') },
+			{ value: 'all', label: t('common.all') }
+		]}
+	/>
 	{#if list.loading && !list.data}
 		<Skeleton h={72} count={5} r="var(--r-md)" />
 	{:else if list.error}
 		<ErrorState error={list.error} onretry={list.reload} />
 	{:else if !list.data?.length}
-		<EmptyState title={t('common.empty')}>{#snippet icon()}<Receipt size={40} />{/snippet}</EmptyState>
+		<EmptyState title={t('common.empty')}>
+			{#snippet icon()}<Receipt size={40} />{/snippet}
+		</EmptyState>
 	{:else}
 		{#each list.data as p (p.id)}
 			<Card>
 				<div class="row wrap">
 					<div class="spacer col">
 						<strong>{p.user_name || p.payer_name}</strong>
-						<span class="footnote muted ltr">{p.user_phone ?? ''} {p.transaction_ref ? `· ${p.transaction_ref}` : ''}</span>
+						<span class="footnote muted ltr">
+							{p.user_phone ?? ''}
+							{p.transaction_ref ? `· ${p.transaction_ref}` : ''}
+						</span>
 						<span class="footnote faint">{fmtDateTime(p.created_at)}</span>
 						{#if p.reject_reason}<span class="footnote reject">{p.reject_reason}</span>{/if}
 					</div>
 					<strong class="num">{fmtMoney(p.amount_dzd)}</strong>
-					<Badge tone={p.status === 'approved' ? 'done' : p.status === 'rejected' ? 'late' : 'soon'}>{t(`sub.${p.status}`)}</Badge>
+					<Badge
+						tone={p.status === 'approved' ? 'done' : p.status === 'rejected' ? 'late' : 'soon'}
+					>
+						{t(`sub.${p.status}`)}
+					</Badge>
 					{#if p.user_subscribed}<Badge tone="brand">{t('sub.active')}</Badge>{/if}
-					<Button size="sm" variant="secondary" onclick={() => { viewing = p; open = true; }}>{t('admin.viewReceipt')}</Button>
+					<Button
+						size="sm"
+						variant="secondary"
+						onclick={() => {
+							viewing = p;
+							open = true;
+						}}
+					>
+						{t('admin.viewReceipt')}
+					</Button>
 					{#if p.status === 'pending'}
-						<Button size="sm" loading={busy} onclick={() => review(p, true)}>{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}</Button>
+						<Button size="sm" loading={busy} onclick={() => review(p, true)}>
+							{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}
+						</Button>
 					{/if}
 				</div>
 			</Card>
@@ -86,19 +116,33 @@
 <Sheet bind:open title={t('admin.receipt')} wide>
 	{#if viewing}
 		{#if viewing.receipt_path.endsWith('.pdf')}
-			<Button variant="secondary" onclick={() => openPdf(viewing!.receipt_path)}>{t('common.open')} PDF</Button>
+			<Button variant="secondary" onclick={() => openPdf(viewing!.receipt_path)}>
+				{t('common.open')} PDF
+			</Button>
 		{:else}
 			<MediaImage bucket="receipts" path={viewing.receipt_path} class="receipt" />
 		{/if}
-		<p><strong class="num">{fmtMoney(viewing.amount_dzd)}</strong> — {viewing.payer_name} {viewing.transaction_ref ? `· ${viewing.transaction_ref}` : ''}</p>
+		<p>
+			<strong class="num">{fmtMoney(viewing.amount_dzd)}</strong> — {viewing.payer_name}
+			{viewing.transaction_ref ? `· ${viewing.transaction_ref}` : ''}
+		</p>
 		{#if viewing.status === 'pending'}
 			<Textarea label={t('admin.rejectReason')} bind:value={reason} rows={2} />
 		{/if}
 	{/if}
 	{#snippet footer()}
 		{#if viewing?.status === 'pending'}
-			<Button variant="danger" loading={busy} disabled={!reason.trim()} onclick={() => viewing && review(viewing, false)}>{#snippet icon()}<X size={14} />{/snippet}{t('admin.reject')}</Button>
-			<Button loading={busy} onclick={() => viewing && review(viewing, true)}>{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}</Button>
+			<Button
+				variant="danger"
+				loading={busy}
+				disabled={!reason.trim()}
+				onclick={() => viewing && review(viewing, false)}
+			>
+				{#snippet icon()}<X size={14} />{/snippet}{t('admin.reject')}
+			</Button>
+			<Button loading={busy} onclick={() => viewing && review(viewing, true)}>
+				{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}
+			</Button>
 		{/if}
 	{/snippet}
 </Sheet>

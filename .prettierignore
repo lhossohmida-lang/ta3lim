@@ -5,5 +5,13 @@ yarn.lock
 bun.lock
 bun.lockb
 
-# Miscellaneous
+# generated / native / docs
 /static/
+/build/
+/.svelte-kit/
+/android/
+/src-tauri/target/
+/src-tauri/gen/
+/release-out/
+/backups/
+*.md

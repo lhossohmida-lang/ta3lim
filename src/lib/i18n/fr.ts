@@ -1,6 +1,8 @@
 import type { Dict } from './ar';
 
-type Deep<T> = { [K in keyof T]?: T[K] extends string ? string : T[K] extends string[] ? string[] : Deep<T[K]> };
+type Deep<T> = {
+	[K in keyof T]?: T[K] extends string ? string : T[K] extends string[] ? string[] : Deep<T[K]>;
+};
 
 /** French dictionary. Missing keys fall back to Arabic. */
 export const fr: Deep<Dict> = {
