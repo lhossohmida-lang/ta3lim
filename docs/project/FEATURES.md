@@ -2,7 +2,7 @@
 
 الحالات: ⬜ لم يبدأ · 🟨 منفذ، ينقصه تحقق على جهاز حقيقي · ✅ منفذ ومختبر · 🔑 منفذ ويعمل بـ Mock، ينتظر مفتاحاً/حساباً · ⛔ محظور بقيد خارجي (موثق)
 التفاصيل والشروط في `MASTER_PRD.md`. الاختصارات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`, C = `src/lib/components`.
-اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (28) · `tests/e2e/*` (Playwright، 18 سيناريو منها 7 للوصول: 34 تشغيلاً على الحاسوب والهاتف؛ فحص اللمس للهاتف فقط، فحص لوحة المفاتيح للحاسوب فقط).
+اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (28) · `tests/e2e/*` (Playwright، 20 سيناريو: 11 وظيفية + 7 للوصول + 2 للتلفاز؛ 36 تشغيلاً على الحاسوب والهاتف، بعضها لمقاس واحد فقط).
 آخر تحديث: 2026-11-29
 
 ## الأساس
@@ -69,7 +69,7 @@
 | PROT-03..05 | تحميل مشفر + رخصة + قفل | ✅ | `src/lib/offline/downloads.ts`, `crypto.ts`, SQL `issue_offline_license` | `tests/unit/offline.test.ts`, `domain.test.ts` |
 | OFF-01..06 | دون إنترنت + طابور + مزامنة | ✅ | `src/service-worker.ts`, `src/lib/offline/outbox.ts`, `C/ConnectivityBar.svelte` | `offline.test.ts`، e2e (فتح التطبيق دون اتصال) |
 | PLAT-01/02 | Web + PWA | ✅ | `static/manifest.webmanifest`, icons | e2e |
-| PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link) | APK debug مبني ✅؛ تجربة على الجهاز/المحاكي متبقية |
+| PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link)، `src/lib/platform/spatial-nav.ts` | APK debug مبني ✅؛ `tests/e2e/tv.e2e.ts` (واجهة 10 أقدام + D-pad + Enter/Back + المفاتيح في المتصفح) ✅؛ تجربة على الجهاز/المحاكي متبقية |
 | PLAT-05 | Windows | ⛔ | `src-tauri/` | Rust + MSVC غير مثبتين على جهاز التطوير |
 | A11Y-01 | إمكانية الوصول: تباين AA، أسماء العناصر، أهداف لمس 44px، RTL | ✅ | `src/lib/design/tokens.css` (D-035)، `C/ui/{Field,Input,Select,Textarea,ProgressBar,IconButton,Button,Segmented}.svelte`، `.touch` في `src/app.css` (D-036) | `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 AA على ~55 شاشة فاتح/داكن + أهداف اللمس 44px + التركيز المرئي بلوحة المفاتيح)، `tests/unit/tokens.test.ts` |
 | PERF-01 | حزمة الإنتاج: دون PGlite ولا حسابات تجريبية + JS أولي ≤ 250KB gzip | ✅ | `vite.config.ts` (`stubLocalOnly`)، `src/lib/dev/*`، `scripts/check-bundle.mjs`، `src/service-worker.ts` (دون `.woff` القديمة) | `tests/unit/check-bundle.test.ts`، `pnpm check:bundle --production` (195KB، 3.8MB) في CI و`pnpm release` |

@@ -12,6 +12,7 @@
 | قاعدة البيانات / التكامل | Vitest + **PGlite** | `tests/db/` | تطبيق كل migrations على Postgres حقيقي (WASM)، ثم اختبار RLS وRPC لكل دور |
 | الواجهات (E2E) | Playwright + المشغل المحلي على `build/` عبر `scripts/serve-static.mjs` (Chrome المثبت) | `tests/e2e/` | تدفقات كل دور على 390×844 و1366×800، RTL، دون اتصال |
 | الأمان | `tests/db/rls.test.ts` + `tests/db/security.test.ts` | — | استدعاء كل جدول/RPC بدور غير مصرح ⇐ يجب الرفض |
+| التلفاز (D-pad) | Playwright بـ `?tv=1` على 1280×720 | `tests/e2e/tv.e2e.ts` | خط 135%، تركيز تلقائي، الأسهم تنقل تركيزاً ظاهراً بين عناصر حقيقية، Enter يفتح، Back يرجع، المفاتيح قابلة للوصول |
 | الوصول (a11y) | axe-core عبر Playwright (`@axe-core/playwright`) + فحص أهداف اللمس + اختبار تباين الرموز | `tests/e2e/a11y.e2e.ts`, `tests/unit/tokens.test.ts` | WCAG 2.2 A/AA (التباين، الأسماء، الأدوار، حجم الهدف، `lang`/`dir`) لـ ~55 شاشة (كل مسارات التلميذ والأستاذ والمدير والصفحات العامة)، فاتح وداكن، حاسوب وهاتف؛ أهداف لمس ≥ 44px على الهاتف؛ تركيز لوحة المفاتيح مرئي دائماً (Tab عبر الشاشات)؛ كل ألوان النص ≥ 4.5:1 في السمتين. يفشل على المخالفات الجسيمة/الحرجة |
 | دون إنترنت | Playwright `context.setOffline(true)` + `tests/unit/outbox.test.ts` | — | فتح التطبيق، المحتوى المحمل، الطابور، المزامنة |
 | الأداء والحزمة | `pnpm check:bundle --production` بعد بناء الإنتاج (CI + `pnpm release`) + Lighthouse (يدوي) | `scripts/check-bundle.mjs`, `tests/unit/check-bundle.test.ts` | JS أولي ≤ 250KB gzip، لا PGlite ولا حسابات تجريبية في الإنتاج |

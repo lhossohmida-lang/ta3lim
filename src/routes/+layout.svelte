@@ -2,14 +2,14 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { session } from '#lib/stores/session.svelte.ts';
 	import { theme } from '#lib/stores/theme.svelte.ts';
 	import { connectivity } from '#lib/stores/connectivity.svelte.ts';
 	import { apply, t } from '#lib/i18n/index.svelte.ts';
 	import { guard, NEUTRAL_ROUTES, PUBLIC_ROUTES } from '#lib/domain/routing.ts';
 	import { isTv, kind, appVersion } from '#lib/platform/index.ts';
-	import { installSpatialNav } from '#lib/platform/spatial-nav.ts';
+	import { focusScreen, installSpatialNav } from '#lib/platform/spatial-nav.ts';
 	import { api } from '#lib/services/api.ts';
 	import { backend } from '#lib/services/backend.ts';
 	import { startOutbox } from '#lib/offline/outbox.ts';
@@ -29,6 +29,11 @@
 				(r) => path === r || path.startsWith(r + '/')
 			)
 	);
+
+	// Android TV: every new screen gets a focused control for the D-pad
+	afterNavigate(({ type }) => {
+		if (isTv && type !== 'enter') focusScreen();
+	});
 
 	onMount(() => {
 		theme.init();

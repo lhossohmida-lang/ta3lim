@@ -2,14 +2,35 @@
  * D-pad navigation for Android TV (and keyboard users who enable it with ?tv=1).
  * Arrow keys move focus to the nearest focusable element in that direction; Back closes/navigates back.
  */
-const FOCUSABLE =
-	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), video[controls]';
+const FOCUSABLE = [
+	'a[href]',
+	'button:not([disabled])',
+	'input:not([disabled]):not([type="hidden"])',
+	'select:not([disabled])',
+	'textarea:not([disabled])',
+	'[tabindex]',
+	'video[controls]'
+]
+	// tabindex=-1 marks proxies (hidden file inputs opened by a visible button): never a D-pad stop
+	.map((selector) => `${selector}:not([tabindex="-1"])`)
+	.join(', ');
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 
-function visible(el: Element): boolean {
+/** The box the user sees for a control: a visually hidden input (switch, radio) is drawn by its <label>. */
+function box(el: HTMLElement): DOMRect {
 	const r = el.getBoundingClientRect();
-	if (r.width === 0 || r.height === 0) return false;
+	if (el.tagName === 'INPUT' && (r.width < 4 || r.height < 4)) {
+		const label = el.closest('label');
+		if (label) return label.getBoundingClientRect();
+	}
+	return r;
+}
+
+function visible(el: HTMLElement): boolean {
+	const r = box(el);
+	if (r.width < 4 || r.height < 4) return false;
+	if (el.closest('[aria-hidden="true"], [inert]')) return false;
 	const style = getComputedStyle(el);
 	return style.visibility !== 'hidden' && style.display !== 'none';
 }
@@ -17,6 +38,31 @@ function visible(el: Element): boolean {
 function candidates(): HTMLElement[] {
 	const scope = (document.querySelector('dialog[open]') as HTMLElement | null) ?? document.body;
 	return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(visible);
+}
+
+/** Focuses the first control of the screen content (falls back to the whole page). */
+function focusFirst(): boolean {
+	const all = candidates();
+	const first = all.find((el) => el.closest('main')) ?? all[0];
+	if (!first) return false;
+	first.focus({ preventScroll: true });
+	return true;
+}
+
+/**
+ * Gives the new screen a focused control so the remote works at once: after app start (the splash
+ * can last seconds) and after every navigation (SvelteKit moves focus back to <body>). Waits up to
+ * 10 s for the screen's controls to render; never steals focus the user already placed.
+ */
+export function focusScreen(): void {
+	let tries = 0;
+	const tick = () => {
+		const active = document.activeElement;
+		if (active && active !== document.body && document.contains(active)) return;
+		if (focusFirst() || ++tries >= 40) return;
+		setTimeout(tick, 250);
+	};
+	setTimeout(tick, 100);
 }
 
 export function nextInDirection(
@@ -63,6 +109,11 @@ export function installSpatialNav(): () => void {
 			return;
 		}
 		if (!dir) return;
+		// nothing focused yet (e.g. right after a navigation): the first press lands on the content
+		if (!active || active === document.body || !document.contains(active)) {
+			if (focusFirst()) e.preventDefault();
+			return;
+		}
 		// let text inputs and sliders keep their own arrow handling horizontally
 		if (
 			active &&
@@ -73,9 +124,8 @@ export function installSpatialNav(): () => void {
 		if (active?.tagName === 'VIDEO' && (dir === 'left' || dir === 'right')) return;
 		const items = candidates()
 			.filter((el) => el !== active)
-			.map((el) => ({ el, rect: el.getBoundingClientRect() }));
-		const from =
-			active && active !== document.body ? active.getBoundingClientRect() : new DOMRect(0, 0, 0, 0);
+			.map((el) => ({ el, rect: box(el) }));
+		const from = box(active);
 		const next = nextInDirection(from, items, dir);
 		if (next) {
 			e.preventDefault();
@@ -84,9 +134,6 @@ export function installSpatialNav(): () => void {
 		}
 	};
 	window.addEventListener('keydown', onKey);
-	// start with something focused so the remote works immediately
-	setTimeout(() => {
-		if (document.activeElement === document.body) candidates()[0]?.focus();
-	}, 300);
+	focusScreen(); // start with something focused so the remote works immediately
 	return () => window.removeEventListener('keydown', onKey);
 }
