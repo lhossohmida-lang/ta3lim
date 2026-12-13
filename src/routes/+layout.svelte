@@ -12,7 +12,6 @@
 	import { focusScreen, installSpatialNav } from '#lib/platform/spatial-nav.ts';
 	import { api } from '#lib/services/api.ts';
 	import { backend } from '#lib/services/backend.ts';
-	import { startOutbox } from '#lib/offline/outbox.ts';
 	import { startPlatformServices } from '#lib/platform/services.ts';
 	import AppShell from '#lib/components/AppShell.svelte';
 	import Toaster from '#lib/components/ui/Toaster.svelte';
@@ -42,7 +41,13 @@
 		if (isTv) document.documentElement.dataset.tv = '';
 		const stopNav = isTv ? installSpatialNav() : undefined;
 		void session.start();
-		const stopOutbox = startOutbox();
+		// The outbox (IndexedDB via Dexie, ~30 KB gzip) loads after first paint: no screen needs it to
+		// render, and pages that queue work import it themselves.
+		let stopOutbox: (() => void) | undefined;
+		let mounted = true;
+		void import('#lib/offline/outbox.ts').then(({ startOutbox }) => {
+			if (mounted) stopOutbox = startOutbox();
+		});
 		void startPlatformServices();
 
 		const report = (message: string) => {
@@ -55,7 +60,8 @@
 		window.addEventListener('unhandledrejection', onRejection);
 		return () => {
 			stopNav?.();
-			stopOutbox();
+			mounted = false;
+			stopOutbox?.();
 			window.removeEventListener('error', onError);
 			window.removeEventListener('unhandledrejection', onRejection);
 		};
