@@ -80,7 +80,7 @@
 	}
 </script>
 
-<div class="page">
+<div class="page teacher-review-page">
 	{#if data.loading && !data.data}
 		<Skeleton h={500} r="var(--r-md)" />
 	{:else if data.error}
@@ -143,18 +143,29 @@
 </div>
 
 <style>
+	.page.teacher-review-page {
+		max-inline-size: 1440px;
+	}
 	.layout {
 		display: grid;
 		gap: var(--s-4);
 	}
 	@media (min-width: 1024px) {
 		.layout {
-			grid-template-columns: 1fr 320px;
+			grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
 			align-items: start;
 		}
 		aside {
 			position: sticky;
 			inset-block-start: 80px;
+		}
+	}
+	@media (max-width: 640px) {
+		.page.teacher-review-page :global(.page-header) {
+			align-items: flex-start;
+		}
+		.layout aside :global(.card) {
+			padding: var(--s-4);
 		}
 	}
 </style>

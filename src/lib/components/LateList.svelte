@@ -34,7 +34,7 @@
 		{#snippet icon()}<CircleCheck size={40} />{/snippet}
 	</EmptyState>
 {:else}
-	<Card pad="none">
+	<Card pad="none" class="late-list">
 		{#each late.data as l (l.user_id + l.lesson_id)}
 			<div class="row line">
 				<LessonIcon type={l.lesson_type} />
@@ -55,9 +55,18 @@
 {/if}
 
 <style>
+	:global(.late-list) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+	}
 	.line {
+		min-block-size: 80px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+		transition: background var(--d-fast) var(--ease);
+	}
+	.line:hover {
+		background: var(--c-surface-2);
 	}
 	.line:last-child {
 		border-block-end: 0;
@@ -68,5 +77,14 @@
 	}
 	.late {
 		color: var(--c-danger);
+	}
+	@media (max-width: 600px) {
+		.line {
+			flex-wrap: wrap;
+			row-gap: var(--s-2);
+		}
+		.line > .spacer {
+			flex-basis: calc(100% - 48px);
+		}
 	}
 </style>

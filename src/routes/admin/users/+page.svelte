@@ -6,6 +6,7 @@
 	import Select from '#lib/components/ui/Select.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import { t, fmtDate } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -14,6 +15,12 @@
 	let role = $state('');
 	const list = query(() => api.adminUsers(q.trim() || null, role || null));
 	let timer: ReturnType<typeof setTimeout>;
+	const roleLabel = (value: string) =>
+		value === 'teacher'
+			? t('admin.roleTeacher')
+			: value === 'admin'
+				? t('admin.roleAdmin')
+				: t('admin.roleStudent');
 	$effect(() => {
 		void role;
 		void q;
@@ -22,7 +29,7 @@
 	});
 </script>
 
-<div class="page">
+<div class="page admin-users-page">
 	<PageHeader title={t('admin.users')} back="/admin" />
 	<div class="filters">
 		<label class="search">
@@ -38,20 +45,22 @@
 			hideLabel
 			placeholder={t('common.all')}
 			options={[
-				{ value: 'student', label: 'student' },
-				{ value: 'teacher', label: 'teacher' },
-				{ value: 'admin', label: 'admin' }
+				{ value: 'student', label: t('admin.roleStudent') },
+				{ value: 'teacher', label: t('admin.roleTeacher') },
+				{ value: 'admin', label: t('admin.roleAdmin') }
 			]}
 		/>
 	</div>
 	{#if list.loading && !list.data}
 		<Skeleton h={56} count={8} />
+	{:else if list.error && !list.data}
+		<ErrorState error={list.error} onretry={list.reload} />
 	{:else if !list.data?.length}
 		<EmptyState title={t('common.empty')} />
 	{:else}
-		<Card pad="none">
+		<Card pad="none" class="admin-users-list">
 			{#each list.data as u (u.id)}
-				<a class="row line" href="/admin/users/{u.id}">
+				<a class="row line user-row" href="/admin/users/{u.id}">
 					<span class="spacer col">
 						<strong>{u.full_name || u.email}</strong><span class="footnote muted ltr">
 							{u.email}
@@ -59,7 +68,7 @@
 						</span>
 					</span>
 					<Badge tone={u.role === 'admin' ? 'accent' : u.role === 'teacher' ? 'brand' : 'neutral'}>
-						{u.role}
+						{roleLabel(u.role)}
 					</Badge>
 					{#if u.subscribed}<Badge tone="done">{t('sub.active')}</Badge>{/if}
 					{#if u.is_banned}<Badge tone="late">{t('admin.ban')}</Badge>{/if}
@@ -72,6 +81,13 @@
 </div>
 
 <style>
+	.page.admin-users-page {
+		max-inline-size: 1280px;
+	}
+	:global(.admin-users-list) {
+		border-radius: var(--r-md);
+		overflow: hidden;
+	}
 	.filters {
 		display: grid;
 		grid-template-columns: 1fr minmax(140px, 200px);
@@ -101,9 +117,29 @@
 		outline-offset: 2px;
 	}
 	.line {
+		min-block-size: 76px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
 		color: inherit;
+		transition: background var(--d-fast) var(--ease);
+	}
+	.user-row:hover {
+		background: var(--c-surface-2);
+	}
+	@media (max-width: 680px) {
+		.filters {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.line {
+			flex-wrap: wrap;
+			row-gap: var(--s-2);
+		}
+		.line > .spacer {
+			flex-basis: 100%;
+		}
+		.user-row {
+			align-items: flex-start;
+		}
 	}
 	.line:last-child {
 		border-block-end: 0;

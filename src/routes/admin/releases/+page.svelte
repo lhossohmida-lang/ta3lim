@@ -40,7 +40,11 @@
 							{fmtDateTime(r.published_at)} · {fmtBytes(r.size_bytes)}
 						</span>
 					</span>
-					<Toggle label="" checked={r.is_active} onchange={(v) => toggle(r.id, v)} />
+					<Toggle
+						label="{r.version} · {r.platform} · {r.channel}"
+						checked={r.is_active}
+						onchange={(v) => toggle(r.id, v)}
+					/>
 				</div>
 			{/each}
 		</Card>

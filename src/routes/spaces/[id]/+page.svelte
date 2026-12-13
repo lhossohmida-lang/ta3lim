@@ -28,9 +28,13 @@
 			: ''
 	);
 	const locked = $derived(!!data.data && !data.data.subscribed && !data.data.can_manage);
+	const editorBase = $derived(session.role === 'admin' ? '/admin' : '/teacher');
+	const backPath = $derived(
+		session.role === 'student' ? `/subjects/${data.data?.subject.id ?? ''}` : editorBase
+	);
 </script>
 
-<div class="page">
+<div class="page space-detail-page">
 	{#if data.loading && !data.data}
 		<Skeleton h={160} r="var(--r-lg)" />
 		<Skeleton h={64} count={5} />
@@ -39,18 +43,22 @@
 	{:else if data.data}
 		{@const d = data.data}
 		<PageHeader
-			title={d.teacher.display_name}
+			title={d.space.title || d.teacher.display_name}
 			subtitle={subjectName}
-			back="/subjects/{d.subject.id}"
+			back={backPath}
 		>
 			{#snippet actions()}
-				{#if d.can_manage}<Button size="sm" variant="secondary" href="/teacher/spaces/{d.space.id}">
+				{#if d.can_manage}<Button
+						size="sm"
+						variant="secondary"
+						href="{editorBase}/spaces/{d.space.id}"
+					>
 						{#snippet icon()}<Settings2 size={16} />{/snippet}{t('common.edit')}
 					</Button>{/if}
 			{/snippet}
 		</PageHeader>
 
-		<Card pad="lg">
+		<Card pad="lg" class="teacher-profile-card">
 			<div class="teacher">
 				<Avatar
 					name={d.teacher.display_name}
@@ -76,7 +84,7 @@
 		</Card>
 
 		{#if d.lives.length}
-			<Card tone="muted">
+			<Card tone="muted" class="space-live-list">
 				{#each d.lives as l (l.id)}
 					<a class="live-row" href="/live/{l.id}">
 						<Radio size={18} />
@@ -104,12 +112,16 @@
 			<EmptyState title={t('common.empty')} />
 		{/if}
 		{#each d.chapters as c (c.id)}
-			<section class="stack">
+			<section class="stack space-chapter">
 				<h2 class="chapter">
 					{c.title}
+					<span class="chapter-count footnote muted">
+						{c.lessons.length}
+						{t('home.lessonsCount')}
+					</span>
 					{#if !c.is_published}<Badge>{t('teacher.draft')}</Badge>{/if}
 				</h2>
-				<Card pad="none">
+				<Card pad="none" class="lesson-list">
 					{#each c.lessons as l (l.id)}
 						<LessonRow lesson={l} {locked} />
 					{:else}
@@ -122,25 +134,71 @@
 </div>
 
 <style>
+	.page.space-detail-page {
+		max-inline-size: 1080px;
+	}
+	:global(.teacher-profile-card) {
+		border-radius: var(--r-lg);
+		background: linear-gradient(
+			118deg,
+			color-mix(in srgb, var(--c-brand-soft) 68%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
 	.teacher {
 		display: flex;
 		gap: var(--s-4);
 		align-items: flex-start;
 	}
+	.teacher .stack {
+		min-inline-size: 0;
+	}
+	:global(.space-live-list) {
+		border-radius: var(--r-lg);
+	}
 	.live-row {
 		display: flex;
 		align-items: center;
 		gap: var(--s-3);
-		padding: var(--s-2) 0;
+		min-block-size: 56px;
+		padding: var(--s-2) var(--s-3);
 		color: inherit;
+		border-block-end: 1px solid var(--c-border);
+	}
+	.live-row:last-child {
+		border-block-end: 0;
+	}
+	.live-row:hover {
+		background: color-mix(in srgb, var(--c-brand-soft) 48%, transparent);
+	}
+	.space-chapter {
+		gap: var(--s-3);
 	}
 	.chapter {
 		font: var(--t-title-3);
 		display: flex;
 		align-items: center;
 		gap: var(--s-2);
+		flex-wrap: wrap;
+		padding-inline: var(--s-1);
+	}
+	.chapter-count {
+		margin-inline-start: auto;
+		font-weight: 400;
+	}
+	:global(.lesson-list) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
 	}
 	.empty {
 		padding: var(--s-4);
+	}
+	@media (max-width: 560px) {
+		.teacher {
+			align-items: center;
+		}
+		.chapter-count {
+			margin-inline-start: 0;
+		}
 	}
 </style>

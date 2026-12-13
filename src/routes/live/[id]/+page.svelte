@@ -123,7 +123,7 @@
 	}
 </script>
 
-<div class="page">
+<div class="page live-room-page">
 	{#if live.loading && !live.data}
 		<Skeleton h={360} r="var(--r-md)" />
 	{:else if live.error && !live.data}
@@ -312,9 +312,15 @@
 </div>
 
 <style>
+	.page.live-room-page {
+		max-inline-size: 1480px;
+	}
 	.layout {
 		display: grid;
 		gap: var(--s-4);
+	}
+	.stage {
+		min-inline-size: 0;
 	}
 	@media (min-width: 1024px) {
 		.layout {
@@ -356,6 +362,7 @@
 		border-radius: var(--r-md);
 		background: var(--c-surface);
 		overflow: hidden;
+		box-shadow: var(--shadow-1);
 	}
 	.chat-head {
 		display: flex;
@@ -417,5 +424,21 @@
 		border-radius: var(--r-full);
 		background: var(--c-surface-2);
 		color: var(--c-text);
+	}
+	.send input:focus-visible {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 1px;
+	}
+	@media (max-width: 680px) {
+		.chat {
+			block-size: min(58dvh, 520px);
+			min-block-size: 320px;
+		}
+		.chat-head {
+			padding-inline: var(--s-3);
+		}
+		.msgs {
+			padding-inline: var(--s-3);
+		}
 	}
 </style>

@@ -183,7 +183,7 @@
 	}
 </script>
 
-<div class="page">
+<div class="page lesson-page">
 	{#if data.loading && !data.data}
 		<Skeleton h={48} w="60%" />
 		<Skeleton h={320} r="var(--r-md)" />
@@ -210,7 +210,7 @@
 			{/snippet}
 		</PageHeader>
 
-		<div class="row wrap">
+		<div class="row wrap lesson-meta">
 			<Badge>{t(`lessonType.${d.lesson.type}`)}</Badge>
 			<DeadlineBadge state={d.state} />
 			{#if d.lesson.due_at}<span class="footnote muted">
@@ -427,7 +427,18 @@
 		color: var(--c-text-2);
 	}
 	.desc {
+		padding: var(--s-4) var(--s-5);
+		border: 1px solid var(--c-border);
+		border-radius: var(--r-md);
+		background: color-mix(in srgb, var(--c-surface) 88%, transparent);
 		color: var(--c-text-2);
+	}
+	:global(.lesson-page .player) {
+		border-radius: var(--r-lg);
+		box-shadow: 0 16px 40px rgb(16 24 45 / 0.18);
+	}
+	.lesson-meta {
+		padding: var(--s-2) 0;
 	}
 	.body-text {
 		white-space: pre-wrap;
@@ -449,5 +460,13 @@
 	}
 	.actions {
 		gap: var(--s-2);
+	}
+	@media (max-width: 600px) {
+		.lesson-meta {
+			align-items: flex-start;
+		}
+		.desc {
+			padding: var(--s-3);
+		}
 	}
 </style>

@@ -53,7 +53,7 @@
 	}
 </script>
 
-<div class="page">
+<div class="page admin-payments-page">
 	<PageHeader title={t('admin.payments')} back="/admin" />
 	<Segmented
 		bind:value={status}
@@ -73,43 +73,49 @@
 			{#snippet icon()}<Receipt size={40} />{/snippet}
 		</EmptyState>
 	{:else}
-		{#each list.data as p (p.id)}
-			<Card>
-				<div class="row wrap">
-					<div class="spacer col">
-						<strong>{p.user_name || p.payer_name}</strong>
-						<span class="footnote muted ltr">
-							{p.user_phone ?? ''}
-							{p.transaction_ref ? `· ${p.transaction_ref}` : ''}
-						</span>
-						<span class="footnote faint">{fmtDateTime(p.created_at)}</span>
-						{#if p.reject_reason}<span class="footnote reject">{p.reject_reason}</span>{/if}
+		<div class="payment-grid">
+			{#each list.data as p (p.id)}
+				<Card class="payment-card">
+					<div class="payment-main">
+						<div class="payment-person col">
+							<strong>{p.user_name || p.payer_name}</strong>
+							<span class="footnote muted ltr">
+								{p.user_phone ?? ''}
+								{p.transaction_ref ? `· ${p.transaction_ref}` : ''}
+							</span>
+							<span class="footnote faint">{fmtDateTime(p.created_at)}</span>
+							{#if p.reject_reason}<span class="footnote reject">{p.reject_reason}</span>{/if}
+						</div>
+						<div class="payment-summary">
+							<strong class="num amount">{fmtMoney(p.amount_dzd)}</strong>
+							<Badge
+								tone={p.status === 'approved' ? 'done' : p.status === 'rejected' ? 'late' : 'soon'}
+							>
+								{t(`sub.${p.status}`)}
+							</Badge>
+							{#if p.user_subscribed}<Badge tone="brand">{t('sub.active')}</Badge>{/if}
+						</div>
 					</div>
-					<strong class="num">{fmtMoney(p.amount_dzd)}</strong>
-					<Badge
-						tone={p.status === 'approved' ? 'done' : p.status === 'rejected' ? 'late' : 'soon'}
-					>
-						{t(`sub.${p.status}`)}
-					</Badge>
-					{#if p.user_subscribed}<Badge tone="brand">{t('sub.active')}</Badge>{/if}
-					<Button
-						size="sm"
-						variant="secondary"
-						onclick={() => {
-							viewing = p;
-							open = true;
-						}}
-					>
-						{t('admin.viewReceipt')}
-					</Button>
-					{#if p.status === 'pending'}
-						<Button size="sm" loading={busy} onclick={() => review(p, true)}>
-							{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}
+					<div class="payment-actions">
+						<Button
+							size="sm"
+							variant="secondary"
+							onclick={() => {
+								viewing = p;
+								open = true;
+							}}
+						>
+							{t('admin.viewReceipt')}
 						</Button>
-					{/if}
-				</div>
-			</Card>
-		{/each}
+						{#if p.status === 'pending'}
+							<Button size="sm" loading={busy} onclick={() => review(p, true)}>
+								{#snippet icon()}<Check size={14} />{/snippet}{t('admin.approve')}
+							</Button>
+						{/if}
+					</div>
+				</Card>
+			{/each}
+		</div>
 	{/if}
 </div>
 
@@ -148,6 +154,52 @@
 </Sheet>
 
 <style>
+	.page.admin-payments-page {
+		max-inline-size: 1320px;
+	}
+	.payment-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-items: stretch;
+		gap: var(--s-4);
+	}
+	:global(.payment-card) {
+		height: 100%;
+		border-radius: var(--r-md);
+		box-shadow: var(--shadow-1);
+	}
+	.payment-main {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--s-5);
+	}
+	.payment-person {
+		gap: var(--s-1);
+		min-inline-size: 0;
+	}
+	.payment-person strong {
+		font: var(--t-title-3);
+	}
+	.payment-summary {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
+		gap: var(--s-2);
+	}
+	.amount {
+		font-size: 1.2rem;
+		color: var(--c-brand-strong);
+	}
+	.payment-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--s-2);
+		margin-block-start: var(--s-4);
+		padding-block-start: var(--s-3);
+		border-block-start: 1px solid var(--c-border);
+	}
 	.col {
 		display: flex;
 		flex-direction: column;
@@ -159,5 +211,20 @@
 		max-block-size: 60dvh;
 		margin-inline: auto;
 		border-radius: var(--r-md);
+	}
+	@media (max-width: 680px) {
+		.payment-main {
+			grid-template-columns: minmax(0, 1fr);
+			gap: var(--s-3);
+		}
+		.payment-summary {
+			justify-content: flex-start;
+		}
+		.payment-actions {
+			flex-wrap: wrap;
+		}
+		.payment-actions :global(.btn) {
+			flex: 1;
+		}
 	}
 </style>

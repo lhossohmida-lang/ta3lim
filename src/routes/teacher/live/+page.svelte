@@ -36,9 +36,9 @@
 	});
 </script>
 
-<div class="page narrow">
+<div class="page narrow teacher-live-page">
 	<PageHeader title={t('live.schedule')} back="/teacher" />
-	<Card pad="lg">
+	<Card pad="lg" class="schedule-card">
 		<div class="stack">
 			<Select
 				label={t('teacher.mySpaces')}
@@ -62,7 +62,7 @@
 		</div>
 	</Card>
 	{#if mine.data?.length}
-		<Card pad="none">
+		<Card pad="none" class="scheduled-lives">
 			{#each mine.data as l (l.id)}
 				<ListRow
 					href="/live/{l.id}"
@@ -84,3 +84,21 @@
 		</Card>
 	{/if}
 </div>
+
+<style>
+	.page.teacher-live-page {
+		max-inline-size: 920px;
+	}
+	:global(.schedule-card) {
+		border-radius: var(--r-lg);
+		background: linear-gradient(
+			120deg,
+			color-mix(in srgb, var(--c-brand-soft) 32%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
+	:global(.scheduled-lives) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+	}
+</style>

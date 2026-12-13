@@ -101,6 +101,150 @@
 	--shadow-2: 0 0 0 1px var(--c-border);
 }
 
+/* Student: airy glass surfaces with a blue, violet and mint study palette. */
+:root[data-role='student'] {
+	--c-bg: #f4f6ff;
+	--c-surface: rgb(255 255 255 / 0.82);
+	--c-surface-2: #edf0ff;
+	--c-surface-3: #dfe5ff;
+	--c-border: rgb(120 139 208 / 0.22);
+	--c-text: #1d2542;
+	--c-text-2: #4c5878;
+	--c-text-3: #5d6884;
+	--c-brand: #4356c5;
+	--c-brand-strong: #3445a8;
+	--c-brand-soft: #e7ebff;
+	--c-on-brand: #ffffff;
+	--c-accent: #1a9388;
+	--c-accent-text: #08766e;
+	--c-accent-soft: #def7f1;
+	--c-focus: #495de0;
+	--shadow-1: 0 8px 28px rgb(64 82 157 / 0.08);
+	--shadow-2: 0 16px 44px rgb(64 82 157 / 0.16);
+	--r-md: 18px;
+	--r-lg: 26px;
+}
+
+:root[data-theme='dark'][data-role='student'] {
+	--c-bg: #11172a;
+	--c-surface: rgb(31 40 68 / 0.9);
+	--c-surface-2: #222e50;
+	--c-surface-3: #303e63;
+	--c-border: rgb(166 183 255 / 0.18);
+	--c-text: #f0f2ff;
+	--c-text-2: #bdc7e8;
+	--c-text-3: #a6b2d5;
+	--c-brand: #b2beff;
+	--c-brand-strong: #d0d7ff;
+	--c-brand-soft: #28345d;
+	--c-on-brand: #171c39;
+	--c-accent: #6ed9c8;
+	--c-accent-text: #8be7d7;
+	--c-accent-soft: #153b3a;
+	--c-focus: #91a4ff;
+	--shadow-1: 0 8px 30px rgb(0 0 0 / 0.2);
+	--shadow-2: 0 16px 44px rgb(0 0 0 / 0.3);
+}
+
+/* Teacher: calm teal surfaces and a denser, modular workspace. */
+:root[data-role='teacher'] {
+	--c-bg: #f1f8f7;
+	--c-surface: #ffffff;
+	--c-surface-2: #eaf4f2;
+	--c-surface-3: #d8e9e5;
+	--c-border: #d5e5e1;
+	--c-text: #172b2b;
+	--c-text-2: #465f5b;
+	--c-text-3: #5b716d;
+	--c-brand: #08796d;
+	--c-brand-strong: #075e55;
+	--c-brand-soft: #ddf2ed;
+	--c-on-brand: #ffffff;
+	--c-accent: #20a78f;
+	--c-accent-text: #08766a;
+	--c-accent-soft: #def6ef;
+	--c-focus: #087f73;
+	--shadow-1: 0 4px 18px rgb(24 91 78 / 0.06);
+	--shadow-2: 0 12px 30px rgb(24 91 78 / 0.12);
+	--r-md: 16px;
+	--r-lg: 22px;
+	--sidebar-w: 272px;
+}
+
+:root[data-theme='dark'][data-role='teacher'] {
+	--c-bg: #101d1b;
+	--c-surface: #172825;
+	--c-surface-2: #203531;
+	--c-surface-3: #2c4640;
+	--c-border: #2b4640;
+	--c-text: #edf7f4;
+	--c-text-2: #bdd0ca;
+	--c-text-3: #a6c0b8;
+	--c-brand: #72d4c2;
+	--c-brand-strong: #9de7d9;
+	--c-brand-soft: #173c36;
+	--c-on-brand: #0b211d;
+	--c-accent: #57cbb2;
+	--c-accent-text: #7ce0cb;
+	--c-accent-soft: #153d37;
+	--c-focus: #72d4c2;
+	--shadow-1: 0 4px 18px rgb(0 0 0 / 0.18);
+	--shadow-2: 0 12px 30px rgb(0 0 0 / 0.28);
+}
+
+/* Admin: crisp neutral canvas, navy controls and restrained elevation. */
+:root[data-role='admin'] {
+	--c-bg: #f4f6fa;
+	--c-surface: #ffffff;
+	--c-surface-2: #f1f3f7;
+	--c-surface-3: #e5e9f0;
+	--c-border: #dce1e9;
+	--c-text: #182235;
+	--c-text-2: #4a566b;
+	--c-text-3: #606c7e;
+	--c-brand: #344b77;
+	--c-brand-strong: #24395f;
+	--c-brand-soft: #e8edf6;
+	--c-on-brand: #ffffff;
+	--c-accent: #4a78ad;
+	--c-accent-text: #315c8d;
+	--c-accent-soft: #e7eef8;
+	--c-focus: #426db1;
+	--shadow-1: 0 1px 3px rgb(22 38 66 / 0.06);
+	--shadow-2: 0 8px 24px rgb(22 38 66 / 0.1);
+	--r-md: 10px;
+	--r-lg: 14px;
+	--sidebar-w: 260px;
+}
+
+:root[data-theme='dark'][data-role='admin'] {
+	--c-bg: #111720;
+	--c-surface: #1a2431;
+	--c-surface-2: #222e3d;
+	--c-surface-3: #303e50;
+	--c-border: #334255;
+	--c-text: #f1f4f8;
+	--c-text-2: #c0cad6;
+	--c-text-3: #aab7c6;
+	--c-brand: #a9c3ec;
+	--c-brand-strong: #c5d8f4;
+	--c-brand-soft: #27374e;
+	--c-on-brand: #172130;
+	--c-accent: #9bbfe7;
+	--c-accent-text: #b5d1f1;
+	--c-accent-soft: #27384e;
+	--c-focus: #8ab7ed;
+	--shadow-1: none;
+	--shadow-2: 0 0 0 1px var(--c-border);
+}
+
+@media (max-width: 767px) {
+	:root[data-role='teacher'],
+	:root[data-role='admin'] {
+		--page-pad: 14px;
+	}
+}
+
 @media (min-width: 768px) {
 	:root {
 		--page-pad: var(--s-8);

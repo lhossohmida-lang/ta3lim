@@ -40,7 +40,7 @@
 	});
 </script>
 
-<div class="page">
+<div class="page bank-detail-page">
 	{#if item.loading && !item.data}
 		<Skeleton h={420} r="var(--r-md)" />
 	{:else if item.error || !item.data}
@@ -83,6 +83,16 @@
 </div>
 
 <style>
+	.page.bank-detail-page {
+		max-inline-size: 1120px;
+	}
+	:global(.bank-detail-page .player) {
+		border-radius: var(--r-lg);
+		box-shadow: var(--shadow-2);
+	}
+	:global(.bank-detail-page .pdf) {
+		border-radius: var(--r-lg);
+	}
 	.locked {
 		display: flex;
 		flex-direction: column;

@@ -144,6 +144,9 @@ test('downloads are encrypted, open offline, lock on expiry and renew online', a
 
 	// back online with an active subscription: the expired copy is skipped and the lesson streams
 	await context.setOffline(false);
+	await expect
+		.poll(() => page.evaluate(() => navigator.onLine), { message: 'browser is back online' })
+		.toBe(true);
 	await page.goto(`/lessons/${LESSON}`);
 	await expect
 		.poll(

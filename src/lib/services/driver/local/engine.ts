@@ -67,7 +67,19 @@ async function open(): Promise<PGlite> {
 		.sort((a, b) => a.name.localeCompare(b.name));
 	for (const m of ordered) if (!done.has(m.name)) await step(m.name, m.sql);
 	if (!done.has('seed')) await step('seed', seedSql);
+	await flush(pg); // persist the steps just applied (see flush)
 	return pg;
+}
+
+/**
+ * PGlite 0.6.1 does not write a `transaction()` to IndexedDB at COMMIT: its per-query sync is skipped
+ * while the in-transaction flag is set, and the flag is cleared after COMMIT without syncing. The data
+ * then lives only in memory until a later top-level query, and a reload or app close loses it. A
+ * top-level no-op query runs PGlite's own sync inside its exclusive lock, so it can never overlap
+ * another sync (D-030). DECISIONS D-039.
+ */
+async function flush(pg: PGlite): Promise<void> {
+	await pg.query('select 1');
 }
 
 export function engine(): Promise<PGlite> {
@@ -81,13 +93,22 @@ export function engine(): Promise<PGlite> {
 /** Run inside a transaction impersonating the caller exactly like PostgREST does (RLS applies). */
 export async function asCaller<T>(claims: Claims, fn: (tx: Transaction) => Promise<T>): Promise<T> {
 	const pg = await engine();
-	return pg.transaction(async (tx) => {
+	let wrote = false;
+	const result = await pg.transaction(async (tx) => {
 		await tx.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
 		if (claims.role === 'service_role')
 			await tx.query(`select set_config('app.internal', 'on', true)`);
 		await tx.exec(`set local role ${claims.role}`);
-		return fn(tx);
+		const r = await fn(tx);
+		// a transaction id is only assigned once something was written: reads never pay for a sync
+		if (!tx.closed)
+			wrote =
+				(await tx.query<{ w: boolean }>(`select txid_current_if_assigned() is not null as w`))
+					.rows[0]?.w ?? true;
+		return r;
 	});
+	if (wrote) await flush(pg); // durable before the caller sees success (survives a reload)
+	return result;
 }
 
 /** Superuser access (local auth emulation only). */

@@ -8,6 +8,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
 	testDir: 'tests/e2e',
 	testMatch: '**/*.e2e.ts',
+	// zz-sanity.e2e.ts is a byte-for-byte copy of a11y.e2e.ts; keep the file but run each suite once.
+	testIgnore: '**/zz-sanity.e2e.ts',
 	timeout: 120_000,
 	expect: { timeout: 20_000 },
 	fullyParallel: false,

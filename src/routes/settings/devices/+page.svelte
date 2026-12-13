@@ -6,6 +6,7 @@
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
 	import ErrorState from '#lib/components/ui/ErrorState.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import { t, fmtRelative, fmtDate } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -34,12 +35,16 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow settings-devices-page">
 	<PageHeader title={t('devices.title')} subtitle={t('devices.body')} back="/settings" />
 	{#if devices.loading && !devices.data}
 		<Skeleton h={72} count={3} r="var(--r-md)" />
 	{:else if devices.error}
 		<ErrorState error={devices.error} onretry={devices.reload} />
+	{:else if !devices.data?.length}
+		<EmptyState title={t('common.empty')}>
+			{#snippet icon()}<Globe size={40} />{/snippet}
+		</EmptyState>
 	{:else}
 		{#each devices.data ?? [] as d (d.id)}
 			{@const Icon = icons[d.platform] ?? Globe}
@@ -66,3 +71,21 @@
 		{/each}
 	{/if}
 </div>
+
+<style>
+	.page.settings-devices-page {
+		max-inline-size: 820px;
+	}
+	.page.settings-devices-page :global(.card) {
+		border-radius: var(--r-md);
+	}
+	@media (max-width: 620px) {
+		.page.settings-devices-page .row {
+			align-items: flex-start;
+			flex-wrap: wrap;
+		}
+		.page.settings-devices-page .row .spacer {
+			flex-basis: calc(100% - 44px);
+		}
+	}
+</style>

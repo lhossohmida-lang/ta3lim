@@ -5,6 +5,9 @@
 	import Input from '#lib/components/ui/Input.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import SubjectIcon from '#lib/components/ui/SubjectIcon.svelte';
+	import Skeleton from '#lib/components/ui/Skeleton.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { session } from '#lib/stores/session.svelte.ts';
@@ -82,23 +85,40 @@
 
 	<div class="stack">
 		<h3>{t('onboarding.subjects')}</h3>
-		<div class="chips">
-			{#each visibleSubjects as s (s.id)}
-				<button
-					type="button"
-					class="chip"
-					class:on={chosen.includes(s.id)}
-					aria-pressed={chosen.includes(s.id)}
-					onclick={() => toggle(s.id)}
-				>
-					<SubjectIcon name={s.icon} size={18} />
-					{i18n.locale === 'fr' && s.name_fr ? s.name_fr : s.name_ar}
-				</button>
-			{/each}
-		</div>
+		{#if subjects.loading && !subjects.data}
+			<Skeleton h={48} count={4} r="var(--r-full)" />
+		{:else if subjects.error && !subjects.data}
+			<ErrorState error={subjects.error} onretry={subjects.reload} />
+		{:else if !visibleSubjects.length}
+			<EmptyState title={t('common.empty')} />
+		{:else}
+			<div class="chips">
+				{#each visibleSubjects as s (s.id)}
+					<button
+						type="button"
+						class="chip"
+						class:on={chosen.includes(s.id)}
+						aria-pressed={chosen.includes(s.id)}
+						onclick={() => toggle(s.id)}
+					>
+						<SubjectIcon name={s.icon} size={18} />
+						{i18n.locale === 'fr' && s.name_fr ? s.name_fr : s.name_ar}
+					</button>
+				{/each}
+			</div>
+		{/if}
 	</div>
 
-	<Button size="lg" block loading={busy} onclick={save} disabled={name.trim().length < 2}>
+	<Button
+		size="lg"
+		block
+		loading={busy}
+		onclick={save}
+		disabled={name.trim().length < 2 ||
+			subjects.loading ||
+			!!subjects.error ||
+			!visibleSubjects.length}
+	>
 		{t('onboarding.start')}
 	</Button>
 </AuthLayout>

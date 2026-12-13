@@ -19,7 +19,7 @@
 	});
 </script>
 
-<div class="page narrow">
+<div class="page narrow teacher-grading-page">
 	<PageHeader title={t('teacher.grading')} back="/teacher" />
 	<Segmented
 		bind:value={status}
@@ -39,9 +39,10 @@
 			{#snippet icon()}<ClipboardCheck size={40} />{/snippet}
 		</EmptyState>
 	{:else}
-		<Card pad="none">
+		<Card pad="none" class="grading-queue">
 			{#each q.data as s (s.id)}
-				<a class="row item" href="/teacher/grading/{s.id}">
+				<a class="row item submission-item" href="/teacher/grading/{s.id}">
+					<span class="submission-icon" aria-hidden="true"><ClipboardCheck size={19} /></span>
 					<span class="spacer col">
 						<strong>{s.student_name}</strong>
 						<span class="footnote muted">{s.lesson_title} · {s.subject_name}</span>
@@ -59,10 +60,35 @@
 </div>
 
 <style>
+	.page.teacher-grading-page {
+		max-inline-size: 960px;
+	}
+	.teacher-grading-page > :global(.ph) {
+		margin-block-end: var(--s-1);
+	}
+	:global(.grading-queue) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+	}
 	.item {
-		padding: var(--s-3) var(--s-4);
+		min-block-size: 80px;
+		padding: var(--s-4);
 		border-block-end: 1px solid var(--c-border);
 		color: inherit;
+		transition: background var(--d-fast) var(--ease);
+	}
+	.item:hover {
+		background: color-mix(in srgb, var(--c-brand-soft) 60%, var(--c-surface));
+	}
+	.submission-icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		inline-size: 42px;
+		block-size: 42px;
+		border-radius: 14px;
+		color: var(--c-brand);
+		background: var(--c-brand-soft);
 	}
 	.item:last-child {
 		border-block-end: 0;
@@ -70,5 +96,14 @@
 	.col {
 		display: flex;
 		flex-direction: column;
+	}
+	@media (max-width: 520px) {
+		.submission-item {
+			align-items: flex-start;
+		}
+		.submission-icon {
+			inline-size: 36px;
+			block-size: 36px;
+		}
 	}
 </style>

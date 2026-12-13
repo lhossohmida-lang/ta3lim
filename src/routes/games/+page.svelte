@@ -33,7 +33,7 @@
 	}
 </script>
 
-<div class="page">
+<div class="page games-hub">
 	<PageHeader title={t('games.title')} subtitle={t('games.subtitle')}>
 		{#snippet actions()}<Button size="sm" variant="secondary" href="/games/leaderboard">
 				{#snippet icon()}<Trophy size={16} />{/snippet}{t('games.leaderboard')}
@@ -46,7 +46,7 @@
 		<ErrorState error={me.error} onretry={me.reload} />
 	{:else if me.data}
 		{#if !me.data.profile || editing}
-			<Card pad="lg">
+			<Card pad="lg" class="game-profile-editor">
 				<div class="stack">
 					<h3>{t('games.profile')}</h3>
 					<Input
@@ -76,7 +76,7 @@
 			</Card>
 		{:else}
 			{@const p = me.data.profile}
-			<Card pad="lg">
+			<Card pad="lg" class="game-profile-card">
 				<div class="row">
 					<span class="big-avatar">{AVATARS[p.avatar_key] ?? '🦉'}</span>
 					<div class="spacer">
@@ -115,9 +115,9 @@
 				</Button>
 			{/if}
 
-			<div class="grid" style:--min="160px">
-				{#each GAME_TYPES as g (g)}
-					<Card href="/games/play/{g}" pad="lg">
+			<div class="grid game-grid" style:--min="160px">
+				{#each GAME_TYPES as g, i (g)}
+					<Card href="/games/play/{g}" pad="lg" class="game-tile tone-{i % 5}">
 						<div class="game">
 							<span class="emoji">{GAME_EMOJI[g]}</span>
 							<strong>{t(`games.types.${g}`)}</strong>
@@ -131,6 +131,66 @@
 </div>
 
 <style>
+	.page.games-hub {
+		max-inline-size: 1120px;
+	}
+	:global(.game-profile-editor),
+	:global(.game-profile-card) {
+		border-radius: var(--r-lg);
+		background: linear-gradient(
+			120deg,
+			color-mix(in srgb, #7a6ee3 12%, var(--c-surface)),
+			color-mix(in srgb, #31b5a5 9%, var(--c-surface))
+		);
+	}
+	.game-grid {
+		gap: var(--s-4);
+	}
+	:global(.game-tile) {
+		min-block-size: 174px;
+		border-radius: var(--r-lg);
+		transition:
+			transform var(--d-base) var(--ease),
+			box-shadow var(--d-base) var(--ease);
+	}
+	:global(.game-tile:hover) {
+		transform: translateY(-3px);
+	}
+	:global(.game-tile.tone-0) {
+		background: linear-gradient(
+			150deg,
+			color-mix(in srgb, #7c68e5 17%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
+	:global(.game-tile.tone-1) {
+		background: linear-gradient(
+			150deg,
+			color-mix(in srgb, #2ea99e 14%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
+	:global(.game-tile.tone-2) {
+		background: linear-gradient(
+			150deg,
+			color-mix(in srgb, #efa63d 14%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
+	:global(.game-tile.tone-3) {
+		background: linear-gradient(
+			150deg,
+			color-mix(in srgb, #4889db 14%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
+	:global(.game-tile.tone-4) {
+		background: linear-gradient(
+			150deg,
+			color-mix(in srgb, #e57f9b 12%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
 	.avatars {
 		display: flex;
 		flex-wrap: wrap;
@@ -144,6 +204,17 @@
 		border-radius: 50%;
 		background: var(--c-surface);
 		cursor: pointer;
+		transition:
+			transform var(--d-fast) var(--ease),
+			border-color var(--d-fast),
+			background var(--d-fast);
+	}
+	.avatars button:hover {
+		transform: translateY(-2px);
+	}
+	.avatars button:focus-visible {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	.avatars button.on {
 		border-color: var(--c-brand);
@@ -184,5 +255,14 @@
 	}
 	.brand {
 		color: var(--c-brand);
+	}
+	@media (max-width: 560px) {
+		.game-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		:global(.game-tile) {
+			min-block-size: 148px;
+			padding: var(--s-3);
+		}
 	}
 </style>

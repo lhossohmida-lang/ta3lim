@@ -2,16 +2,16 @@
 
 الحالات: ⬜ لم يبدأ · 🟨 منفذ، ينقصه تحقق على جهاز حقيقي · ✅ منفذ ومختبر · 🔑 منفذ ويعمل بـ Mock، ينتظر مفتاحاً/حساباً · ⛔ محظور بقيد خارجي (موثق)
 التفاصيل والشروط في `MASTER_PRD.md`. الاختصارات: SQL = `supabase/migrations`, S = `src/lib/services`, R = `src/routes`, C = `src/lib/components`.
-اختبارات: `tests/db/*` (PGlite، 46) · `tests/unit/*` (34) · `tests/e2e/*` (Playwright، 22 سيناريو: 13 وظيفية + 7 للوصول + 2 للتلفاز؛ 39 تشغيلاً على الحاسوب والهاتف، بعضها لمقاس واحد فقط).
-آخر تحديث: 2026-11-29
+اختبارات: `tests/db/*` (PGlite، 50) · `tests/unit/*` (34) · `tests/e2e/*` (Playwright؛ نتيجة آخر تشغيل مسجلة في `PROGRESS.md`).
+آخر تحديث: 2026-12-02
 
 ## الأساس
 | ID | الميزة | الحالة | التنفيذ | الاختبارات |
 |----|--------|--------|---------|-----------|
-| FND-01 | SvelteKit 3 SPA + TS strict | ✅ | `vite.config.ts`, `src/app.html`, `src/routes/+layout.*` | `pnpm check`, `pnpm build` |
+| FND-01 | SvelteKit 3 + TS strict؛ SPA fallback مع first paint ثابت للجذر وprerender للترحيب | ✅ | `vite.config.ts`, `src/app.html`, `src/routes/+layout.*`, `R/welcome/+layout.ts`, `C/PublicLanding.svelte` | `pnpm check`, `pnpm build`, `tests/e2e/landing.e2e.ts` |
 | FND-02 | رموز التصميم + مكونات UI | ✅ | `src/lib/design/tokens.css`, `C/ui/*` | e2e، `scripts/lint-rtl.mjs` |
 | FND-03 | i18n عربي/فرنسي + RTL (الفرنسية كاملة) | ✅ | `src/lib/i18n/*` (`fr` من النوع `Dict`)، `src/lib/domain/wilayas.ts` (`WILAYAS_FR`) | `tests/unit/i18n.test.ts` (المفاتيح، القوائم، المتغيرات، لا نص عربي في الفرنسية ولا في المكونات)، e2e «French switches the layout to LTR» و«French covers the signed-in screens» |
-| FND-04 | مشغل محلي PGlite (نفس migrations) | ✅ | `S/driver/local/*`, `supabase/local/bootstrap.sql`, `supabase/seed/dev_seed.sql` | `tests/db/seed.test.ts`، كل e2e |
+| FND-04 | مشغل محلي PGlite (نفس migrations، كل كتابة محفوظة قبل الرد — D-039) | ✅ | `S/driver/local/*`, `supabase/local/bootstrap.sql`, `supabase/seed/dev_seed.sql` | `tests/db/seed.test.ts`، كل e2e |
 | FND-05 | مشغل Supabase | 🟨 | `S/driver/supabase/index.ts` | يتطلب `pnpm db:push` على المشروع |
 | FND-06 | الاختبارات (Vitest + PGlite + Playwright) | ✅ | `vite.config.ts`, `playwright.config.ts`, `tests/` | `pnpm verify`, `pnpm test:e2e` |
 
@@ -21,7 +21,7 @@
 | AUTH-01/02 | تسجيل ودخول | ✅ | SQL `0001`, R `login`, `register` | `identity.test.ts`، e2e |
 | AUTH-03 | Google Sign-In | 🔑 | `C/GoogleButton.svelte`, deep links Android/Windows | يتطلب Google OAuth في Supabase |
 | AUTH-04 | تأكيد الهاتف OTP | 🔑 | R `settings/security` | محلياً الرمز 123456؛ يتطلب مزود SMS |
-| AUTH-05/06/07 | الأجهزة + حد 3 + إخراج جهاز | ✅ | SQL `register_device`, `revoke_device`, R `devices/limit`, `settings/devices` | `identity.test.ts` |
+| AUTH-05/06/07 | الأجهزة + حد 3 + إخراج جهاز | ✅ | SQL `register_device`, `revoke_device`, R `devices/limit`, `settings/devices` | `identity.test.ts`، `tests/e2e/devices.e2e.ts` (الجهاز الرابع ⇐ شاشة الحد ⇐ إخراج جهاز ⇐ الدخول) |
 | AUTH-08 | استعادة الحساب | ✅ | R `recover`, `reset-password` | يدوي (البريد من Supabase) |
 | AUTH-09 | MFA المدير + التدقيق | ✅ | `private.is_admin` (aal2), R `mfa`, `admin/audit` | `identity.test.ts`، e2e (المدير) |
 | AUTH-10 | RLS لكل الجداول | ✅ | SQL `*` | `migrations.test.ts` (RLS + search_path)، كل اختبارات DB |
@@ -33,12 +33,13 @@
 | CAT-02/03/06 | واجهة الأستاذ + إخفاء + بياناته | ✅ | R `admin/teachers`, `teacher/profile`, `spaces/[id]` | `content.test.ts` (الإخفاء) |
 | CAT-04/05 | الفصول والدروس + السحب | ✅ | R `teacher/spaces/[id]`, SQL `reorder_*` | `content.test.ts`، e2e (إضافة فصل ودرس) |
 | CAT-07 | إحصائيات الأستاذ | ✅ | SQL `teacher_stats`, R `teacher/stats` | يدوي |
+| DASH-01/02 | لوحتان منفصلتان للأستاذ والمدير بمؤشرات من قاعدة البيانات | ✅ | SQL `teacher_dashboard` و`admin_dashboard` في `0014_dashboard_metrics.sql`; صفحات `R/teacher`, `R/admin` | `tests/db/dashboard.test.ts` + E2E desktop/mobile للأدوار |
 | LES-01/04 | أنواع الدروس + العارضات | ✅ | `C/lesson/*`, R `lessons/[id]` | e2e (فيديو + علامة مائية) |
 | LES-02/03 | رفع بتقدم + استئناف TUS | 🟨 | `C/teacher/Uploader.svelte`, Supabase driver (tus-js-client) | محلياً محاكاة التقدم؛ الاستئناف الحقيقي على Supabase |
 | LES-05/06/07 | التقدم + الإكمال + الإحصائيات | ✅ | SQL `save_progress` | `content.test.ts` |
 | LES-08 | المحذوفات والاسترجاع | ✅ | R `teacher/trash` | `content.test.ts` |
 | QCM-01..04 | QCM كامل | ✅ | SQL `quiz_*`, R `lessons/[id]/quiz`, `C/teacher/QuizBuilder.svelte` | `content.test.ts`، e2e |
-| EXM-01..05 | امتحان ورقي + تصحيح فوق الصور + صوت | ✅ | SQL `exam_*`, R `lessons/[id]/submit`, `teacher/grading/[id]`, `C/Annotator.svelte`, `C/teacher/VoiceRecorder.svelte` | `content.test.ts` |
+| EXM-01..05 | امتحان ورقي + تصحيح فوق الصور + صوت | ✅ | SQL `exam_*`, R `lessons/[id]/submit`, `teacher/grading/[id]`, `C/Annotator.svelte`, `C/teacher/VoiceRecorder.svelte` | `content.test.ts`، `tests/e2e/exam.e2e.ts` (صور ⇐ رسم + علامة + ملاحظة ⇐ التلميذ يرى التصحيح) |
 | DL-01..07 | الآجال | ✅ | SQL `deadline_state`, `my_deadlines`, `late_students`, R `deadlines` | `content.test.ts`، e2e (البطاقة الحمراء) |
 
 ## الاشتراكات والإدارة
@@ -56,7 +57,7 @@
 | LIVE-01..08 | اللايفات (جدولة، دوائر، دردشة، تثبيت، حذف، كتم، بطيء، إعادة، إحصائيات) | ✅ | SQL `0005`, R `live`, `live/[id]`, `teacher/live` | `interaction.test.ts` |
 | LIVE-04 | بث RTMPS حقيقي | 🔑 | `supabase/functions/live-provider` | مزود mock محلياً؛ يتطلب Cloudflare Stream |
 | CHAT-01..08 | الدردشة | ✅ | SQL `0006`, R `chat`, `chat/[id]`, `admin/chats` | `interaction.test.ts` |
-| GAME-01..08 | الألعاب | ✅ | SQL `0007`, `0008`, R `games/*` | `interaction.test.ts`، e2e (مباراة ضد الشبح) |
+| GAME-01..08 | ألعاب التلميذ + إدارة بنك منفصلة للمدير | ✅ | SQL `0007`, `0008`, `0013`; R `games/*`, `admin/games` | `interaction.test.ts` (طالب/أستاذ/مدير، RPC وRLS)، e2e (مباراة ضد الشبح) |
 | BANK-01..08 | بنك الامتحانات | ✅ | SQL `0009`, R `bank`, `bank/[id]`, `admin/bank` | `content.test.ts` (البحث) |
 | AI-01..04 | المساعد الذكي | 🔑 | `supabase/functions/ai-assistant`, SQL `ai_context`, `C/AiChat.svelte` | مزود محلي من الإحصائيات؛ يتطلب مفتاح OpenRouter |
 | SRCH-01..08 | البحث والتوصيات | ✅ | SQL `search_all`, `recommendations`, R `search` | `content.test.ts` |
@@ -72,7 +73,7 @@
 | PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link)، `src/lib/platform/spatial-nav.ts` | APK debug مبني ✅؛ `tests/e2e/tv.e2e.ts` (واجهة 10 أقدام + D-pad + Enter/Back + المفاتيح في المتصفح) ✅؛ تجربة على الجهاز/المحاكي متبقية |
 | PLAT-05 | Windows | ⛔ | `src-tauri/` | Rust + MSVC غير مثبتين على جهاز التطوير |
 | A11Y-01 | إمكانية الوصول: تباين AA، أسماء العناصر، أهداف لمس 44px، RTL | ✅ | `src/lib/design/tokens.css` (D-035)، `C/ui/{Field,Input,Select,Textarea,ProgressBar,IconButton,Button,Segmented}.svelte`، `.touch` في `src/app.css` (D-036) | `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 AA على ~55 شاشة فاتح/داكن + أهداف اللمس 44px + التركيز المرئي بلوحة المفاتيح)، `tests/unit/tokens.test.ts` |
-| PERF-01 | حزمة الإنتاج: دون PGlite ولا حسابات تجريبية + JS أولي ≤ 250KB gzip | ✅ | `vite.config.ts` (`stubLocalOnly`)، `src/lib/dev/*`، `scripts/check-bundle.mjs`، `src/service-worker.ts` (دون `.woff` القديمة) | `tests/unit/check-bundle.test.ts`، `pnpm check:bundle --production` (195KB، 3.8MB) في CI و`pnpm release` |
+| PERF-01 | حزمة الإنتاج: دون PGlite ولا حسابات تجريبية + JS أولي ≤ 250KB gzip | ✅ | `vite.config.ts` (`stubLocalOnly`)، `src/lib/dev/*`، `scripts/check-bundle.mjs`، `src/service-worker.ts` (دون `.woff` القديمة) | `tests/unit/check-bundle.test.ts`، `pnpm check:bundle --production` (201.2KB، 3.9MB؛ 2026-12-01) في CI و`pnpm release` |
 
 ## التحديثات والنشر
 | ID | الميزة | الحالة | التنفيذ | الاختبارات |

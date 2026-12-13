@@ -109,8 +109,8 @@
 				bind:value={licenseDays}
 				ltr
 			/>
-			<Toggle label="{t('admin.chatFilter')} — links" bind:checked={blockLinks} />
-			<Toggle label="{t('admin.chatFilter')} — phones" bind:checked={blockPhones} />
+			<Toggle label={t('admin.blockLinks')} bind:checked={blockLinks} />
+			<Toggle label={t('admin.blockPhones')} bind:checked={blockPhones} />
 			<Toggle label={t('admin.mfaRequired')} bind:checked={mfa} />
 		</div>
 	</Card>
@@ -119,7 +119,7 @@
 			<h3>{t('admin.examDates')}</h3>
 			<Input label="BAC" type="date" bind:value={bac} ltr />
 			<Input label="BEM" type="date" bind:value={bem} ltr />
-			<Input label="Support" bind:value={support} />
+			<Input label={t('admin.supportContact')} bind:value={support} />
 		</div>
 	</Card>
 	<Button size="lg" loading={save.busy} onclick={() => save.run()}>{t('common.save')}</Button>

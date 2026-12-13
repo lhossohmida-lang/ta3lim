@@ -102,7 +102,7 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow student-exam-submit-page">
 	<PageHeader
 		title={t('exam.submit')}
 		subtitle={t('exam.maxPages')}
@@ -180,6 +180,9 @@
 </div>
 
 <style>
+	.page.student-exam-submit-page {
+		max-inline-size: 960px;
+	}
 	.pages {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -195,10 +198,20 @@
 		object-fit: cover;
 		border-radius: var(--r-sm);
 		inline-size: 100%;
+		background: var(--c-surface-2);
 	}
 	.tools {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+	}
+	@media (max-width: 520px) {
+		.pages {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: var(--s-2);
+		}
+		.tools {
+			gap: 2px;
+		}
 	}
 </style>

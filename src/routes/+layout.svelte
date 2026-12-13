@@ -66,6 +66,11 @@
 		if (target && target !== path) void goto(target, { replace: true });
 	});
 
+	$effect(() => {
+		if (session.role) document.documentElement.dataset.role = session.role;
+		else delete document.documentElement.dataset.role;
+	});
+
 	// unread notifications badge (realtime)
 	$effect(() => {
 		if (session.status !== 'ready') return;

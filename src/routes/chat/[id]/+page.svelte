@@ -162,7 +162,12 @@
 <style>
 	.chat-page {
 		block-size: calc(100dvh - 140px);
+		min-block-size: min(520px, calc(100dvh - 100px));
+		max-inline-size: 1120px;
 		gap: var(--s-3);
+	}
+	:global(.chat-page .card) {
+		border-radius: var(--r-lg);
 	}
 	.notice {
 		display: flex;
@@ -246,5 +251,11 @@
 		border-radius: var(--r-md);
 		background: var(--c-surface-2);
 		color: var(--c-text-2);
+	}
+	@media (max-width: 767px) {
+		.chat-page {
+			block-size: calc(100dvh - var(--tabbar-h) - 76px - env(safe-area-inset-top));
+			min-block-size: 420px;
+		}
 	}
 </style>

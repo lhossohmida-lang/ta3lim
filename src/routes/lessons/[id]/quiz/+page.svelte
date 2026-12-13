@@ -101,7 +101,7 @@
 	const resultFor = (qid: string) => result?.results.find((r) => r.question_id === qid);
 </script>
 
-<div class="page narrow">
+<div class="page narrow student-quiz-page">
 	{#if quiz.loading && !quiz.data}
 		<Skeleton h={40} w="60%" />
 		<Skeleton h={180} count={3} r="var(--r-md)" />
@@ -227,6 +227,16 @@
 		font: var(--t-display);
 		color: var(--c-brand);
 	}
+	.page.student-quiz-page :global(.bar) {
+		position: sticky;
+		inset-block-start: var(--s-2);
+		z-index: 2;
+		padding: var(--s-2) var(--s-3);
+		border: 1px solid var(--c-border);
+		border-radius: var(--r-md);
+		background: color-mix(in srgb, var(--c-surface) 92%, transparent);
+		backdrop-filter: blur(12px);
+	}
 	.q {
 		border: 0;
 		margin: 0;
@@ -268,6 +278,14 @@
 			border-color var(--d-fast),
 			background var(--d-fast);
 	}
+	.opt:hover:not(.chosen, .correct, .wrong) {
+		border-color: var(--c-brand);
+		background: var(--c-brand-soft);
+	}
+	.opt:has(input:focus-visible) {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
+	}
 	.opt input {
 		inline-size: 20px;
 		block-size: 20px;
@@ -297,5 +315,10 @@
 		padding: var(--s-3);
 		border-radius: var(--r-md);
 		background: var(--c-surface-2);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.opt {
+			transition: none;
+		}
 	}
 </style>

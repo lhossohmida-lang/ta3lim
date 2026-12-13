@@ -3,6 +3,8 @@
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
+	import Skeleton from '#lib/components/ui/Skeleton.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import { t, fmtDate } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -36,7 +38,7 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow settings-about-page">
 	<PageHeader title={t('settings.about')} back="/settings" />
 	<Card pad="lg">
 		<div class="stack center">
@@ -60,7 +62,11 @@
 				</Button>{/if}
 		</div>
 	</Card>
-	{#if history.data?.length}
+	{#if history.loading && !history.data}
+		<Skeleton h={92} count={3} r="var(--r-md)" />
+	{:else if history.error && !history.data}
+		<ErrorState error={history.error} onretry={history.reload} />
+	{:else if history.data?.length}
 		<section class="stack">
 			<h3>{t('settings.releaseNotes')}</h3>
 			{#each history.data as r (r.version)}
@@ -82,6 +88,12 @@
 </div>
 
 <style>
+	.page.settings-about-page {
+		max-inline-size: 800px;
+	}
+	.page.settings-about-page :global(.card) {
+		border-radius: var(--r-lg);
+	}
 	.center {
 		align-items: center;
 		text-align: center;
@@ -93,6 +105,7 @@
 		block-size: 64px;
 		border-radius: 20px;
 		background: var(--c-brand);
+		box-shadow: var(--shadow-2);
 		color: var(--c-on-brand);
 		font-size: 2rem;
 		font-weight: 700;

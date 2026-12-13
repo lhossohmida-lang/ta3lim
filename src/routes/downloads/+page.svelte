@@ -6,6 +6,8 @@
 	import Badge from '#lib/components/ui/Badge.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import Skeleton from '#lib/components/ui/Skeleton.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import LessonIcon from '#lib/components/LessonIcon.svelte';
 	import { t, fmtBytes, fmtDate } from '#lib/i18n/index.svelte.ts';
 	import { query, action } from '#lib/stores/query.svelte.ts';
@@ -28,7 +30,7 @@
 	const total = $derived((list.data ?? []).reduce((s, d) => s + d.bytes, 0));
 </script>
 
-<div class="page narrow">
+<div class="page narrow student-downloads-page">
 	<PageHeader title={t('downloads.title')}>
 		{#snippet actions()}
 			<Button
@@ -48,12 +50,16 @@
 			{t('downloads.storageUsed')}: {fmtBytes(total)} / {fmtBytes(storage.data.quota)}
 		</p>
 	{/if}
-	{#if !list.data?.length}
+	{#if list.loading && !list.data}
+		<Skeleton h={76} count={5} r="var(--r-md)" />
+	{:else if list.error && !list.data}
+		<ErrorState error={list.error} onretry={list.reload} />
+	{:else if !list.data?.length}
 		<EmptyState title={t('downloads.title')} body={t('downloads.empty')}>
 			{#snippet icon()}<Download size={40} />{/snippet}
 		</EmptyState>
 	{:else}
-		<Card pad="none">
+		<Card pad="none" class="downloads-list">
 			{#each list.data as d (d.lessonId)}
 				<div class="row line">
 					<LessonIcon type={d.type} />
@@ -82,9 +88,22 @@
 </div>
 
 <style>
+	.page.student-downloads-page {
+		max-inline-size: 900px;
+	}
+	:global(.downloads-list) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+		box-shadow: var(--shadow-1);
+	}
 	.line {
+		min-block-size: 82px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+		transition: background var(--d-fast) var(--ease);
+	}
+	.line:hover {
+		background: var(--c-surface-2);
 	}
 	.line:last-child {
 		border-block-end: 0;
@@ -95,5 +114,11 @@
 		gap: 2px;
 		color: inherit;
 		align-items: flex-start;
+	}
+	@media (max-width: 540px) {
+		.line {
+			align-items: flex-start;
+			padding-inline: var(--s-3);
+		}
 	}
 </style>

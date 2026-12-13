@@ -33,7 +33,7 @@
 	});
 </script>
 
-<div class="page narrow">
+<div class="page narrow student-submission-page">
 	<PageHeader
 		title={data.data?.lesson.title ?? t('exam.submitted')}
 		back="/lessons/{lessonId}"
@@ -83,6 +83,12 @@
 </div>
 
 <style>
+	.page.student-submission-page {
+		max-inline-size: 960px;
+	}
+	.page.student-submission-page :global(.card) {
+		border-radius: var(--r-lg);
+	}
 	.score {
 		font: var(--t-display);
 		color: var(--c-brand);

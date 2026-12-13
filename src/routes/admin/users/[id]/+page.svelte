@@ -19,6 +19,14 @@
 	const u = query(() => api.adminUser(id));
 	let days = $state<number | string>(365);
 	let source = $state<'manual' | 'gift'>('gift');
+	const roleLabel = (value: string) =>
+		value === 'teacher'
+			? t('admin.roleTeacher')
+			: value === 'admin'
+				? t('admin.roleAdmin')
+				: t('admin.roleStudent');
+	const subscriptionSourceLabel = (value: string) =>
+		value === 'gift' ? t('admin.grantGift') : value === 'manual' ? t('admin.grantManual') : value;
 
 	const run = action(async (fn: () => Promise<unknown>) => {
 		await fn();
@@ -42,7 +50,7 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow admin-user-detail-page">
 	{#if u.loading && !u.data}
 		<Skeleton h={200} r="var(--r-md)" />
 	{:else if u.error}
@@ -55,10 +63,10 @@
 			back="/admin/users"
 			large={false}
 		/>
-		<Card pad="lg">
+		<Card pad="lg" class="user-summary-card">
 			<div class="stack">
 				<div class="row wrap">
-					<Badge tone="brand">{p.role}</Badge>
+					<Badge tone="brand">{roleLabel(p.role)}</Badge>
 					{#if u.data.subscribed}<Badge tone="done">{t('sub.active')}</Badge>{/if}
 					{#if p.is_banned}<Badge tone="late">{t('admin.ban')}</Badge>{/if}
 					{#if p.phone}<span class="ltr footnote">
@@ -96,7 +104,7 @@
 			</div>
 		</Card>
 
-		<Card pad="lg">
+		<Card pad="lg" class="user-subscription-card">
 			<div class="stack">
 				<h3>{t('admin.grant')}</h3>
 				<div class="row wrap">
@@ -105,8 +113,8 @@
 						label={t('common.status')}
 						bind:value={source}
 						options={[
-							{ value: 'gift', label: 'gift' },
-							{ value: 'manual', label: 'manual' }
+							{ value: 'gift', label: t('admin.grantGift') },
+							{ value: 'manual', label: t('admin.grantManual') }
 						]}
 					/>
 				</div>
@@ -116,7 +124,7 @@
 				{#each u.data.subscriptions as s (s.id)}
 					<div class="row footnote">
 						<span class="spacer">{fmtDate(s.starts_at)} → {fmtDate(s.ends_at)}</span><Badge>
-							{s.source}
+							{subscriptionSourceLabel(s.source)}
 						</Badge>{#if s.cancelled_at}<Badge tone="late">{t('common.cancel')}</Badge>{/if}
 					</div>
 				{/each}
@@ -179,3 +187,20 @@
 		</Card>
 	{/if}
 </div>
+
+<style>
+	.admin-user-detail-page {
+		max-inline-size: 920px;
+	}
+	:global(.admin-user-detail-page .user-summary-card) {
+		border-inline-start: 4px solid var(--c-brand);
+		background: linear-gradient(
+			108deg,
+			color-mix(in srgb, var(--c-brand-soft) 44%, var(--c-surface)),
+			var(--c-surface) 62%
+		);
+	}
+	:global(.admin-user-detail-page .user-subscription-card) {
+		border-color: color-mix(in srgb, var(--c-accent) 36%, var(--c-border));
+	}
+</style>

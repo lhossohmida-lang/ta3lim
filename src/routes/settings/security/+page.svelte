@@ -68,7 +68,7 @@
 		});
 </script>
 
-<div class="page narrow">
+<div class="page narrow settings-security-page">
 	<PageHeader title={t('settings.security')} back="/settings" />
 
 	<Card pad="lg">
@@ -169,3 +169,20 @@
 		</div>
 	</Card>
 </div>
+
+<style>
+	.page.settings-security-page {
+		max-inline-size: 760px;
+	}
+	.page.settings-security-page :global(.card) {
+		border-radius: var(--r-lg);
+	}
+	@media (max-width: 520px) {
+		.page.settings-security-page :global(.card) {
+			padding: var(--s-4);
+		}
+		.page.settings-security-page .row {
+			flex-wrap: wrap;
+		}
+	}
+</style>

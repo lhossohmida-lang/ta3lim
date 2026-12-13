@@ -37,7 +37,7 @@
 	const examDate = $derived(bank.data?.exam_dates?.[examType] ?? null);
 </script>
 
-<div class="page">
+<div class="page bank-page">
 	<PageHeader title={t('bank.title')} />
 	<Segmented
 		bind:value={examType}
@@ -48,8 +48,8 @@
 	/>
 
 	{#if examDate && daysUntil(examDate) >= 0}
-		<Card tone="brand">
-			<div class="row">
+		<Card tone="brand" class="countdown-card">
+			<div class="row countdown-content">
 				<span class="num big">{daysUntil(examDate)}</span><span>
 					{t('bank.countdown')}
 					{examType} · {fmtDate(examDate)}
@@ -58,7 +58,7 @@
 		</Card>
 	{/if}
 
-	<div class="filters">
+	<div class="filters bank-filters">
 		<Select
 			label={t('bank.subject')}
 			bind:value={subject}
@@ -100,9 +100,9 @@
 				</div>
 			</Card>
 		{/if}
-		<div class="grid" style:--min="280px">
+		<div class="grid exam-grid" style:--min="280px">
 			{#each bank.data.items as e (e.id)}
-				<Card href="/bank/{e.id}">
+				<Card href="/bank/{e.id}" class="exam-card" pad="lg">
 					<div class="stack">
 						<div class="row wrap">
 							<Badge tone="brand">{e.exam_type} {e.year}</Badge>{#if e.stream}<Badge>
@@ -125,6 +125,9 @@
 </div>
 
 <style>
+	.page.bank-page {
+		max-inline-size: 1160px;
+	}
 	.filters {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -133,5 +136,37 @@
 	.big {
 		font: var(--t-title-1);
 		color: var(--c-brand);
+	}
+	:global(.countdown-card) {
+		border-radius: var(--r-lg);
+		background: linear-gradient(
+			112deg,
+			color-mix(in srgb, #5c70dc 14%, var(--c-surface)),
+			color-mix(in srgb, #35b8a5 12%, var(--c-surface))
+		);
+	}
+	.countdown-content {
+		min-block-size: 78px;
+	}
+	.exam-grid {
+		gap: var(--s-4);
+	}
+	:global(.exam-card) {
+		min-block-size: 176px;
+		border-radius: var(--r-lg);
+		transition:
+			transform var(--d-base) var(--ease),
+			box-shadow var(--d-base) var(--ease);
+	}
+	:global(.exam-card:hover) {
+		transform: translateY(-2px);
+	}
+	@media (max-width: 620px) {
+		.bank-filters {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.countdown-content {
+			align-items: flex-start;
+		}
 	}
 </style>

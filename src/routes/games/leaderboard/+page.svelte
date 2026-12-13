@@ -5,6 +5,7 @@
 	import Select from '#lib/components/ui/Select.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import { t, fmtNumber } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -22,7 +23,7 @@
 	const medal = (r: number) => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : String(r));
 </script>
 
-<div class="page narrow">
+<div class="page narrow student-leaderboard-page">
 	<PageHeader title={t('games.leaderboard')} back="/games" />
 	<Segmented
 		bind:value={scope}
@@ -42,10 +43,12 @@
 	{/if}
 	{#if board.loading && !board.data}
 		<Skeleton h={56} count={8} />
+	{:else if board.error && !board.data}
+		<ErrorState error={board.error} onretry={board.reload} />
 	{:else if !board.data?.rows.length}
 		<EmptyState title={t('common.empty')} />
 	{:else}
-		<Card pad="none">
+		<Card pad="none" class="leaderboard-list">
 			{#each board.data.rows as r (r.nickname)}
 				<div class="row line" class:me={r.is_me}>
 					<span class="rank num">{medal(r.rank)}</span>
@@ -60,9 +63,22 @@
 </div>
 
 <style>
+	.page.student-leaderboard-page {
+		max-inline-size: 820px;
+	}
+	:global(.leaderboard-list) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+		box-shadow: var(--shadow-1);
+	}
 	.line {
+		min-block-size: 68px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+		transition: background var(--d-fast) var(--ease);
+	}
+	.line:hover {
+		background: var(--c-surface-2);
 	}
 	.line:last-child {
 		border-block-end: 0;
@@ -77,5 +93,18 @@
 	}
 	.av {
 		font-size: 1.5rem;
+	}
+	@media (max-width: 520px) {
+		.line {
+			flex-wrap: wrap;
+			gap: var(--s-2);
+			padding-inline: var(--s-3);
+		}
+		.line > .spacer {
+			flex: 1 1 calc(100% - 88px);
+		}
+		.line > .num {
+			font: var(--t-footnote);
+		}
 	}
 </style>

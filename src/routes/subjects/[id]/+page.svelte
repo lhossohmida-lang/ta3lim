@@ -24,7 +24,7 @@
 	);
 </script>
 
-<div class="page">
+<div class="page subject-page">
 	<PageHeader title={name || t('nav.subjects')} back="/home" />
 	{#if data.loading && !data.data}
 		<Skeleton h={120} count={3} r="var(--r-md)" />
@@ -34,9 +34,14 @@
 		{#if data.data.spaces.length === 0}
 			<EmptyState title={t('common.empty')} />
 		{/if}
-		<div class="grid" style:--min="280px">
-			{#each data.data.spaces as s (s.id)}
-				<Card href="/spaces/{s.id}" tone={s.overdue ? 'danger' : 'default'} pad="lg">
+		<div class="space-grid">
+			{#each data.data.spaces as s, i (s.id)}
+				<Card
+					href="/spaces/{s.id}"
+					tone={s.overdue ? 'danger' : 'default'}
+					pad="lg"
+					class="space-card tone-{i % 4}"
+				>
 					<div class="teacher">
 						<Avatar name={s.teacher_name} path={s.teacher_photo} size={64} live={s.live_now} />
 						<div class="stack info">
@@ -64,6 +69,46 @@
 </div>
 
 <style>
+	.subject-page {
+		gap: var(--s-8);
+	}
+	.space-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--s-4);
+	}
+	:global(.space-card) {
+		position: relative;
+		min-block-size: 180px;
+		overflow: hidden;
+		border-radius: var(--r-lg);
+		transition:
+			transform var(--d-base) var(--ease),
+			box-shadow var(--d-base) var(--ease);
+	}
+	:global(.space-card:hover) {
+		transform: translateY(-2px);
+	}
+	:global(.space-card::after) {
+		content: '';
+		position: absolute;
+		inset-block-start: -34px;
+		inset-inline-end: -28px;
+		inline-size: 112px;
+		block-size: 112px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--c-brand) 8%, transparent);
+		pointer-events: none;
+	}
+	:global(.space-card.tone-1::after) {
+		background: color-mix(in srgb, #8b71e8 13%, transparent);
+	}
+	:global(.space-card.tone-2::after) {
+		background: color-mix(in srgb, #2bada0 12%, transparent);
+	}
+	:global(.space-card.tone-3::after) {
+		background: color-mix(in srgb, #e2a735 13%, transparent);
+	}
 	.teacher {
 		display: flex;
 		gap: var(--s-4);
@@ -85,5 +130,11 @@
 		padding-block-start: var(--s-3);
 		border-block-start: 1px solid var(--c-border);
 		font: var(--t-callout);
+		font-weight: 600;
+	}
+	@media (max-width: 720px) {
+		.space-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 </style>

@@ -36,7 +36,7 @@
 	);
 </script>
 
-<div class="page">
+<div class="page admin-dashboard">
 	<PageHeader title={t('admin.dashboard')} />
 	{#if dash.loading && !dash.data}
 		<div class="grid" style:--min="170px"><Skeleton h={100} count={8} r="var(--r-md)" /></div>
@@ -44,7 +44,7 @@
 		<ErrorState error={dash.error} onretry={dash.reload} />
 	{:else if dash.data}
 		{@const d = dash.data}
-		<div class="grid" style:--min="170px">
+		<div class="grid admin-kpis" style:--min="170px">
 			<StatTile
 				label={t('admin.pendingPayments')}
 				value={d.payments.pending}
@@ -67,7 +67,12 @@
 			<StatTile
 				label={t('admin.revenueMonth')}
 				value={fmtMoney(d.revenue.month)}
-				hint="{t('admin.revenueYear')}: {fmtMoney(d.revenue.year)}"
+				hint="{t('admin.revenueYear')}: {fmtMoney(d.revenue.year)} · {t(
+					'admin.previousMonthRevenue'
+				)}: {fmtMoney(d.revenue.previous_month)} · {t('admin.monthlyGrowth')}: {d.revenue
+					.growth_percent === null
+					? '—'
+					: `${d.revenue.growth_percent > 0 ? '+' : ''}${d.revenue.growth_percent}%`}"
 			/>
 			<StatTile
 				label={t('admin.lateStudents')}
@@ -101,7 +106,48 @@
 			/>
 		</div>
 
-		<div class="cols">
+		<div class="cols admin-lists">
+			<Card pad="none">
+				<div class="panel-heading row">
+					<h2 class="spacer">{t('admin.recentUsers')}</h2>
+					<a href="/admin/users" class="footnote">{t('common.seeAll')}</a>
+				</div>
+				{#each d.recent_users as user (user.id)}
+					<ListRow
+						href="/admin/users/{user.id}"
+						title={user.full_name}
+						subtitle="{user.role === 'teacher'
+							? t('admin.roleTeacher')
+							: user.role === 'admin'
+								? t('admin.roleAdmin')
+								: t('admin.roleStudent')} · {fmtRelative(user.created_at)}"
+					>
+						{#snippet leading()}<Users size={18} />{/snippet}
+					</ListRow>
+				{:else}
+					<p class="muted footnote panel-empty">{t('common.empty')}</p>
+				{/each}
+			</Card>
+			<Card pad="none">
+				<div class="panel-heading row">
+					<h2 class="spacer">{t('admin.pendingPayments')}</h2>
+					<a href="/admin/payments" class="footnote">{t('common.seeAll')}</a>
+				</div>
+				{#each d.pending_payments as payment (payment.id)}
+					<ListRow
+						href="/admin/payments"
+						title={payment.full_name ?? t('admin.roleStudent')}
+						subtitle="{fmtMoney(payment.amount_dzd)} · {fmtRelative(payment.created_at)}"
+					>
+						{#snippet leading()}<CreditCard size={18} />{/snippet}
+					</ListRow>
+				{:else}
+					<p class="muted footnote panel-empty">{t('common.empty')}</p>
+				{/each}
+			</Card>
+		</div>
+
+		<div class="cols admin-charts">
 			<Card pad="lg">
 				<h3>{t('admin.incomeByMonth')}</h3>
 				<div class="bars" role="img" aria-label={t('admin.incomeByMonth')}>
@@ -128,9 +174,9 @@
 				<h3 class="mt">{t('admin.gradingByTeacher')}</h3>
 				{#each d.grading_speed_by_teacher as r (r.teacher_id)}
 					<div class="row kv">
-						<a class="spacer" href="/teacher/stats?teacher={r.teacher_id}">{r.teacher_name}</a><span
-							class="num"
-						>
+						<a class="spacer" href="/admin/teachers/stats?teacher={r.teacher_id}">
+							{r.teacher_name}
+						</a><span class="num">
 							{r.hours_avg ?? '—'}
 							{t('common.hours')} · {r.pending}
 							{t('teacher.queue')}
@@ -243,6 +289,12 @@
 	.mt {
 		margin-block-start: var(--s-6);
 	}
+	.panel-heading {
+		padding: var(--s-4) var(--s-4) var(--s-2);
+	}
+	.panel-empty {
+		padding: var(--s-4);
+	}
 	.line {
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
@@ -253,5 +305,22 @@
 	}
 	.pad {
 		padding: var(--s-4);
+	}
+	:global(:root[data-role='admin']) .admin-kpis {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	:global(:root[data-role='admin']) .admin-kpis :global(.tile) {
+		min-block-size: 106px;
+		justify-content: center;
+	}
+	@media (max-width: 1100px) {
+		:global(:root[data-role='admin']) .admin-kpis {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 680px) {
+		:global(:root[data-role='admin']) .admin-kpis {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 </style>

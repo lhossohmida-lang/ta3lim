@@ -35,9 +35,9 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow notification-preferences-page">
 	<PageHeader title={t('notif.prefs')} back="/settings" />
-	<Card pad="lg">
+	<Card pad="lg" class="push-card">
 		<div class="stack">
 			<div class="row">
 				<BellRing size={20} /><span class="spacer">
@@ -61,7 +61,7 @@
 	{#if prefs.loading && !prefs.data}
 		<Skeleton h={52} count={6} />
 	{:else if prefs.data}
-		<Card pad="lg">
+		<Card pad="lg" class="preference-list">
 			{#each keys as k (k)}
 				<Toggle
 					label={t(`notif.types.${k}`)}
@@ -72,3 +72,30 @@
 		</Card>
 	{/if}
 </div>
+
+<style>
+	.page.notification-preferences-page {
+		max-inline-size: 820px;
+	}
+	:global(.push-card),
+	:global(.preference-list) {
+		border-radius: var(--r-lg);
+	}
+	:global(.push-card) {
+		background: linear-gradient(
+			115deg,
+			color-mix(in srgb, var(--c-brand-soft) 45%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
+	:global(.preference-list > .stack) {
+		gap: 0;
+	}
+	:global(.preference-list .toggle) {
+		padding-block: var(--s-3);
+		border-block-end: 1px solid var(--c-border);
+	}
+	:global(.preference-list .toggle:last-child) {
+		border-block-end: 0;
+	}
+</style>

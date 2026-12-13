@@ -10,6 +10,9 @@
 	import Textarea from '#lib/components/ui/Textarea.svelte';
 	import Select from '#lib/components/ui/Select.svelte';
 	import Toggle from '#lib/components/ui/Toggle.svelte';
+	import Skeleton from '#lib/components/ui/Skeleton.svelte';
+	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query, action } from '#lib/stores/query.svelte.ts';
@@ -65,24 +68,30 @@
 	});
 </script>
 
-<div class="page narrow">
+<div class="page narrow admin-game-bank-page">
 	<PageHeader title={t('admin.games')} back="/admin">
 		{#snippet actions()}<Button size="sm" onclick={() => edit()}>
 				{#snippet icon()}<Plus size={16} />{/snippet}{t('common.add')}
 			</Button>{/snippet}
 	</PageHeader>
-	<Card pad="none">
-		{#each bank.data ?? [] as q (q.id)}
-			<div class="row line">
-				<Badge>{t(`games.types.${q.game_type}`)}</Badge>
-				<span class="spacer">{q.prompt}</span>
-				{#if !q.is_active}<Badge tone="late">{t('common.hidden')}</Badge>{/if}
-				<IconButton label={t('common.edit')} onclick={() => edit(q)}>
-					<Pencil size={16} />
-				</IconButton>
-			</div>
-		{/each}
-	</Card>
+	{#if bank.loading && !bank.data}
+		<Skeleton h={60} count={6} />
+	{:else if bank.error && !bank.data}
+		<ErrorState error={bank.error} onretry={bank.reload} />
+	{:else if !bank.data?.length}
+		<EmptyState title={t('common.empty')} />
+	{:else}<Card pad="none" class="game-question-list">
+			{#each bank.data ?? [] as q (q.id)}
+				<div class="row line">
+					<Badge>{t(`games.types.${q.game_type}`)}</Badge>
+					<span class="spacer">{q.prompt}</span>
+					{#if !q.is_active}<Badge tone="late">{t('common.hidden')}</Badge>{/if}
+					<IconButton label={t('common.edit')} onclick={() => edit(q)}>
+						<Pencil size={16} />
+					</IconButton>
+				</div>
+			{/each}
+		</Card>{/if}
 </div>
 
 <Sheet bind:open title={id ? t('common.edit') : t('common.add')}>
@@ -111,8 +120,25 @@
 </Sheet>
 
 <style>
+	.page.admin-game-bank-page {
+		max-inline-size: 920px;
+	}
+	:global(.game-question-list) {
+		border-radius: var(--r-md);
+		overflow: hidden;
+	}
 	.line {
+		min-block-size: 64px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+		flex-wrap: wrap;
+	}
+	@media (max-width: 560px) {
+		.line {
+			padding-inline: var(--s-3);
+		}
+		.line > .spacer {
+			flex-basis: 100%;
+		}
 	}
 </style>

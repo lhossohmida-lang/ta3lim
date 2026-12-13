@@ -35,6 +35,32 @@ async function settle(page: Page, path?: string) {
 
 async function audit(page: Page, path?: string) {
 	await settle(page, path);
+	const viewportCheck = await page.evaluate(() => {
+		const overflow = [...document.querySelectorAll('body *')]
+			.map((el) => {
+				const rect = el.getBoundingClientRect();
+				return {
+					tag: el.tagName.toLowerCase(),
+					className: typeof el.className === 'string' ? el.className : '',
+					left: Math.round(rect.left),
+					right: Math.round(rect.right),
+					width: Math.round(rect.width),
+					text: el.textContent?.trim().slice(0, 50) ?? ''
+				};
+			})
+			.filter((item) => item.left < -1 || item.right > window.innerWidth + 1)
+			.slice(0, 8);
+		return {
+			fits: document.documentElement.scrollWidth <= window.innerWidth,
+			documentWidth: document.documentElement.scrollWidth,
+			viewportWidth: window.innerWidth,
+			overflow
+		};
+	});
+	expect(
+		viewportCheck.fits,
+		`horizontal overflow on ${new URL(page.url()).pathname}: ${JSON.stringify(viewportCheck)}`
+	).toBe(true);
 	const { violations } = await new AxeBuilder({ page })
 		// the moving watermark is deliberately faint, aria-hidden security text (WCAG 1.4.3 incidental text)
 		.exclude('.wm')
@@ -228,7 +254,31 @@ test('touch targets are at least 44 px on phones', async ({ page }, testInfo) =>
 async function invisibleFocus(page: Page, path?: string, maxTabs = 40): Promise<string[]> {
 	await settle(page, path);
 	await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
-	await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+	// snapshot how every control looks unfocused, so tabbing never has to move focus by script
+	await page.evaluate(() => {
+		(document.activeElement as HTMLElement | null)?.blur();
+		const look = (n: Element) => {
+			const s = getComputedStyle(n);
+			return [
+				s.outlineStyle,
+				s.outlineWidth,
+				s.outlineColor,
+				s.boxShadow,
+				s.borderColor,
+				s.backgroundColor
+			].join('|');
+		};
+		const looks = new WeakMap<Element, string[]>();
+		for (const el of document.querySelectorAll(
+			'a[href], button, input, select, textarea, [tabindex]'
+		)) {
+			const nodes = [el, el.parentElement, el.parentElement?.parentElement].filter(
+				(n): n is HTMLElement => !!n
+			);
+			looks.set(el, nodes.map(look));
+		}
+		Object.assign(window, { __a11yLook: look, __a11yUnfocused: looks });
+	});
 	const out: string[] = [];
 	const seen = new Set<string>();
 	for (let i = 0; i < maxTabs; i++) {
@@ -236,21 +286,15 @@ async function invisibleFocus(page: Page, path?: string, maxTabs = 40): Promise<
 		const r = await page.evaluate(() => {
 			const el = document.activeElement as HTMLElement | null;
 			if (!el || el === document.body) return null;
-			const look = (n: Element) => {
-				const s = getComputedStyle(n);
-				return [
-					s.outlineStyle,
-					s.outlineWidth,
-					s.outlineColor,
-					s.boxShadow,
-					s.borderColor,
-					s.backgroundColor
-				].join('|');
+			const w = window as unknown as {
+				__a11yLook: (n: Element) => string;
+				__a11yUnfocused: WeakMap<Element, string[]>;
 			};
 			const nodes = [el, el.parentElement, el.parentElement?.parentElement].filter(
 				(n): n is HTMLElement => !!n
 			);
-			const focused = nodes.map(look);
+			const focused = nodes.map(w.__a11yLook);
+			const before = w.__a11yUnfocused.get(el);
 			const box = el.getBoundingClientRect();
 			const onScreen =
 				box.width > 0 &&
@@ -259,11 +303,15 @@ async function invisibleFocus(page: Page, path?: string, maxTabs = 40): Promise<
 				box.top < innerHeight &&
 				box.right > 0 &&
 				box.left < innerWidth;
-			const key = el.outerHTML.slice(0, 120);
+			// Use the control's position: a truncated outerHTML prefix can collide across controls.
+			const key = String(
+				[
+					...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')
+				].indexOf(el)
+			);
 			const label = `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 24)}"`;
-			el.blur();
-			const changed = nodes.map(look).some((v, i) => v !== focused[i]);
-			el.focus({ preventScroll: true });
+			// rendered after the snapshot (no baseline): not judged
+			const changed = before ? focused.some((v, i) => v !== before[i]) : true;
 			return { key, label, onScreen, changed };
 		});
 		if (!r) continue;

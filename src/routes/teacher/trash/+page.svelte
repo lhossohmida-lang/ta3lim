@@ -4,6 +4,8 @@
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import Skeleton from '#lib/components/ui/Skeleton.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import LessonIcon from '#lib/components/LessonIcon.svelte';
 	import { t, fmtRelative } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
@@ -31,16 +33,20 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow teacher-trash-page">
 	<PageHeader title={t('teacher.trash')} back="/teacher" />
-	{#if !dash.data?.trash.length}
+	{#if dash.loading && !dash.data}
+		<Skeleton h={72} count={5} />
+	{:else if dash.error && !dash.data}
+		<ErrorState error={dash.error} onretry={dash.reload} />
+	{:else if !dash.data?.trash.length}
 		<EmptyState title={t('common.empty')}>
 			{#snippet icon()}<Trash2 size={40} />{/snippet}
 		</EmptyState>
 	{:else}
-		<Card pad="none">
+		<Card pad="none" class="trash-list">
 			{#each dash.data.trash as l (l.id)}
-				<div class="row line">
+				<div class="row line trash-row">
 					<LessonIcon type={l.type} />
 					<span class="spacer col">
 						<strong>{l.title}</strong><span class="footnote muted">
@@ -60,9 +66,23 @@
 </div>
 
 <style>
+	.page.teacher-trash-page {
+		max-inline-size: 900px;
+	}
+	:global(.trash-list) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+	}
 	.line {
+		min-block-size: 72px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+	}
+	.trash-row {
+		transition: background var(--d-fast) var(--ease);
+	}
+	.trash-row:hover {
+		background: var(--c-surface-2);
 	}
 	.line:last-child {
 		border-block-end: 0;
@@ -70,5 +90,14 @@
 	.col {
 		display: flex;
 		flex-direction: column;
+	}
+	@media (max-width: 640px) {
+		.trash-row {
+			flex-wrap: wrap;
+			row-gap: var(--s-2);
+		}
+		.trash-row > .spacer {
+			flex-basis: calc(100% - 48px);
+		}
 	}
 </style>

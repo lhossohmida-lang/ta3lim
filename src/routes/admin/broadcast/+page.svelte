@@ -32,9 +32,9 @@
 	});
 </script>
 
-<div class="page narrow">
+<div class="page narrow admin-broadcast-page">
 	<PageHeader title={t('admin.broadcast')} back="/admin" />
-	<Card pad="lg">
+	<Card pad="lg" class="broadcast-form-card">
 		<div class="stack">
 			<Select
 				label={t('admin.audience')}
@@ -60,3 +60,24 @@
 		</div>
 	</Card>
 </div>
+
+<style>
+	.page.admin-broadcast-page {
+		max-inline-size: 760px;
+	}
+	:global(.broadcast-form-card) {
+		border-radius: var(--r-lg);
+		background:
+			linear-gradient(
+				145deg,
+				color-mix(in srgb, var(--c-brand-soft) 45%, transparent),
+				transparent 42%
+			),
+			var(--c-surface);
+	}
+	@media (max-width: 560px) {
+		:global(.broadcast-form-card) {
+			padding: var(--s-4);
+		}
+	}
+</style>

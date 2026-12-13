@@ -83,7 +83,7 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow subscription-page">
 	<PageHeader title={t('sub.title')} />
 	{#if sub.loading && !sub.data}
 		<Skeleton h={140} r="var(--r-md)" count={2} />
@@ -91,7 +91,7 @@
 		<ErrorState error={sub.error} onretry={sub.reload} />
 	{:else if sub.data}
 		{@const s = sub.data}
-		<Card tone={s.active ? 'brand' : 'default'} pad="lg">
+		<Card tone={s.active ? 'brand' : 'default'} pad="lg" class="plan-card">
 			<div class="stack">
 				<div class="row">
 					{#if s.active}<CircleCheck size={24} />{/if}
@@ -120,7 +120,7 @@
 					<li>{t('sub.step2')}</li>
 					<li>{t('sub.step3')}</li>
 				</ol>
-				<Card pad="none">
+				<Card pad="none" class="payment-instructions">
 					{#each [[t('sub.rip'), s.payment_info.rip], [t('sub.holder'), s.payment_info.holder], [t('sub.bank'), s.payment_info.bank], [t('sub.amount'), String(s.price_dzd)]] as [label, value] (label)}
 						<div class="row kv">
 							<span class="muted footnote label">{label}</span>
@@ -147,7 +147,7 @@
 					</div>
 				</Card>
 			{:else}
-				<Card pad="lg">
+				<Card pad="lg" class="receipt-upload-card">
 					<div class="stack">
 						<h3>{t('sub.uploadReceipt')}</h3>
 						{#if s.require_phone && !session.me?.phone_verified}
@@ -222,6 +222,25 @@
 </div>
 
 <style>
+	.page.subscription-page {
+		max-inline-size: 900px;
+	}
+	:global(.plan-card) {
+		border-radius: var(--r-lg);
+		background: linear-gradient(
+			122deg,
+			color-mix(in srgb, #6578e5 18%, var(--c-surface)),
+			color-mix(in srgb, #27b4a3 12%, var(--c-surface))
+		);
+		box-shadow: var(--shadow-2);
+	}
+	:global(.payment-instructions),
+	:global(.receipt-upload-card) {
+		border-radius: var(--r-lg);
+	}
+	:global(.receipt-upload-card) {
+		border-color: color-mix(in srgb, var(--c-brand) 20%, var(--c-border));
+	}
 	.price {
 		font: var(--t-title-2);
 	}

@@ -120,7 +120,7 @@
 
 <Sheet bind:open title={form.id ? t('common.edit') : t('common.add')}>
 	<Select
-		label="BAC / BEM"
+		label={t('bank.examType')}
 		bind:value={form.exam_type as string}
 		options={[
 			{ value: 'BAC', label: 'BAC' },
@@ -135,7 +135,7 @@
 		options={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name_ar }))}
 	/>
 	<Select
-		label="Session"
+		label={t('bank.session')}
 		bind:value={form.session as string}
 		options={['normal', 'rattrapage', 'blanc'].map((s) => ({
 			value: s,

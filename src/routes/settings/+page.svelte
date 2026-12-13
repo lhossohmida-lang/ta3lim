@@ -52,10 +52,10 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow settings-page">
 	<PageHeader title={t('settings.title')} />
 
-	<Card pad="lg">
+	<Card pad="lg" class="profile-settings-card">
 		<div class="stack">
 			<div class="row">
 				<UserRound size={20} />
@@ -79,7 +79,7 @@
 		</div>
 	</Card>
 
-	<Card pad="none">
+	<Card pad="none" class="settings-links-card">
 		{#if session.me?.role === 'student'}
 			<ListRow href="/subscription" title={t('nav.subscription')}>
 				{#snippet leading()}<CreditCard size={20} />{/snippet}
@@ -102,7 +102,7 @@
 		</ListRow>
 	</Card>
 
-	<Card pad="lg">
+	<Card pad="lg" class="preferences-card">
 		<div class="stack">
 			<div class="row">
 				<Moon size={20} />
@@ -150,6 +150,24 @@
 </div>
 
 <style>
+	.page.settings-page {
+		max-inline-size: 860px;
+	}
+	:global(.profile-settings-card),
+	:global(.preferences-card) {
+		border-radius: var(--r-lg);
+	}
+	:global(.profile-settings-card) {
+		background: linear-gradient(
+			115deg,
+			color-mix(in srgb, var(--c-brand-soft) 44%, var(--c-surface)),
+			var(--c-surface)
+		);
+	}
+	:global(.settings-links-card) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+	}
 	.center {
 		text-align: center;
 	}

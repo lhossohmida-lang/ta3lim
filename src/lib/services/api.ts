@@ -260,6 +260,15 @@ export const api = {
 			upcoming_lives: { id: string; title: string; status: string; scheduled_at: string }[];
 			late_count: number;
 			trash: { id: string; title: string; type: string; deleted_at: string }[];
+			active_students_30d: number;
+			published_lessons: number;
+			weekly_watch: { day: string; viewers: number; seconds: number }[];
+			recent_activity: {
+				kind: 'lesson' | 'submission';
+				title: string;
+				occurred_at: string;
+				href: string;
+			}[];
 		}>('teacher_dashboard'),
 	teacherStats: (teacher?: string) =>
 		rpc<Record<string, unknown>>('teacher_stats', { p_teacher: teacher ?? null }),
@@ -610,7 +619,70 @@ export const api = {
 		),
 
 	/* admin */
-	adminDashboard: () => rpc<Record<string, any>>('admin_dashboard'), // eslint-disable-line @typescript-eslint/no-explicit-any
+	adminDashboard: () =>
+		rpc<{
+			users: {
+				students: number;
+				teachers: number;
+				admins: number;
+				banned: number;
+				deletion_requests: number;
+			};
+			subscriptions: { active: number; expiring_30d: number };
+			payments: { pending: number; oldest_pending_at: string | null };
+			revenue: {
+				month: number;
+				year: number;
+				total: number;
+				by_month: { month: string; amount: number }[];
+				previous_month: number;
+				growth_percent: number | null;
+			};
+			content: {
+				videos: number;
+				video_seconds: number;
+				lessons: number;
+				completion_rate: number | null;
+			};
+			live_hours_by_teacher: {
+				teacher_id: string;
+				teacher_name: string;
+				hours: number;
+				lives: number;
+			}[];
+			grading_speed_by_teacher: {
+				teacher_id: string;
+				teacher_name: string;
+				hours_avg: number | null;
+				pending: number;
+			}[];
+			top_lessons: {
+				id: string;
+				title: string;
+				type: string;
+				subject_name: string;
+				watch_seconds: number;
+				viewers: number;
+				completion_rate: number | null;
+			}[];
+			late_students: number;
+			open_reports: number;
+			pending_chat_requests: number;
+			server_now: string;
+			recent_users: {
+				id: string;
+				full_name: string;
+				role: 'student' | 'teacher' | 'admin';
+				created_at: string;
+			}[];
+			pending_payments: {
+				id: string;
+				user_id: string;
+				full_name: string | null;
+				amount_dzd: number;
+				created_at: string;
+			}[];
+		}>('admin_dashboard'),
 	adminUsers: (q: string | null, role: string | null) =>
 		rpc<
 			{

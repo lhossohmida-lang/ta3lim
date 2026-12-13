@@ -64,7 +64,7 @@
 	);
 </script>
 
-<div class="page narrow">
+<div class="page narrow student-search-page">
 	<PageHeader title={t('nav.search')} />
 	<form
 		class="search"
@@ -174,15 +174,23 @@
 </div>
 
 <style>
+	.page.student-search-page {
+		max-inline-size: 920px;
+	}
 	.search {
 		display: flex;
 		align-items: center;
 		gap: var(--s-3);
 		padding-inline: var(--s-4);
 		min-block-size: 52px;
+		border: 1px solid color-mix(in srgb, var(--c-brand) 22%, var(--c-border));
 		border-radius: var(--r-lg);
-		background: var(--c-surface-2);
+		background: color-mix(in srgb, var(--c-surface) 78%, var(--c-brand-soft));
 		color: var(--c-text-3);
+		box-shadow: var(--shadow-1);
+		transition:
+			border-color var(--d-fast),
+			box-shadow var(--d-fast);
 	}
 	.search input {
 		flex: 1;
@@ -196,6 +204,8 @@
 	.search:has(input:focus-visible) {
 		outline: 3px solid var(--c-focus);
 		outline-offset: 2px;
+		border-color: var(--c-brand);
+		box-shadow: var(--shadow-2);
 	}
 	.sugg {
 		display: block;
@@ -231,9 +241,14 @@
 		display: flex;
 		align-items: center;
 		gap: var(--s-3);
+		min-block-size: 68px;
 		padding: var(--s-3) var(--s-4);
 		color: inherit;
 		border-block-end: 1px solid var(--c-border);
+		transition: background var(--d-fast) var(--ease);
+	}
+	.hit:hover {
+		background: color-mix(in srgb, var(--c-brand-soft) 56%, var(--c-surface));
 	}
 	.hit:last-child {
 		border-block-end: 0;

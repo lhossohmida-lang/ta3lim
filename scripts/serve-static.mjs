@@ -39,8 +39,9 @@ createServer((req, res) => {
 		return;
 	}
 	if (!existsSync(path) || statSync(path).isDirectory()) {
+		const asHtml = `${path}.html`;
 		const asIndex = join(path, 'index.html');
-		path = existsSync(asIndex) ? asIndex : join(dir, 'index.html'); // SPA fallback
+		path = existsSync(asHtml) ? asHtml : existsSync(asIndex) ? asIndex : join(dir, 'index.html'); // static page or SPA fallback
 	}
 	const immutable = url.pathname.startsWith('/_app/immutable/');
 	res.writeHead(200, {

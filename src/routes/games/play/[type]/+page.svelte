@@ -130,7 +130,7 @@
 	);
 </script>
 
-<div class="page narrow">
+<div class="page narrow game-match-page">
 	<PageHeader
 		title="{type !== 'resume' ? GAME_EMOJI[type] : '🎮'} {type !== 'resume'
 			? t(`games.types.${type}`)
@@ -269,6 +269,15 @@
 </div>
 
 <style>
+	.page.game-match-page {
+		max-inline-size: 900px;
+	}
+	.game-match-page > :global(.ph) {
+		margin-block-end: var(--s-1);
+	}
+	:global(.game-match-page .card) {
+		border-radius: var(--r-lg);
+	}
 	.center {
 		display: flex;
 		flex-direction: column;
@@ -289,13 +298,22 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 2px;
-		padding: var(--s-3);
-		border-radius: var(--r-md);
-		background: var(--c-surface);
+		min-block-size: 124px;
+		padding: var(--s-4);
+		border-radius: var(--r-lg);
+		background: linear-gradient(
+			145deg,
+			color-mix(in srgb, var(--c-brand-soft) 60%, var(--c-surface)),
+			var(--c-surface)
+		);
 		border: 1px solid var(--c-border);
+		box-shadow: var(--shadow-1);
 	}
 	.player.me {
 		border-color: var(--c-brand);
+		box-shadow:
+			inset 0 0 0 1px var(--c-brand),
+			var(--shadow-1);
 	}
 	.av {
 		font-size: 2rem;
@@ -335,7 +353,20 @@
 		color: var(--c-text);
 		font: var(--t-title-3);
 		cursor: pointer;
-		transition: transform var(--d-fast);
+		transition:
+			transform var(--d-fast) var(--ease),
+			border-color var(--d-fast),
+			box-shadow var(--d-fast),
+			background var(--d-fast);
+	}
+	.opt:hover:not(:disabled) {
+		transform: translateY(-2px);
+		border-color: var(--c-brand);
+		box-shadow: var(--shadow-1);
+	}
+	.opt:focus-visible {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
 	}
 	.opt:active:not(:disabled) {
 		transform: scale(0.97);
@@ -359,5 +390,20 @@
 	.good {
 		color: var(--c-success);
 		font-weight: 700;
+	}
+	@media (max-width: 520px) {
+		.scoreboard {
+			gap: var(--s-2);
+		}
+		.player {
+			min-block-size: 104px;
+			padding: var(--s-3);
+		}
+		.options {
+			gap: var(--s-2);
+		}
+		.opt {
+			min-block-size: 64px;
+		}
 	}
 </style>

@@ -46,7 +46,7 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow notifications-page">
 	<PageHeader title={t('notif.title')}>
 		{#snippet actions()}
 			<Button size="sm" variant="ghost" onclick={markAll}>{t('notif.markAll')}</Button>
@@ -62,7 +62,7 @@
 	{:else if !list.data?.length}
 		<EmptyState title={t('notif.empty')}>{#snippet icon()}<Bell size={40} />{/snippet}</EmptyState>
 	{:else}
-		<Card pad="none">
+		<Card pad="none" class="notification-list">
 			{#each list.data as n (n.id)}
 				{@const Icon = icons[n.type] ?? Bell}
 				<button type="button" class="n" class:unread={!n.read_at} onclick={() => open(n)}>
@@ -80,12 +80,20 @@
 </div>
 
 <style>
+	.page.notifications-page {
+		max-inline-size: 880px;
+	}
+	:global(.notification-list) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+	}
 	.n {
 		display: flex;
 		align-items: flex-start;
 		gap: var(--s-3);
 		inline-size: 100%;
-		padding: var(--s-3) var(--s-4);
+		min-block-size: 78px;
+		padding: var(--s-4);
 		border: 0;
 		border-block-end: 1px solid var(--c-border);
 		background: none;
@@ -93,12 +101,16 @@
 		font: inherit;
 		text-align: start;
 		cursor: pointer;
+		transition: background var(--d-fast) var(--ease);
+	}
+	.n:hover {
+		background: color-mix(in srgb, var(--c-brand-soft) 54%, var(--c-surface));
 	}
 	.n:last-child {
 		border-block-end: 0;
 	}
 	.n.unread {
-		background: var(--c-brand-soft);
+		background: color-mix(in srgb, var(--c-brand-soft) 72%, var(--c-surface));
 	}
 	.ic {
 		display: grid;
@@ -121,5 +133,13 @@
 		border-radius: 50%;
 		background: var(--c-brand);
 		margin-block-start: 6px;
+	}
+	@media (max-width: 520px) {
+		.n {
+			padding: var(--s-3);
+		}
+		.col {
+			min-inline-size: 0;
+		}
 	}
 </style>

@@ -9,7 +9,7 @@
 **الخروج**: كل الملفات الـ16 موجودة بمحتوى قابل للتنفيذ.
 
 ## المرحلة 1 — الأساس
-1. إعداد SvelteKit 3 + Svelte 5 + TS + adapter-static (SPA) + pnpm + ESLint + Prettier + Vitest.
+1. إعداد SvelteKit 3 + Svelte 5 + TS + adapter-static (SPA fallback، وprerender لمسار الترحيب العام) + pnpm + ESLint + Prettier + Vitest.
 2. رموز التصميم `tokens.css` + الخط المحلي + الوضع الليلي + RTL.
 3. مكونات UI الأساسية (Button, IconButton, Card, Input, Sheet, Tabs, Badge, Avatar, Skeleton, EmptyState, Toast, ProgressBar, ListRow).
 4. i18n (`ar`, `fr`) + تنسيق التواريخ/العملة.

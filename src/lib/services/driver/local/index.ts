@@ -272,7 +272,7 @@ const db: DbDriver = {
 					async (tx) => (await tx.query<{ r: T }>(call, params)).rows[0]?.r as T
 				);
 			},
-			!/^(get_|me$|my_|search_suggest|subject_page|space_page|lesson_page|live_circles|live_list|game_state|game_me|game_leaderboard|game_history|bank_list|recommendations|admin_dashboard|admin_users|admin_user_detail|admin_payments|admin_subscriptions|admin_chat_overview|teacher_|grading_queue|submission_detail|late_students|my_deadlines|conversation_detail|server_time|ai_context|latest_release|release_history|quiz_start)/.test(
+			!/^(get_|me$|my_|search_suggest|subject_page|space_page|lesson_page|live_circles|live_list|live_join|live_heartbeat|game_state|game_me|game_leaderboard|game_history|bank_list|recommendations|admin_dashboard|admin_users|admin_user_detail|admin_payments|admin_subscriptions|admin_chat_overview|teacher_|grading_queue|submission_detail|late_students|my_deadlines|conversation_detail|server_time|ai_context|latest_release|release_history|quiz_start)/.test(
 				fn
 			)
 		);

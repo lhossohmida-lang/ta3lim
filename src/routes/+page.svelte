@@ -1,15 +1,10 @@
 <script lang="ts">
-	import Spinner from '#lib/components/ui/Spinner.svelte';
-	// The root layout guard redirects to /welcome or the role's home.
+	import { onMount } from 'svelte';
+	import { t } from '#lib/i18n/index.svelte.ts';
+	import PublicLanding from '#lib/components/PublicLanding.svelte';
+
+	onMount(() => document.getElementById('root-first-paint')?.remove());
 </script>
 
-<div class="center"><Spinner /></div>
-
-<style>
-	.center {
-		display: grid;
-		place-items: center;
-		min-block-size: 100dvh;
-		color: var(--c-text-3);
-	}
-</style>
+<svelte:head><title>{t('app.name')} — {t('app.tagline')}</title></svelte:head>
+<PublicLanding />

@@ -78,7 +78,7 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow admin-subjects-page">
 	<PageHeader title={t('admin.subjects')} back="/admin">
 		{#snippet actions()}<Button size="sm" onclick={() => edit()}>
 				{#snippet icon()}<Plus size={16} />{/snippet}{t('common.add')}
@@ -138,8 +138,13 @@
 
 <style>
 	.line {
+		min-block-size: 72px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+		transition: background var(--d-fast) var(--ease);
+	}
+	.line:hover {
+		background: var(--c-surface-2);
 	}
 	.line:last-child {
 		border-block-end: 0;
@@ -156,5 +161,16 @@
 		border-radius: 12px;
 		background: var(--c-brand-soft);
 		color: var(--c-brand);
+	}
+	.page.admin-subjects-page {
+		max-inline-size: 920px;
+	}
+	@media (max-width: 600px) {
+		.line {
+			flex-wrap: wrap;
+		}
+		.line > .spacer {
+			flex: 1 1 calc(100% - 52px);
+		}
 	}
 </style>

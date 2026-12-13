@@ -41,3 +41,6 @@ GoogleService-Info.plist
 
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Supabase CLI local state (project link, CLI version)
+supabase/.temp/

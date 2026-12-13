@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sparkles, Library } from '@lucide/svelte';
+	import { Sparkles } from '@lucide/svelte';
 	import PageHeader from '#lib/components/ui/PageHeader.svelte';
 	import Card from '#lib/components/ui/Card.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -11,6 +11,7 @@
 	import SubjectCard from '#lib/components/SubjectCard.svelte';
 	import LessonIcon from '#lib/components/LessonIcon.svelte';
 	import DeadlineBadge from '#lib/components/DeadlineBadge.svelte';
+	import ProgressRing from '#lib/components/ui/ProgressRing.svelte';
 	import { t, fmtDateTime } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -32,9 +33,15 @@
 		const days = target ? daysUntil(target) : null;
 		return days !== null && days >= 0 ? { days, exam: level === '4AM' ? 'BEM' : 'BAC' } : null;
 	});
+	const progress = $derived.by(() => {
+		const subjects = home.data?.subjects ?? [];
+		const completed = subjects.reduce((n, subject) => n + subject.completed, 0);
+		const lessons = subjects.reduce((n, subject) => n + subject.lessons, 0);
+		return { completed, lessons, percent: lessons ? Math.round((completed / lessons) * 100) : 0 };
+	});
 </script>
 
-<div class="page">
+<div class="page student-home">
 	<PageHeader
 		title="{t('home.greeting')}{firstName ? `${t('common.comma')}${firstName}` : ''}"
 		subtitle={t('app.tagline')}
@@ -47,6 +54,28 @@
 		<ErrorState error={home.error} onretry={home.reload} />
 	{:else if home.data}
 		{@const h = home.data}
+		<div class="student-hero">
+			<Card class="progress-card" pad="lg">
+				<div class="progress-content">
+					<div class="stack">
+						<span class="eyebrow">{t('home.progressTitle')}</span>
+						<p class="progress-count num">
+							{progress.completed} / {progress.lessons}
+							{t('home.lessonsCount')}
+						</p>
+						<ProgressBar value={progress.percent} label={t('common.progress')} />
+					</div>
+					<ProgressRing value={progress.percent} label={t('common.progress')} />
+				</div>
+			</Card>
+			{#if countdown}
+				<Card href="/bank" class="exam-card" pad="lg">
+					<span class="eyebrow">{t('home.examCountdown')} {countdown.exam}</span>
+					<span class="num days">{countdown.days}</span>
+					<span class="footnote muted">{t('nav.bank')}</span>
+				</Card>
+			{/if}
+		</div>
 		<LiveCircles lives={h.lives} />
 
 		{#if !session.subscribed}
@@ -55,16 +84,6 @@
 					<Sparkles size={22} />
 					<p class="spacer">{t('home.freeBanner')}</p>
 					<Button size="sm" href="/subscription">{t('common.subscribe')}</Button>
-				</div>
-			</Card>
-		{/if}
-
-		{#if countdown}
-			<Card href="/bank" pad="sm">
-				<div class="row countdown">
-					<Library size={20} />
-					<span class="num big">{countdown.days}</span>
-					<span class="muted">{t('home.examCountdown')} {countdown.exam}</span>
 				</div>
 			</Card>
 		{/if}
@@ -141,6 +160,41 @@
 </div>
 
 <style>
+	.student-hero {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 190px;
+		gap: var(--s-4);
+	}
+	:global(.progress-card) {
+		background: linear-gradient(125deg, var(--c-brand-soft), var(--c-surface)) !important;
+	}
+	.progress-content {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--s-5);
+	}
+	.eyebrow {
+		font: var(--t-caption);
+		font-weight: 600;
+		color: var(--c-brand);
+	}
+	.progress-count {
+		font: var(--t-title-3);
+		font-weight: 600;
+	}
+	:global(.exam-card) {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: var(--s-1);
+		background: linear-gradient(145deg, var(--c-accent-soft), var(--c-surface)) !important;
+	}
+	.days {
+		font: var(--t-display);
+		color: var(--c-accent-text);
+	}
 	.dl {
 		display: flex;
 		align-items: center;
@@ -176,8 +230,15 @@
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
-	.countdown .big {
-		font: var(--t-title-2);
-		color: var(--c-brand);
+	@media (max-width: 680px) {
+		.student-hero {
+			grid-template-columns: 1fr;
+		}
+		.progress-content {
+			gap: var(--s-3);
+		}
+		:global(.exam-card) {
+			min-block-size: 120px;
+		}
 	}
 </style>

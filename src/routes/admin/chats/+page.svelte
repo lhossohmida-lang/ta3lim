@@ -7,6 +7,7 @@
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import { t, fmtRelative } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -25,7 +26,7 @@
 	}
 </script>
 
-<div class="page narrow">
+<div class="page narrow admin-chat-page">
 	<PageHeader title={t('admin.chats')} back="/admin" />
 	<Segmented
 		bind:value={tab}
@@ -37,6 +38,8 @@
 	/>
 	{#if data.loading && !data.data}
 		<Skeleton h={64} count={4} />
+	{:else if data.error && !data.data}
+		<ErrorState error={data.error} onretry={data.reload} />
 	{:else if data.data}
 		{#if tab === 'requests'}
 			{#each data.data.requests as r (r.id)}
@@ -137,11 +140,25 @@
 </div>
 
 <style>
+	.page.admin-chat-page {
+		max-inline-size: 980px;
+	}
 	.line {
+		min-block-size: 58px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+		flex-wrap: wrap;
 	}
 	.line a {
 		color: inherit;
+	}
+	@media (max-width: 560px) {
+		.line {
+			align-items: flex-start;
+			padding-inline: var(--s-3);
+		}
+		.line > .spacer {
+			flex-basis: 100%;
+		}
 	}
 </style>

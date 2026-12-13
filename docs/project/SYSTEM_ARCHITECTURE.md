@@ -3,7 +3,7 @@
 ## 1. نظرة عامة
 
 ```
-             ┌──────────── تطبيق واحد: SvelteKit 3 + Svelte 5 + TypeScript (SPA) ────────────┐
+             ┌─ تطبيق واحد: SvelteKit 3 + Svelte 5 + TypeScript (SPA + prerender /welcome) ─┐
              │  routes/ (الشاشات)  ·  lib/components (نظام التصميم)  ·  lib/services (المنطق)  │
              │  lib/offline (Dexie + تشفير + طابور)  ·  lib/platform (قدرات كل منصة)          │
              └───────┬──────────────┬──────────────┬──────────────┬───────────────┬────────┘
@@ -29,6 +29,10 @@
 ```
 
 قاعدة ذهبية: **قاعدة بيانات واحدة وخدمات مشتركة**؛ المستخدم يرى نفس بياناته على كل الأجهزة.
+
+تتدرج migrations حتى `0014_dashboard_metrics.sql`: `0013` يقفل عمليات وبيانات الألعاب على دور التلميذ، و`0014` يضيف ملخصات الأستاذ والمدير من PostgreSQL مع صلاحيات RPC مستقلة. التنقل والمسارات في `routing.ts` و`AppShell.svelte` منفصلة حسب الدور؛ حارس العميل يحسن التوجيه بينما RLS/RPC هو حد الصلاحية الفعلي.
+
+العرض: التطبيق SPA مع `index.html` كـ fallback للويب والمنصات الأصلية؛ `/welcome` تُعرض وتُولّد مسبقاً، والجذر `/` يعرض hero ثابتاً من `app.html` إلى أن تترطب SPA ثم تزيله (`D-041`). بقية الشاشات تظل على مسار SPA.
 
 ## 2. هيكل المستودع
 
@@ -160,15 +164,17 @@ Realtime على `game_match_players` لعرض نقاط الخصم.
 | `/subjects/[id]` · `/spaces/[id]` · `/lessons/[id]` | تلميذ | المادة ⇐ الأستاذ ⇐ الفصول والدروس ⇐ العارض |
 | `/lessons/[id]/quiz` · `/lessons/[id]/submit` | تلميذ | QCM · تسليم امتحان ورقي |
 | `/deadlines` | تلميذ | الآجال القادمة والمتأخرة |
-| `/live` · `/live/[id]` | الكل | قائمة اللايفات · المشغل والدردشة |
+| `/live` · `/live/[id]` | مستخدم مسجل | قائمة اللايفات · المشغل والدردشة |
 | `/chat` · `/chat/[id]` | تلميذ/أستاذ | الطلبات والمحادثات |
-| `/games` · `/games/play/[type]` · `/games/leaderboard` · `/games/profile` | الكل | الألعاب |
+| `/games` · `/games/play/[type]` · `/games/leaderboard` · `/games/profile` | تلميذ | اللعب؛ RPC وسياسات RLS ترفض الأستاذ والمدير |
 | `/bank` · `/bank/[id]` | تلميذ | بنك BAC/BEM |
 | `/search` · `/notifications` · `/downloads` | مستخدم | البحث · الإشعارات · التحميلات |
 | `/subscription` | تلميذ | الخطة، RIP، رفع الوصل، السجل |
 | `/settings` (+ `/settings/devices`, `/settings/notifications`, `/settings/security`, `/settings/about`) | مستخدم | الإعدادات |
-| `/teacher` (+ `spaces/[id]`, `lessons/[id]`, `grading`, `grading/[id]`, `live`, `stats`, `ai`, `trash`) | أستاذ | لوحة الأستاذ |
-| `/admin` (+ `subjects`, `teachers`, `users`, `payments`, `subscriptions`, `chats`, `late`, `broadcast`, `bank`, `settings`, `releases`, `ai`, `audit`) | مدير | لوحة المدير |
+| `/teacher` (+ `spaces/[id]`, `lessons/[id]`, `grading`, `grading/[id]`, `live`, `stats`, `ai`, `trash`) | أستاذ | لوحة إنتاجية وأدوات التدريس والتصحيح |
+| `/admin` (+ `subjects`, `teachers`, `teachers/stats`, `spaces/[id]`, `lessons/[id]`, `users`, `payments`, `subscriptions`, `chats`, `late`, `broadcast`, `games`, `bank`, `settings`, `releases`, `ai`, `audit`) | مدير | لوحة إدارة مستقلة، تعديل المحتوى، وإدارة المنصة |
+
+التنقل والواجهات الأساسية مفصولة بالدور: التلميذ يرى التعلم والألعاب؛ الأستاذ يرى التدريس والتصحيح؛ المدير يرى إدارة المستخدمين والمنصة. الهاتف يستخدم شريطاً سفلياً خاصاً بالدور وقائمة «المزيد» لعناصره الثانوية؛ الصفحات محمية بحارس المسارات، وعمليات البيانات تُراجع في RPC/RLS.
 
 ## 7. الأحداث (Events)
 

@@ -7,6 +7,7 @@
 	import Segmented from '#lib/components/ui/Segmented.svelte';
 	import Skeleton from '#lib/components/ui/Skeleton.svelte';
 	import EmptyState from '#lib/components/ui/EmptyState.svelte';
+	import ErrorState from '#lib/components/ui/ErrorState.svelte';
 	import { t, fmtDate } from '#lib/i18n/index.svelte.ts';
 	import { api } from '#lib/services/api.ts';
 	import { query } from '#lib/stores/query.svelte.ts';
@@ -30,7 +31,7 @@
 	}
 </script>
 
-<div class="page">
+<div class="page admin-subscriptions-page">
 	<PageHeader title={t('admin.subscriptions')} back="/admin" />
 	<Segmented
 		bind:value={filter}
@@ -43,12 +44,14 @@
 	/>
 	{#if list.loading && !list.data}
 		<Skeleton h={56} count={6} />
+	{:else if list.error && !list.data}
+		<ErrorState error={list.error} onretry={list.reload} />
 	{:else if !list.data?.length}
 		<EmptyState title={t('common.empty')} />
 	{:else}
-		<Card pad="none">
+		<Card pad="none" class="subscription-list">
 			{#each list.data as s (s.id)}
-				<div class="row line">
+				<div class="row line subscription-row">
 					<a class="spacer col" href="/admin/users/{s.user_id}">
 						<strong>{s.user_name}</strong><span class="footnote muted">
 							{fmtDate(s.starts_at)} → {fmtDate(s.ends_at)}
@@ -73,9 +76,21 @@
 </div>
 
 <style>
+	.page.admin-subscriptions-page {
+		max-inline-size: 1120px;
+	}
+	:global(.subscription-list) {
+		border-radius: var(--r-md);
+		overflow: hidden;
+	}
 	.line {
+		min-block-size: 72px;
 		padding: var(--s-3) var(--s-4);
 		border-block-end: 1px solid var(--c-border);
+		transition: background var(--d-fast) var(--ease);
+	}
+	.subscription-row:hover {
+		background: var(--c-surface-2);
 	}
 	.line:last-child {
 		border-block-end: 0;
@@ -84,5 +99,14 @@
 		display: flex;
 		flex-direction: column;
 		color: inherit;
+	}
+	@media (max-width: 620px) {
+		.subscription-row {
+			flex-wrap: wrap;
+			row-gap: var(--s-2);
+		}
+		.subscription-row > .spacer {
+			flex-basis: 100%;
+		}
 	}
 </style>

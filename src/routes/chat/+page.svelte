@@ -37,7 +37,7 @@
 	});
 </script>
 
-<div class="page narrow">
+<div class="page narrow chat-inbox-page">
 	<PageHeader title={t('chat.title')}>
 		{#snippet actions()}
 			{#if session.me?.role === 'student'}
@@ -67,7 +67,7 @@
 		<ErrorState error={list.error} onretry={list.reload} />
 	{:else if list.data}
 		{#if list.data.requests.some((r) => r.status !== 'approved')}
-			<Card tone="muted" pad="none">
+			<Card tone="muted" pad="none" class="request-list">
 				{#each list.data.requests.filter((r) => r.status !== 'approved') as r (r.id)}
 					<div class="row req">
 						<span class="spacer">{r.teacher_name}</span>
@@ -82,7 +82,7 @@
 				{#snippet icon()}<MessageCircle size={40} />{/snippet}
 			</EmptyState>
 		{:else}
-			<Card pad="none">
+			<Card pad="none" class="conversation-list">
 				{#each list.data.conversations as c (c.id)}
 					<a class="conv" href="/chat/{c.id}">
 						<Avatar name={c.title} path={c.photo} size={48} />
@@ -122,13 +122,23 @@
 </Sheet>
 
 <style>
+	.page.chat-inbox-page {
+		max-inline-size: 920px;
+	}
+	:global(.request-list),
+	:global(.conversation-list) {
+		border-radius: var(--r-lg);
+		overflow: hidden;
+	}
 	.conv {
 		display: flex;
 		align-items: center;
 		gap: var(--s-3);
-		padding: var(--s-3) var(--s-4);
+		min-block-size: 78px;
+		padding: var(--s-4);
 		color: inherit;
 		border-block-end: 1px solid var(--c-border);
+		transition: background var(--d-fast) var(--ease);
 	}
 	.conv:last-child {
 		border-block-end: 0;
@@ -163,6 +173,18 @@
 		text-align: center;
 	}
 	.req {
+		min-block-size: 56px;
 		padding: var(--s-3) var(--s-4);
+		flex-wrap: wrap;
+	}
+	@media (max-width: 540px) {
+		.conv {
+			padding: var(--s-3);
+			align-items: flex-start;
+		}
+		.end {
+			align-items: flex-end;
+			flex: none;
+		}
 	}
 </style>

@@ -17,7 +17,91 @@
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
 		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+		<style>
+			#root-first-paint {
+				display: none;
+				min-block-size: 100svh;
+				box-sizing: border-box;
+				place-items: center;
+				padding: 2rem 1rem;
+				background: #fafaf9;
+				color: #1a1a18;
+				font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+				text-align: center;
+			}
+			html[data-root-boot='true'] #root-first-paint {
+				display: grid;
+			}
+			html[data-theme='dark'] #root-first-paint {
+				background: #0c0c0b;
+				color: #f4f4f2;
+			}
+			.root-first-paint__content {
+				inline-size: min(100%, 28rem);
+				display: grid;
+				justify-items: center;
+				gap: 1rem;
+			}
+			.root-first-paint__logo {
+				display: grid;
+				place-items: center;
+				inline-size: 4.75rem;
+				block-size: 4.75rem;
+				border-radius: 1.5rem;
+				background: #0e7662;
+				color: #fff;
+				font-size: 2.3rem;
+				font-weight: 700;
+			}
+			#root-first-paint h1 {
+				margin: 0;
+				font-size: clamp(1.6rem, 5vw, 2.2rem);
+				line-height: 1.35;
+			}
+			#root-first-paint p {
+				margin: 0;
+				color: #555550;
+				line-height: 1.7;
+			}
+			#root-first-paint nav {
+				inline-size: 100%;
+				display: grid;
+				gap: 0.75rem;
+				margin-block-start: 0.75rem;
+			}
+			#root-first-paint a {
+				min-block-size: 2.875rem;
+				box-sizing: border-box;
+				display: grid;
+				place-items: center;
+				border: 1px solid #0e7662;
+				border-radius: 999px;
+				background: #0e7662;
+				color: #fff;
+				font-weight: 700;
+				text-decoration: none;
+			}
+			#root-first-paint a:last-child {
+				background: transparent;
+				color: #0e7662;
+			}
+			html[data-theme='dark'] #root-first-paint p {
+				color: #c7c7c2;
+			}
+			html[data-theme='dark'] #root-first-paint .root-first-paint__logo,
+			html[data-theme='dark'] #root-first-paint a {
+				background: #34b89a;
+				border-color: #34b89a;
+				color: #0c0c0b;
+			}
+			html[data-theme='dark'] #root-first-paint a:last-child {
+				background: transparent;
+				color: #34b89a;
+			}
+		</style>
 		<script>
+			// Keep the SPA fallback's root useful before JavaScript finishes booting.
+			document.documentElement.dataset.rootBoot = location.pathname === '/' ? 'true' : 'false';
 			// apply theme + direction before first paint (no flash)
 			try {
 				var t = localStorage.getItem('ta3lim.theme');
@@ -34,6 +118,32 @@
 		%sveltekit.head%
 	</head>
 	<body>
+		<div id="root-first-paint">
+			<section class="root-first-paint__content">
+				<span class="root-first-paint__logo" aria-hidden="true">ت</span>
+				<h1 id="root-first-paint-title">تعلّم بهدوء، وتقدّم بثقة</h1>
+				<p id="root-first-paint-body">
+					دروس فيديو، اختبارات، بث مباشر وأساتذة يرافقونك حتى البكالوريا.
+				</p>
+				<nav aria-label="التنقل">
+					<a id="root-first-paint-register" href="/register">إنشاء حساب</a>
+					<a id="root-first-paint-login" href="/login">تسجيل الدخول</a>
+				</nav>
+			</section>
+		</div>
+		<script>
+			try {
+				if (localStorage.getItem('ta3lim.locale') === 'fr') {
+					document.getElementById('root-first-paint-title').textContent =
+						'Apprends sereinement, progresse avec confiance';
+					document.getElementById('root-first-paint-body').textContent =
+						'Cours vidéo, tests, directs et professeurs pour t’accompagner jusqu’au BAC.';
+					document.getElementById('root-first-paint-register').textContent = 'Créer un compte';
+					document.getElementById('root-first-paint-login').textContent = 'Se connecter';
+					document.querySelector('#root-first-paint nav').setAttribute('aria-label', 'Navigation');
+				}
+			} catch (e) {}
+		</script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

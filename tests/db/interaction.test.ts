@@ -221,6 +221,11 @@ describe('live sessions', () => {
 			`select title from public.notifications where type = 'live'`
 		);
 		expect(notes.some((n) => n.title.startsWith('مباشر الآن'))).toBe(true);
+		const noOpPeakUpdate = await db.sql<{ id: string }>(
+			`update public.live_sessions set peak_viewers = peak_viewers where id = $1 returning id`,
+			[liveId]
+		);
+		expect(noOpPeakUpdate).toHaveLength(0);
 	});
 
 	it('chat enforces filtering, slow mode and mutes on the server', async () => {
@@ -364,6 +369,36 @@ describe('games', () => {
 		b = await db.createUser();
 	});
 	afterAll(() => db.close());
+
+	it('blocks teacher and admin game RPCs at the database boundary', async () => {
+		const teacher = await db.createUser('teacher');
+		const admin = await db.createUser('admin');
+		const match = '00000000-0000-0000-0000-000000000000';
+		const calls: [string, Record<string, unknown>][] = [
+			['set_game_profile', { p_nickname: 'NotAStudent', p_avatar_key: 'owl' }],
+			['game_me', {}],
+			['game_queue_join', { p_type: 'mental_math' }],
+			['game_queue_leave', {}],
+			['game_start_ghost', { p_type: 'mental_math' }],
+			['game_state', { p_match: match }],
+			['game_answer', { p_match: match, p_idx: 0, p_answer: json(0) }],
+			['game_leaderboard', { p_type: null, p_scope: 'week' }],
+			['game_history', {}]
+		];
+
+		for (const user of [teacher, admin]) {
+			for (const [rpc, args] of calls) await rejects(db.rpc(user, rpc, args), 'FORBIDDEN');
+		}
+	});
+
+	it('restricts direct game profile and badge reads to students', async () => {
+		const student = await db.createUser();
+		const teacher = await db.createUser('teacher');
+		await db.rpc(student, 'set_game_profile', { p_nickname: 'StudentOnly_1', p_avatar_key: 'owl' });
+		expect(await db.select(student, 'select user_id from public.game_profiles')).toHaveLength(1);
+		expect(await db.select(teacher, 'select user_id from public.game_profiles')).toHaveLength(0);
+		expect(await db.select(teacher, 'select key from public.badges')).toHaveLength(0);
+	});
 
 	it('uses pseudonyms only and validates nicknames', async () => {
 		await rejects(db.rpc(a, 'game_queue_join', { p_type: 'mental_math' }), 'NEEDS_GAME_PROFILE');

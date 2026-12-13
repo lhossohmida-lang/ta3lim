@@ -4,6 +4,9 @@
 	import Button from './ui/Button.svelte';
 	import IconButton from './ui/IconButton.svelte';
 	import Spinner from './ui/Spinner.svelte';
+	import Skeleton from './ui/Skeleton.svelte';
+	import ErrorState from './ui/ErrorState.svelte';
+	import EmptyState from './ui/EmptyState.svelte';
 	import { t, tList } from '../i18n/index.svelte';
 	import { api } from '../services/api';
 	import { query } from '../stores/query.svelte';
@@ -31,7 +34,7 @@
 	}
 </script>
 
-<div class="stack">
+<div class="stack ai-chat">
 	<Card tone="muted"><p class="row footnote"><Info size={16} /> {t('ai.body')}</p></Card>
 	{#if mock}<p class="footnote faint">{t('ai.mockNotice')}</p>{/if}
 	<div class="row wrap">
@@ -43,15 +46,25 @@
 				{ex}
 			</Button>{/each}
 	</div>
-	<div class="thread">
-		{#each items as m (m.id)}
-			<div class="msg {m.role}">
-				{#if m.role === 'assistant'}<span class="bot"><Bot size={16} /></span>{/if}
-				<p>{m.content}</p>
-			</div>
-		{/each}
-		{#if busy}<div class="msg assistant"><Spinner size={16} /></div>{/if}
-	</div>
+	{#if history.loading && !history.data}
+		<Skeleton h={68} count={3} r="var(--r-lg)" />
+	{:else if history.error && !history.data}
+		<ErrorState error={history.error} onretry={history.reload} />
+	{:else if items.length}
+		<div class="thread">
+			{#each items as m (m.id)}
+				<div class="msg {m.role}">
+					{#if m.role === 'assistant'}<span class="bot"><Bot size={16} /></span>{/if}
+					<p>{m.content}</p>
+				</div>
+			{/each}
+			{#if busy}<div class="msg assistant"><Spinner size={16} /></div>{/if}
+		</div>
+	{:else}
+		<EmptyState title={t('ai.title')} body={t('ai.body')}>
+			{#snippet icon()}<Bot size={36} />{/snippet}
+		</EmptyState>
+	{/if}
 	<form
 		class="ask"
 		onsubmit={(e) => {
@@ -71,17 +84,24 @@
 </div>
 
 <style>
+	.ai-chat {
+		--ai-message-max: 72ch;
+	}
 	.thread {
 		display: flex;
 		flex-direction: column;
 		gap: var(--s-3);
+		max-block-size: min(58dvh, 680px);
+		overflow-y: auto;
+		padding: var(--s-1);
 	}
 	.msg {
 		display: flex;
 		gap: var(--s-2);
-		max-inline-size: 92%;
+		max-inline-size: min(92%, var(--ai-message-max));
 		padding: var(--s-3) var(--s-4);
 		border-radius: var(--r-lg);
+		box-shadow: var(--shadow-1);
 	}
 	.msg p {
 		white-space: pre-wrap;
@@ -113,5 +133,23 @@
 		background: var(--c-surface);
 		color: var(--c-text);
 		resize: vertical;
+	}
+	.ask textarea:focus-visible {
+		outline: 3px solid var(--c-focus);
+		outline-offset: 2px;
+	}
+	@media (max-width: 560px) {
+		.msg {
+			max-inline-size: 100%;
+		}
+		.ask {
+			position: sticky;
+			inset-block-end: var(--s-2);
+			padding: var(--s-2);
+			border: 1px solid var(--c-border);
+			border-radius: var(--r-lg);
+			background: var(--c-surface);
+			box-shadow: var(--shadow-2);
+		}
 	}
 </style>
