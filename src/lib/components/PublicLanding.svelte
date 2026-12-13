@@ -15,7 +15,8 @@
 </script>
 
 <div class="welcome">
-	<section class="hero enter">
+	<!-- no entrance animation: the hero is the LCP element of the prerendered landing -->
+	<section class="hero">
 		<span class="logo" aria-hidden="true">ت</span>
 		<h1>{t('auth.welcomeTitle')}</h1>
 		<p class="muted">{t('auth.welcomeBody')}</p>
@@ -45,10 +46,20 @@
 	</section>
 
 	<footer class="lang">
-		<button type="button" class:active={i18n.locale === 'ar'} onclick={() => i18n.set('ar')}>
+		<button
+			type="button"
+			class="touch"
+			class:active={i18n.locale === 'ar'}
+			onclick={() => i18n.set('ar')}
+		>
 			العربية
 		</button>
-		<button type="button" class:active={i18n.locale === 'fr'} onclick={() => i18n.set('fr')}>
+		<button
+			type="button"
+			class="touch"
+			class:active={i18n.locale === 'fr'}
+			onclick={() => i18n.set('fr')}
+		>
 			Français
 		</button>
 	</footer>

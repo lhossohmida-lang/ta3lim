@@ -72,8 +72,8 @@
 | PLAT-01/02 | Web + PWA | ✅ | `static/manifest.webmanifest`, icons | e2e |
 | PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link)، `src/lib/platform/spatial-nav.ts` | APK debug مبني ✅؛ `tests/e2e/tv.e2e.ts` (واجهة 10 أقدام + D-pad + Enter/Back + المفاتيح في المتصفح) ✅؛ تجربة على الجهاز/المحاكي متبقية |
 | PLAT-05 | Windows | ⛔ | `src-tauri/` | Rust + MSVC غير مثبتين على جهاز التطوير |
-| A11Y-01 | إمكانية الوصول: تباين AA، أسماء العناصر، أهداف لمس 44px، RTL | ✅ | `src/lib/design/tokens.css` (D-035)، `C/ui/{Field,Input,Select,Textarea,ProgressBar,IconButton,Button,Segmented}.svelte`، `.touch` في `src/app.css` (D-036) | `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 AA على ~55 شاشة فاتح/داكن + أهداف اللمس 44px + التركيز المرئي بلوحة المفاتيح)، `tests/unit/tokens.test.ts` |
-| PERF-01 | حزمة الإنتاج: دون PGlite ولا حسابات تجريبية + JS أولي ≤ 250KB gzip | ✅ | `vite.config.ts` (`stubLocalOnly`)، `src/lib/dev/*`، `scripts/check-bundle.mjs`، `src/service-worker.ts` (دون `.woff` القديمة) | `tests/unit/check-bundle.test.ts`، `pnpm check:bundle --production` (201.2KB، 3.9MB؛ 2026-12-01) في CI و`pnpm release` |
+| A11Y-01 | إمكانية الوصول: تباين AA، أسماء العناصر، أهداف لمس 44px، RTL | ✅ | `src/lib/design/tokens.css` (D-035)، `C/ui/{Field,Input,Select,Textarea,ProgressBar,IconButton,Button,Segmented}.svelte`، `.touch` في `src/app.css` (D-036) | `tests/e2e/a11y.e2e.ts` (axe WCAG 2.2 AA على ~55 شاشة فاتح/داكن + أهداف اللمس 44px + التركيز المرئي بلوحة المفاتيح)، `tests/unit/tokens.test.ts`، تقليل الحركة (`a11y.e2e.ts`: لا حركة زخرفية لا نهائية مع التفضيل، مع تشغيل مرجعي دونه) |
+| PERF-01 | حزمة الإنتاج: دون PGlite ولا حسابات تجريبية + JS أولي ≤ 250KB gzip | ✅ | `vite.config.ts` (`stubLocalOnly`)، `src/lib/dev/*`، `scripts/check-bundle.mjs`، `src/service-worker.ts` (دون `.woff` القديمة) | `tests/unit/check-bundle.test.ts`، `pnpm check:bundle --production` (201.2KB، 3.9MB؛ 2026-12-01) في CI و`pnpm release`، `tests/e2e/landing.e2e.ts` (بطل `/welcome` يُرسم مع أول رسم على هاتف 4G مُحاكى) |
 
 ## التحديثات والنشر
 | ID | الميزة | الحالة | التنفيذ | الاختبارات |

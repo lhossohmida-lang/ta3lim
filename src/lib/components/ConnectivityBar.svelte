@@ -38,6 +38,12 @@
 	.bar :global(.spin) {
 		animation: spin 1.2s linear infinite;
 	}
+	@media (prefers-reduced-motion: reduce) {
+		.bar :global(.spin) {
+			animation-duration: 2.4s !important;
+			animation-iteration-count: infinite !important;
+		}
+	}
 	@keyframes spin {
 		to {
 			transform: rotate(360deg);

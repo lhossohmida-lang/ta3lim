@@ -233,6 +233,7 @@ async function smallTargets(page: Page, path?: string): Promise<string[]> {
 
 test('touch targets are at least 44 px on phones', async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== 'mobile', 'phone-only requirement');
+	expect.soft(await smallTargets(page, '/welcome'), '/welcome').toEqual([]);
 	expect.soft(await smallTargets(page, '/login'), '/login').toEqual([]);
 	await login(page, 'student');
 	for (const path of [
@@ -344,4 +345,45 @@ test('keyboard focus is always visible', async ({ page }, testInfo) => {
 	await login(page, 'admin');
 	for (const path of ['/admin', '/admin/users'])
 		expect.soft(await invisibleFocus(page, path), path).toEqual([]);
+});
+
+/**
+ * DESIGN_SYSTEM §8: with `prefers-reduced-motion: reduce` decorative motion (pulse, shimmer, entrances)
+ * stops; spinners keep turning because they mean "working". Control run without the preference first.
+ */
+async function endlessAnimations(page: Page): Promise<string[]> {
+	return page.evaluate(() =>
+		document
+			.getAnimations()
+			.filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
+			.map((a) => {
+				const el = (a.effect as KeyframeEffect).target as Element | null;
+				return el ? `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}` : '?';
+			})
+	);
+}
+
+test('reduced motion stops decorative animations but keeps spinners', async ({
+	browser
+}, testInfo) => {
+	test.skip(
+		testInfo.project.name !== 'desktop',
+		'a CSS media preference, independent of the viewport'
+	);
+	for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+		const context = await browser.newContext({
+			reducedMotion,
+			viewport: { width: 1366, height: 800 }
+		});
+		const page = await context.newPage();
+		await login(page, 'student');
+		await settle(page, '/home');
+		await expect(page.locator('span.tag').first()).toBeVisible(); // the live circle's «مباشر» tag pulses
+		const endless = await endlessAnimations(page);
+		const decorative = endless.filter((e) => !/spinner|spin/.test(e));
+		if (reducedMotion === 'no-preference')
+			expect(decorative.length, 'control: the live pulse runs normally').toBeGreaterThan(0);
+		else expect(decorative, 'no endless decorative motion').toEqual([]);
+		await context.close();
+	}
 });

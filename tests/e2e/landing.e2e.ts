@@ -38,3 +38,37 @@ test('a saved French preference hydrates the prerendered landing in French', asy
 	await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 	expect(browserErrors).toEqual([]);
 });
+
+test('the landing hero is painted with the first paint (no entrance animation delays LCP)', async ({
+	page
+}) => {
+	await page.addInitScript(() => {
+		const w = window as unknown as { __lcp: number[]; __fcp?: number };
+		w.__lcp = [];
+		new PerformanceObserver((list) => {
+			for (const e of list.getEntries()) w.__lcp.push(e.startTime);
+		}).observe({ type: 'largest-contentful-paint', buffered: true });
+		new PerformanceObserver((list) => {
+			for (const e of list.getEntries())
+				if (e.name === 'first-contentful-paint') w.__fcp = e.startTime;
+		}).observe({ type: 'paint', buffered: true });
+	});
+	// a phone on 4G: with an idle fast desktop CPU an entrance animation's first frame paints at once
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('Network.enable');
+	await cdp.send('Network.emulateNetworkConditions', {
+		offline: false,
+		latency: 150,
+		downloadThroughput: (1.6 * 1024 * 1024) / 8,
+		uploadThroughput: (750 * 1024) / 8
+	});
+	await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+	await page.goto('/welcome', { waitUntil: 'load' });
+	await page.waitForTimeout(3000);
+	const { fcp, lcp } = await page.evaluate(() => {
+		const w = window as unknown as { __lcp: number[]; __fcp?: number };
+		return { fcp: w.__fcp ?? NaN, lcp: w.__lcp.at(-1) ?? NaN };
+	});
+	expect(Number.isFinite(fcp) && Number.isFinite(lcp), `fcp ${fcp}, lcp ${lcp}`).toBe(true);
+	expect(lcp - fcp, 'largest paint happens with the first paint').toBeLessThan(100);
+});

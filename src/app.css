@@ -318,6 +318,21 @@ svg {
 	animation: fade-in var(--d-base) var(--ease) both;
 }
 
+/*
+ * DESIGN_SYSTEM §8: with reduced motion, decorative motion stops (entrances, pulse, shimmer,
+ * transitions). Spinners keep turning (they mean "working"): see Spinner and ConnectivityBar.
+ */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
 @keyframes pulse {
 	0%,
 	100% {

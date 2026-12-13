@@ -15,7 +15,7 @@
 | التلفاز (D-pad) | Playwright بـ `?tv=1` على 1280×720 | `tests/e2e/tv.e2e.ts` | خط 135%، تركيز تلقائي، الأسهم تنقل تركيزاً ظاهراً بين عناصر حقيقية، Enter يفتح، Back يرجع، المفاتيح قابلة للوصول |
 | الوصول (a11y) | axe-core عبر Playwright (`@axe-core/playwright`) + فحص أهداف اللمس + اختبار تباين الرموز | `tests/e2e/a11y.e2e.ts`, `tests/unit/tokens.test.ts` | WCAG 2.2 A/AA (التباين، الأسماء، الأدوار، حجم الهدف، `lang`/`dir`) لـ ~55 شاشة (كل مسارات التلميذ والأستاذ والمدير والصفحات العامة)، فاتح وداكن، حاسوب وهاتف؛ أهداف لمس ≥ 44px على الهاتف؛ تركيز لوحة المفاتيح مرئي دائماً (Tab عبر الشاشات)؛ كل ألوان النص ≥ 4.5:1 في السمتين. يفشل على المخالفات الجسيمة/الحرجة |
 | دون إنترنت | Playwright `context.setOffline(true)` + `tests/unit/outbox.test.ts` | — | فتح التطبيق، المحتوى المحمل، الطابور، المزامنة |
-| الأداء والحزمة | `pnpm check:bundle --production` بعد بناء الإنتاج (CI + `pnpm release`) + Lighthouse (يدوي) | `scripts/check-bundle.mjs`, `tests/unit/check-bundle.test.ts`, `tests/e2e/landing.e2e.ts` | JS أولي ≤ 250KB gzip، لا PGlite ولا حسابات تجريبية في الإنتاج؛ `/welcome` مُسبق العرض وroot fallback يعرض hero قبل الترطيب، ويُقاس FCP للهاتف |
+| الأداء والحزمة | `pnpm check:bundle --production` بعد بناء الإنتاج (CI + `pnpm release`) + LCP صفحة الترحيب تحت خنق هاتف 4G في `landing.e2e.ts` + Lighthouse (يدوي) | `scripts/check-bundle.mjs`, `tests/unit/check-bundle.test.ts`, `tests/e2e/landing.e2e.ts` | JS أولي ≤ 250KB gzip، لا PGlite ولا حسابات تجريبية في الإنتاج؛ `/welcome` مُسبق العرض وroot fallback يعرض hero قبل الترطيب، ويُقاس FCP للهاتف |
 
 ## 2. حزمة PGlite (`tests/db/harness.ts`)
 1. تنشئ قاعدة PGlite جديدة لكل ملف اختبار.
