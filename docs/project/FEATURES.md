@@ -54,7 +54,7 @@
 ## التفاعل
 | ID | الميزة | الحالة | التنفيذ | الاختبارات |
 |----|--------|--------|---------|-----------|
-| LIVE-01..08 | اللايفات (جدولة، دوائر، دردشة، تثبيت، حذف، كتم، بطيء، إعادة، إحصائيات) | ✅ | SQL `0005`, R `live`, `live/[id]`, `teacher/live` | `interaction.test.ts` |
+| LIVE-01..08 | اللايفات (جدولة، دوائر، دردشة، تثبيت، حذف، كتم، بطيء، إعادة، إحصائيات) | ✅ | SQL `0005`, R `live`, `live/[id]`, `teacher/live` | `interaction.test.ts`، e2e `workflows.e2e.ts` + `live-slow-mode.e2e.ts` |
 | LIVE-04 | بث RTMPS حقيقي | 🔑 | `supabase/functions/live-provider` | مزود mock محلياً؛ يتطلب Cloudflare Stream |
 | CHAT-01..08 | الدردشة | ✅ | SQL `0006`, R `chat`, `chat/[id]`, `admin/chats` | `interaction.test.ts` |
 | GAME-01..08 | ألعاب التلميذ + إدارة بنك منفصلة للمدير | ✅ | SQL `0007`, `0008`, `0013`; R `games/*`, `admin/games` | `interaction.test.ts` (طالب/أستاذ/مدير، RPC وRLS)، e2e (مباراة ضد الشبح) |
@@ -68,7 +68,7 @@
 | PROT-01 | علامة مائية متحركة | ✅ | `C/Watermark.svelte` | e2e |
 | PROT-02 | منع الالتقاط | 🟨 | `SecureScreenPlugin.java`, Tauri `contentProtected` | يتطلب تجربة على جهاز Android/Windows |
 | PROT-03..05 | تحميل مشفر + رخصة + قفل | ✅ | `src/lib/offline/downloads.ts`, `crypto.ts`, SQL `issue_offline_license`, R `lessons/[id]`, `downloads` | `tests/unit/offline.test.ts`, `domain.test.ts`، `tests/e2e/downloads.e2e.ts` (التشفير على القرص، الفتح دون اتصال، القفل عند الانتهاء، البث عبر الشبكة لنسخة منتهية عند الاتصال، التجديد) |
-| OFF-01..06 | دون إنترنت + طابور + مزامنة | ✅ | `src/service-worker.ts`, `src/lib/offline/outbox.ts`, `C/ConnectivityBar.svelte` | `offline.test.ts`، e2e (فتح التطبيق دون اتصال) |
+| OFF-01..06 | دون إنترنت + طابور + مزامنة | ✅ | `src/service-worker.ts`, `src/lib/offline/outbox.ts`, `C/ConnectivityBar.svelte` | `offline.test.ts`، e2e (فتح التطبيق دون اتصال)، `tests/e2e/offline-quiz.e2e.ts` (QCM دون اتصال ⇐ طابور ⇐ مزامنة ⇐ نتيجة الخادم) |
 | PLAT-01/02 | Web + PWA | ✅ | `static/manifest.webmanifest`, icons | e2e |
 | PLAT-03/04 | Android + TV | 🟨 | `android/` (Capacitor 8، leanback، deep link)، `src/lib/platform/spatial-nav.ts` | APK debug مبني ✅؛ `tests/e2e/tv.e2e.ts` (واجهة 10 أقدام + D-pad + Enter/Back + المفاتيح في المتصفح) ✅؛ تجربة على الجهاز/المحاكي متبقية |
 | PLAT-05 | Windows | ⛔ | `src-tauri/` | Rust + MSVC غير مثبتين على جهاز التطوير |

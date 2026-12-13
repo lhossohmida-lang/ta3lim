@@ -16,6 +16,7 @@
 	import { connectivity } from '#lib/stores/connectivity.svelte.ts';
 	import { cached } from '#lib/offline/cache.ts';
 	import { enqueue } from '#lib/offline/outbox.ts';
+	import { offlineDb } from '#lib/offline/db.ts';
 	import { gradeLocally } from '#lib/domain/quiz.ts';
 	import type { QuizResult } from '#lib/services/types.ts';
 
@@ -72,7 +73,8 @@
 	async function submit() {
 		if (!quiz.data || !confirm(t('quiz.confirmSubmit'))) return;
 		busy = true;
-		const payload = { lessonId: id, answers, clientId, startedAt };
+		// a plain copy: IndexedDB cannot store a $state proxy (DataCloneError broke offline submits)
+		const payload = { lessonId: id, answers: $state.snapshot(answers), clientId, startedAt };
 		try {
 			if (!connectivity.online) throw Object.assign(new Error('offline'), { code: 'NETWORK' });
 			result = await api.quizSubmit(id, answers, clientId, startedAt);
@@ -88,6 +90,19 @@
 			busy = false;
 		}
 	}
+
+	// Once the outbox has sent a queued attempt, show the server's grade instead of the
+	// "will be sent" notice (the outbox stores it in quizResults under the attempt's clientId).
+	$effect(() => {
+		if (!queued || !connectivity.online || connectivity.pending > 0) return;
+		const attempt = clientId;
+		void offlineDb.quizResults.get(attempt).then((rec) => {
+			if (rec && queued && attempt === clientId) {
+				result = rec.result as QuizResult; // stored by the outbox from api.quizSubmit
+				queued = false;
+			}
+		});
+	});
 
 	function restart() {
 		result = null;
@@ -118,15 +133,18 @@
 			{#if q.state === 'late'}<Badge tone="late">{t('deadline.late')}</Badge>{/if}
 		</div>
 
-		{#if result}
+		{#if result || queued}
+			<!-- queued offline without a practice key: no local score, but the student must still see that the answers are saved -->
 			<Card tone={queued ? 'muted' : 'brand'} pad="lg">
-				<div class="score">
+				<div class="score" role="status">
 					{#if queued}<WifiOff size={24} />
 						<p>{t('quiz.queuedOffline')}</p>{/if}
-					<span class="big num">{result.score} / {result.max_score}</span>
-					<span class="muted">{t('quiz.score')}</span>
-					{#if result.is_practice}<Badge>{t('quiz.practice')}</Badge>{/if}
-					{#if result.is_late}<Badge tone="late">{t('quiz.late')}</Badge>{/if}
+					{#if result}
+						<span class="big num">{result.score} / {result.max_score}</span>
+						<span class="muted">{t('quiz.score')}</span>
+						{#if result.is_practice}<Badge>{t('quiz.practice')}</Badge>{/if}
+						{#if result.is_late}<Badge tone="late">{t('quiz.late')}</Badge>{/if}
+					{/if}
 				</div>
 			</Card>
 		{:else if !q.questions.length}
@@ -141,7 +159,7 @@
 		{#each q.questions as question, i (question.id)}
 			{@const r = resultFor(question.id)}
 			<Card pad="lg">
-				<fieldset class="q" disabled={!!result}>
+				<fieldset class="q" disabled={!!result || queued}>
 					<legend>
 						<span class="qn footnote muted">
 							{t('quiz.question')}
@@ -201,7 +219,7 @@
 		{/each}
 
 		{#if q.questions.length}
-			{#if result}
+			{#if result || queued}
 				<div class="row wrap">
 					<Button variant="secondary" onclick={restart}>{t('quiz.retry')}</Button>
 					<Button variant="ghost" href="/lessons/{id}">{t('common.back')}</Button>
