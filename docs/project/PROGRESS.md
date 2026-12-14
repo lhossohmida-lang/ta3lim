@@ -168,5 +168,10 @@
 
 ## الخطوة التالية المحددة
 1. (المالك) سجّل حساب المدير في التطبيق المتصل بالمشروع الجديد (أو أعطني البريد بعد التسجيل) ⇐ أرقّيه إلى مدير عبر SQL، ثم يفعّل التحقق بخطوتين. واضبط في Supabase ⇐ Authentication ⇐ URL Configuration رابط الموقع النهائي عند توفره.
-2. (دون مفاتيح) migration `0015`: سحب EXECUTE من `anon` عن دوال `public` التي تتطلب الدخول مع قائمة سماح (`server_time`، `latest_release`، ...)، واختبارات قاعدة تثبت أن الزائر يُرفض قبل الوصول للدالة.
+2. (دون مفاتيح) migration `0015_function_privileges.sql` — الفحص تم (2026-12-14)، التنفيذ لم يبدأ:
+   - الزائر لا يستدعي أي RPC: `session.load` يتوقف بلا جلسة؛ صفحات الدخول/التسجيل/الاستعادة تستخدم Auth فقط؛ المحدّث يجلب JSON ثابتاً من التخزين.
+   - الإنتاج: 92 دالة في `public` كلها ملك `postgres`؛ `anon` ينفّذ 88 (grant صريح في نهاية كل migration + EXECUTE الافتراضي لـ PUBLIC). المغلقة فقط: `teacher_dashboard()`، `admin_dashboard()` ونسختا `_legacy`.
+   - لا تلمس `private`: سياستا الزائر `app_settings.settings_select` و`releases.releases_select` تستدعيان دوال `private`. مشغلات `auth.users` دوال `private` SECURITY DEFINER؛ `pg_trgm` في `extensions`؛ مهمة cron تعمل كـ `postgres`.
+   - التصميم: دالة `private.apply_api_grants()` (لا تُمنح لأحد) تنفذ: `revoke execute on all functions in schema public from public, anon` ثم `grant ... to authenticated, service_role`؛ سحب `authenticated` عن الداخلية `run_scheduled_jobs()` و`release_register(text,text,text,integer,text,text,bigint,text,text)` و`live_attach_stream(uuid,text,text,text,text,text)`؛ منح `anon` فقط `server_time()` و`latest_release(text,text)` و`release_history(text,text)`. كل migration لاحقة تنشئ دوالاً تنتهي بـ `select private.apply_api_grants();` (وقاعدة في CLAUDE.md §6 + D-047).
+   - الاختبارات: اختبار قاعدة يقارن دوال `public` القابلة للتنفيذ من `anon` بقائمة السماح بالضبط (يكشف أي migration تنسى السطر)، واستدعاء زائر لدالة تتطلب الدخول ⇐ `permission denied`؛ تحديث `tests/db/interaction.test.ts` (السطران ~140 و~183) لتتوقع `permission denied` بدل `FORBIDDEN`. ثم `pnpm verify` + e2e كاملة، ثم التطبيق على الإنتاج (`apply_migration`) وإعادة فحص المستشار.
 3. نشر الويب (يحتاج موافقة المالك على الاستضافة، مثلاً Vercel المربوط الآن) ونشر Edge Functions، ثم أسرار OpenRouter/FCM/Cloudflare.
