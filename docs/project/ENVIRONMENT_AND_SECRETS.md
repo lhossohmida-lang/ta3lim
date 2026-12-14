@@ -7,7 +7,7 @@
 | المتغير | المصدر | مطلوب | ملاحظات |
 |---------|--------|-------|---------|
 | `PUBLIC_BACKEND` | — | نعم | `local` (افتراضي، PGlite) أو `supabase` |
-| `PUBLIC_SUPABASE_URL` | Supabase > Settings > API | للإنتاج | `https://gyjmfgjkkoilxxwxwjgt.supabase.co` |
+| `PUBLIC_SUPABASE_URL` | Supabase > Settings > API | للإنتاج | `https://kxidwjjuqhohlxemxqab.supabase.co` |
 | `PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase > Settings > API Keys | للإنتاج | مفتاح `sb_publishable_…` (عام، محمي بـ RLS) |
 | `PUBLIC_FIREBASE_API_KEY` | Firebase Console > Project settings > Web app | للـ Web Push | عام؛ قيّده بالنطاقات في Google Cloud |
 | `PUBLIC_FIREBASE_PROJECT_ID` | نفس المكان | للـ Push | `ta3lim-5e95c` |

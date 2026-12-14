@@ -12,7 +12,7 @@
 | FND-02 | رموز التصميم + مكونات UI | ✅ | `src/lib/design/tokens.css`, `C/ui/*` | e2e، `scripts/lint-rtl.mjs` |
 | FND-03 | i18n عربي/فرنسي + RTL (الفرنسية كاملة) | ✅ | `src/lib/i18n/*` (`fr` من النوع `Dict`)، `src/lib/domain/wilayas.ts` (`WILAYAS_FR`) | `tests/unit/i18n.test.ts` (المفاتيح، القوائم، المتغيرات، لا نص عربي في الفرنسية ولا في المكونات)، e2e «French switches the layout to LTR» و«French covers the signed-in screens» |
 | FND-04 | مشغل محلي PGlite (نفس migrations، كل كتابة محفوظة قبل الرد — D-039) | ✅ | `S/driver/local/*`, `supabase/local/bootstrap.sql`, `supabase/seed/dev_seed.sql` | `tests/db/seed.test.ts`، كل e2e |
-| FND-05 | مشغل Supabase | 🟨 | `S/driver/supabase/index.ts` | يتطلب `pnpm db:push` على المشروع |
+| FND-05 | مشغل Supabase | 🟨 | `S/driver/supabase/index.ts` | القاعدة مطبقة على المشروع الإنتاجي `kxidwjjuqhohlxemxqab` (D-046): 51 جدولاً كلها RLS، 9 حاويات تخزين، Realtime، pg_cron؛ بناء الإنتاج يصل إلى Auth الحقيقي (خطأ متوقع لحساب غير موجود). ينقص: تجربة كاملة بحساب حقيقي (حساب المدير) |
 | FND-06 | الاختبارات (Vitest + PGlite + Playwright) | ✅ | `vite.config.ts`, `playwright.config.ts`, `tests/` | `pnpm verify`, `pnpm test:e2e` |
 
 ## المستخدمون والصلاحيات

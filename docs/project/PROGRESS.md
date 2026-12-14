@@ -85,6 +85,13 @@
 
 - **Supabase عبر الموصل (2026-12-13):** موصل Supabase المربوط بالجلسة يصل إلى حساب فيه مشروعان فقط: «school» (تطبيق مدرسة حي ببيانات حقيقية، لم يُلمس) و«directory». مشروع تعلّم `gyjmfgjkkoilxxwxwjgt` أعاد «ليس لديك صلاحية». لم يتغير شيء على Supabase. الحل بيد المالك: إعادة ربط الموصل بالحساب المالك للمشروع، أو `SUPABASE_DB_URL` في `.env.local`، أو الموافقة على مشروع جديد.
 
+## Supabase الحقيقي — 2026-12-14
+- المالك أنشأ حساب Supabase جديداً «Ta3lim» وربطه بموصل ثانٍ. المشروع `kxidwjjuqhohlxemxqab` (eu-west-1) كان فارغاً؛ طُبقت عليه migrations `0001..0014` عبر الموصل (D-046): كل ملف يُجلب من GitHub عند `1e5dbee` ويُرفض إن لم يطابق SHA-256، ثم حُذف امتداد `http` المؤقت. لا seed تجريبي (0 مستخدمين).
+- التحقق: 51 جدولاً في `public` كلها بـ RLS، 92 دالة عامة و63 خاصة، 9 حاويات تخزين، 6 جداول في Realtime، `pg_trgm` و`pg_cron` (مهمة `ta3lim-jobs` كل 5 دقائق)، 11 إعداداً في `app_settings`. REST/RPC بالمفتاح العام: `server_time` ✅، `me` = null للزائر، الزائر لا يرى المواد (RLS).
+- بناء الإنتاج (`PUBLIC_BACKEND=supabase`) يتصل بالمشروع: محاولة دخول بحساب وهمي ⇐ `POST /auth/v1/token → 400` ورسالة «البريد أو كلمة السر غير صحيحة». ملاحظة اختبار: كل تشغيل لـ Playwright يعيد بناء `build/` بالمشغل المحلي (webServer)، فاختبارات الإنتاج تُشغَّل بسكربت مستقل.
+- `.env.local` (غير مرفوع): `PUBLIC_SUPABASE_URL` والمفتاح العام و`PUBLIC_RELEASES_BASE_URL` للمشروع الجديد؛ `src-tauri/tauri.conf.json` و`supabase/config.toml` محدّثان.
+- مستشار الأمان: 4 جداول بلا سياسات (مقصود: لا وصول مباشر، فقط عبر دوال الخادم)؛ تحذيرات «دوال SECURITY DEFINER قابلة للتنفيذ» للزائر والمسجل (مقصودة: الدوال هي الـ API وتتحقق من الدور داخلياً). تقوية مقترحة: سحب EXECUTE من `anon` عن الدوال التي تتطلب الدخول (migration جديدة + اختبارات).
+
 ## متبقٍ
 1. اختبار APK على جهاز Android حقيقي أو تمكين تسريع المحاكي؛ صورة Android 36 وAVD جاهزان لكن المحاكي بقي offline. Android TV ما زال متحققاً في المتصفح فقط.
 2. بناء Windows (تثبيت Rust + Visual Studio Build Tools) ثم `pnpm keys:tauri` و`pnpm tauri:build`.
@@ -160,5 +167,6 @@
 | 2026-12-13 | `pnpm test:e2e` + `pnpm verify` (تأجيل الطابور) | ✅ 63 ناجحة + 11 تخطياً مقصوداً · 84/84 · `/welcome` JS ثابت 91.8KB gzip |
 
 ## الخطوة التالية المحددة
-لإكمال التحقق الإنتاجي (يتطلب المالك): أضف `SUPABASE_DB_URL` إلى `.env.local`، شغّل `pnpm db:push -- --dry` ثم `pnpm db:push` (migrations 0001–0014)، وبعدها جرّب الدخول والمواد بـ `PUBLIC_BACKEND=supabase`. خارج بيئة الكود أيضاً: keystore Android (`pnpm keys:android`)، Rust + MSVC لبناء Windows، جهاز Android حقيقي أو محاكٍ بتسريع.
-دون مفاتيح: أُنجز تخفيف JS الصفحات العامة (D-045)؛ ما بقي فيها هو وقت تشغيل Svelte والموجّه والقاموسان. Supabase: ينتظر حساباً جديداً يربطه المالك بموصل Supabase (أو `SUPABASE_DB_URL`).
+1. (المالك) سجّل حساب المدير في التطبيق المتصل بالمشروع الجديد (أو أعطني البريد بعد التسجيل) ⇐ أرقّيه إلى مدير عبر SQL، ثم يفعّل التحقق بخطوتين. واضبط في Supabase ⇐ Authentication ⇐ URL Configuration رابط الموقع النهائي عند توفره.
+2. (دون مفاتيح) migration `0015`: سحب EXECUTE من `anon` عن دوال `public` التي تتطلب الدخول مع قائمة سماح (`server_time`، `latest_release`، ...)، واختبارات قاعدة تثبت أن الزائر يُرفض قبل الوصول للدالة.
+3. نشر الويب (يحتاج موافقة المالك على الاستضافة، مثلاً Vercel المربوط الآن) ونشر Edge Functions، ثم أسرار OpenRouter/FCM/Cloudflare.

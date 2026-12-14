@@ -54,7 +54,7 @@
 		"updater": {
 			"pubkey": "RUN_pnpm_keys:tauri_TO_SET_THE_PUBLIC_KEY",
 			"endpoints": [
-				"https://gyjmfgjkkoilxxwxwjgt.supabase.co/storage/v1/object/public/releases/stable/windows.json"
+				"https://kxidwjjuqhohlxemxqab.supabase.co/storage/v1/object/public/releases/stable/windows.json"
 			],
 			"windows": { "installMode": "passive" }
 		},

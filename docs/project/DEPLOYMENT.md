@@ -19,7 +19,7 @@ pnpm dev                             # المشغل المحلي: لا يحتا�
 الحسابات التجريبية (المشغل المحلي فقط): `admin@demo.local`, `teacher@demo.local`, `student@demo.local`, `free@demo.local` — كلمة السر `demo12345`.
 
 ## 2. بيئة الإنتاج
-- **Supabase**: المشروع `gyjmfgjkkoilxxwxwjgt` (المنطقة حسب الإنشاء). خطة Pro مستحسنة للإنتاج (نسخ احتياطية يومية + PITR اختياري + حدود حجم أكبر).
+- **Supabase**: المشروع `kxidwjjuqhohlxemxqab` في منظمة «Ta3lim» (eu-west-1؛ منذ 2026-12-14، يحل محل `gyjmfgjkkoilxxwxwjgt` الذي لم يعد متاحاً — D-046). خطة Pro مستحسنة للإنتاج (نسخ احتياطية يومية + PITR اختياري + حدود حجم أكبر).
 - **الويب/PWA**: موقع ثابت من `build/` على Cloudflare Pages (مجاني، CDN قريب من الجزائر) أو أي استضافة ثابتة. مع fallback SPA إلى `index.html`.
 - **الإصدارات**: Supabase Storage bucket `releases` (عام) — أو GitHub Releases (`RELEASE_TARGET=github`).
 
@@ -37,7 +37,7 @@ pnpm db:push -- --dry   # يعرض ما سيطبق دون تنفيذ
 ### Edge Functions
 ```powershell
 npx supabase login
-npx supabase link --project-ref gyjmfgjkkoilxxwxwjgt
+npx supabase link --project-ref kxidwjjuqhohlxemxqab
 npx supabase secrets set OPENROUTER_API_KEY=... FCM_SERVICE_ACCOUNT_JSON=... LIVE_PROVIDER=cloudflare CF_ACCOUNT_ID=... CF_STREAM_TOKEN=... LIVE_WEBHOOK_SECRET=...
 npx supabase functions deploy ai-assistant
 npx supabase functions deploy push-dispatch
