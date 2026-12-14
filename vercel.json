@@ -1,0 +1,17 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"services": {
+		"app": {
+			"root": ".",
+			"framework": "sveltekit-1",
+			"outputDirectory": "build",
+			"rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+		}
+	},
+	"rewrites": [
+		{
+			"source": "/(.*)",
+			"destination": { "service": "app" }
+		}
+	]
+}
