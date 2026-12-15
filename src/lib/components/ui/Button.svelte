@@ -5,7 +5,7 @@
 
 	interface Props extends Omit<HTMLButtonAttributes, 'children'> {
 		variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'tinted';
-		size?: 'sm' | 'md' | 'lg';
+		size?: 'sm' | 'md' | 'lg' | 'pill';
 		loading?: boolean;
 		block?: boolean;
 		href?: string;
@@ -54,36 +54,41 @@
 		min-block-size: var(--control-h);
 		padding-inline: var(--s-5);
 		border: 1px solid transparent;
-		border-radius: var(--r-md);
-		font: var(--t-callout);
-		font-weight: 600;
+		border-radius: var(--r-full);
+		font: var(--t-button);
 		cursor: pointer;
 		user-select: none;
 		white-space: nowrap;
 		text-decoration: none;
 		transition:
-			background var(--d-fast) var(--ease),
+			background-color var(--d-fast) var(--ease),
 			transform var(--d-fast) var(--ease),
+			filter var(--d-fast),
 			opacity var(--d-fast);
 	}
 	.btn:active:not(:disabled) {
-		transform: scale(0.98);
+		transform: scale(0.97);
+		filter: brightness(0.94);
 	}
 	.btn:disabled,
 	.btn[aria-disabled='true'] {
 		opacity: 0.45;
 		cursor: not-allowed;
 		pointer-events: none;
+		box-shadow: none;
 	}
 	.block {
 		inline-size: 100%;
 	}
-	.sm {
-		min-block-size: 36px;
-		padding-inline: var(--s-3);
-		font: var(--t-footnote);
-		font-weight: 600;
-		border-radius: var(--r-sm);
+	/* Reference 2 pills: 32 px visual height; .touch keeps the 44 px hit area (design.md §3.8.17) */
+	.sm,
+	.pill {
+		min-block-size: var(--pill-h);
+		padding-inline: var(--s-4);
+		font: var(--t-label);
+	}
+	.pill {
+		font: var(--t-button);
 	}
 	.lg {
 		min-block-size: 52px;
@@ -91,11 +96,16 @@
 		font-size: 1.0625rem;
 	}
 	.primary {
-		background: var(--c-brand);
+		background-color: var(--c-brand);
+		background-image: var(--g-gloss), var(--g-brand);
 		color: var(--c-on-brand);
+		box-shadow: var(--shadow-btn);
 	}
-	.primary:hover {
-		background: var(--c-brand-strong);
+	@media (hover: hover) {
+		.primary:hover {
+			background-color: var(--c-brand-strong);
+			filter: brightness(1.06);
+		}
 	}
 	.secondary {
 		background: var(--c-surface-2);

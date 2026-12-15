@@ -56,12 +56,14 @@
 	h1 {
 		font: var(--t-title-2);
 	}
+	/* design.md §3.8.2: hero title + subtitle on the page background */
 	.large h1 {
-		font: var(--t-title-1);
+		font: var(--t-hero);
+		color: var(--c-text);
 	}
 	.titles p {
-		font: var(--t-callout);
-		font-weight: 400;
+		font: var(--t-subtitle);
+		margin-block-start: 2px;
 	}
 	.back {
 		display: grid;

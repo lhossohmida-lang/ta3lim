@@ -21,7 +21,8 @@ body {
 	min-height: 100dvh;
 	font: var(--t-body);
 	color: var(--c-text);
-	background: var(--c-bg);
+	/* role pages paint the Reference 2 page gradient (design.md §3.9); none elsewhere and in dark */
+	background: var(--g-page), var(--c-bg);
 	-webkit-font-smoothing: antialiased;
 	-webkit-tap-highlight-color: transparent;
 }
@@ -49,34 +50,6 @@ a {
 	text-decoration: none;
 }
 
-:root[data-role='student'] body {
-	background:
-		radial-gradient(ellipse at 8% 2%, rgb(162 181 255 / 0.2), transparent 38rem),
-		radial-gradient(ellipse at 92% 26%, rgb(150 236 221 / 0.14), transparent 34rem), var(--c-bg);
-}
-:root[data-theme='dark'][data-role='student'] body {
-	background:
-		radial-gradient(ellipse at 8% 2%, rgb(81 97 184 / 0.16), transparent 38rem),
-		radial-gradient(ellipse at 92% 26%, rgb(42 119 112 / 0.12), transparent 34rem), var(--c-bg);
-}
-:root[data-role='teacher'] body {
-	background:
-		radial-gradient(ellipse at 100% 0%, rgb(182 224 214 / 0.22), transparent 34rem), var(--c-bg);
-}
-:root[data-role='admin'] body {
-	background: var(--c-bg);
-}
-
-:root[data-role='student'] .card {
-	background: color-mix(in srgb, var(--c-surface) 94%, transparent);
-	border-color: var(--c-border);
-	box-shadow: var(--shadow-1);
-	backdrop-filter: blur(14px) saturate(140%);
-	-webkit-backdrop-filter: blur(14px) saturate(140%);
-}
-:root[data-role='student'] .card.interactive:hover {
-	box-shadow: var(--shadow-2);
-}
 :root[data-role='teacher'] .teacher-dashboard .tile,
 :root[data-role='teacher'] .teacher-dashboard .card {
 	border-radius: var(--r-lg);
@@ -108,52 +81,6 @@ a {
 	box-shadow: var(--shadow-1);
 }
 
-/* Shared page chrome follows the active workspace personality. */
-:root[data-role='student'] .page:not(.student-home) > .ph {
-	position: relative;
-	padding: var(--s-4) var(--s-5);
-	border: 1px solid color-mix(in srgb, var(--c-brand) 12%, var(--c-border));
-	border-radius: var(--r-lg);
-	background: linear-gradient(
-		112deg,
-		color-mix(in srgb, #7b8bed 13%, var(--c-surface)),
-		var(--c-surface)
-	);
-	box-shadow: var(--shadow-1);
-	backdrop-filter: blur(14px) saturate(135%);
-	-webkit-backdrop-filter: blur(14px) saturate(135%);
-}
-:root[data-role='student'] .btn.primary {
-	background: linear-gradient(105deg, #3f5cc9, #694fce 58%, #168eae);
-	box-shadow: 0 8px 20px rgb(76 83 190 / 0.2);
-}
-:root[data-role='student'] .btn.primary:hover {
-	background: linear-gradient(105deg, #344db1, #5d45bd 58%, #107f9d);
-}
-:root[data-role='teacher'] .page > .ph {
-	padding-block: var(--s-3);
-	padding-inline-start: var(--s-4);
-	border-inline-start: 3px solid color-mix(in srgb, var(--c-accent) 70%, var(--c-brand));
-}
-:root[data-role='teacher'] .btn.primary {
-	background: linear-gradient(105deg, #08796d, #159b85);
-	box-shadow: 0 6px 16px rgb(13 128 108 / 0.16);
-}
-:root[data-role='teacher'] .btn.primary:hover {
-	background: linear-gradient(105deg, #075e55, #0d806e);
-}
-:root[data-role='admin'] .page > .ph {
-	padding-block-end: var(--s-3);
-	border-block-end: 1px solid var(--c-border);
-}
-:root[data-role='admin'] .btn.primary {
-	border-radius: var(--r-sm);
-	box-shadow: 0 2px 5px rgb(22 38 66 / 0.12);
-}
-:root[data-role='admin'] .card {
-	border-radius: var(--r-md);
-}
-
 @media (max-width: 767px) {
 	:root[data-role='teacher'] .teacher-kpis {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -166,12 +93,6 @@ a {
 	}
 	:root[data-role='teacher'] .teacher-spaces > .card:first-child {
 		grid-column: auto;
-	}
-	:root[data-role='student'] .page:not(.student-home) > .ph {
-		padding: var(--s-3) var(--s-4);
-	}
-	:root[data-role='teacher'] .page > .ph {
-		padding-inline-start: var(--s-3);
 	}
 }
 /* links inside running text are underlined: colour is not the only cue (WCAG 1.4.1) */

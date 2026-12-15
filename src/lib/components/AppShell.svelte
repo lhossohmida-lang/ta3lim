@@ -199,7 +199,7 @@
 				class:active={active(item)}
 				aria-current={active(item) ? 'page' : undefined}
 			>
-				<Icon size={22} />
+				<span class="ic"><Icon size={22} /></span>
 				<span>{item.label}</span>
 			</a>
 		{/each}
@@ -233,36 +233,30 @@
 		min-inline-size: 0;
 		padding-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 	}
+	/* design.md §3.8.1: logo tile + wordmark at inline-start, icon buttons at inline-end */
 	.brand {
 		display: flex;
 		align-items: center;
 		gap: var(--s-2);
-		color: var(--c-text);
-		font: var(--t-title-3);
-		font-weight: 700;
+		color: var(--c-wordmark);
+		font: var(--t-wordmark);
 	}
 	.logo {
 		display: grid;
 		place-items: center;
 		inline-size: 32px;
 		block-size: 32px;
-		border-radius: 10px;
-		background: var(--c-brand);
-		color: var(--c-on-brand);
-		font-size: 1.1rem;
-		font-weight: 700;
+		border-radius: 8px;
+		background: var(--g-logo);
+		box-shadow: inset 0 0 0 1px var(--c-rim);
+		color: #ffffff;
 	}
+	/* The header sits on the page gradient and scrolls with the page, as drawn */
 	.topbar {
-		position: sticky;
-		inset-block-start: 0;
-		z-index: 20;
 		display: flex;
 		align-items: center;
 		gap: var(--s-1);
-		padding: calc(var(--s-2) + env(safe-area-inset-top)) var(--page-pad) var(--s-2);
-		background: color-mix(in srgb, var(--c-bg) 86%, transparent);
-		backdrop-filter: saturate(1.6) blur(14px);
-		-webkit-backdrop-filter: saturate(1.6) blur(14px);
+		padding: calc(var(--s-3) + env(safe-area-inset-top)) var(--page-pad) var(--s-1);
 	}
 	.mobile-more {
 		display: inline-flex;
@@ -299,6 +293,7 @@
 	.sidebar {
 		display: none;
 	}
+	/* design.md §3.8.21: opaque role-tinted bar, hairline + soft upward glow */
 	.tabbar {
 		position: fixed;
 		z-index: 30;
@@ -308,10 +303,11 @@
 		grid-template-columns: repeat(5, 1fr);
 		block-size: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 		padding-block-end: env(safe-area-inset-bottom);
-		background: color-mix(in srgb, var(--c-surface) 92%, transparent);
-		backdrop-filter: saturate(1.6) blur(14px);
-		-webkit-backdrop-filter: saturate(1.6) blur(14px);
-		border-block-start: 1px solid var(--c-border);
+		background: var(--c-nav-bg);
+		border-block-start: 1px solid var(--c-nav-line);
+		box-shadow:
+			inset 0 1px 0 var(--c-rim-inner),
+			var(--shadow-nav);
 	}
 	.tabbar a {
 		display: flex;
@@ -319,12 +315,29 @@
 		align-items: center;
 		justify-content: center;
 		gap: 2px;
-		color: var(--c-text-3);
+		color: var(--c-nav-text);
 		font: var(--t-caption);
-		font-size: 0.6875rem;
+	}
+	.tabbar .ic {
+		display: grid;
+		place-items: center;
+		inline-size: 40px;
+		block-size: 28px;
+		border-radius: var(--r-sm);
+		transition:
+			background-color var(--d-base) var(--ease),
+			transform var(--d-base) var(--ease);
 	}
 	.tabbar a.active {
-		color: var(--c-brand);
+		color: var(--c-nav-active);
+		font-weight: 700;
+	}
+	.tabbar a.active .ic {
+		background: var(--c-nav-pill);
+		color: var(--c-nav-active-icon);
+	}
+	.tabbar a.active .ic :global(svg) {
+		fill: color-mix(in srgb, currentColor 18%, transparent);
 	}
 
 	@media (min-width: 768px) {
@@ -352,8 +365,8 @@
 			gap: var(--s-6);
 			block-size: 100dvh;
 			padding: var(--s-6) var(--s-4);
-			border-inline-end: 1px solid var(--c-border);
-			background: var(--c-surface);
+			border-inline-end: 1px solid var(--c-nav-line);
+			background: var(--c-nav-bg);
 			overflow-y: auto;
 		}
 		.sidebar nav {
@@ -368,16 +381,19 @@
 			min-block-size: 44px;
 			padding-inline: var(--s-3);
 			border-radius: var(--r-md);
-			color: var(--c-text-2);
+			color: var(--c-nav-text);
 			font: var(--t-callout);
 		}
 		.sidebar nav a:hover {
 			background: var(--c-surface-2);
 		}
 		.sidebar nav a.active {
+			background: var(--c-nav-pill);
+			color: var(--c-nav-active);
+			font-weight: 700;
+		}
+		:global(:root[data-role='student']) .sidebar nav a.active {
 			background: var(--c-brand-soft);
-			color: var(--c-brand);
-			font-weight: 600;
 		}
 		hr {
 			border: 0;

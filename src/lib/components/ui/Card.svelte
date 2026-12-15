@@ -51,19 +51,22 @@
 		font: inherit;
 		text-decoration: none;
 	}
-	.interactive {
-		cursor: pointer;
-		transition:
-			transform var(--d-fast) var(--ease),
-			border-color var(--d-fast),
-			box-shadow var(--d-fast);
-	}
-	.interactive:hover {
-		border-color: var(--c-surface-3);
+	/* Reference 2 cards: white rim, inner top highlight and a role-tinted shadow (design.md §3.6) */
+	:global(:root[data-role]) .card {
+		border-color: var(--c-rim);
 		box-shadow: var(--shadow-2);
 	}
+	.interactive {
+		cursor: pointer;
+		transition: transform var(--d-base) var(--ease);
+	}
+	@media (hover: hover) {
+		.interactive:hover {
+			transform: translateY(-2px);
+		}
+	}
 	.interactive:active {
-		transform: scale(0.985);
+		transform: scale(0.98);
 	}
 	.pad-none {
 		padding: 0;
@@ -91,6 +94,9 @@
 	}
 	.muted {
 		background: var(--c-surface-2);
+		box-shadow: none;
+	}
+	:global(:root[data-role]) .muted {
 		box-shadow: none;
 	}
 </style>

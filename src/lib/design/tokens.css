@@ -1,6 +1,7 @@
-/* Ta3lim design tokens — single source of truth (docs/project/DESIGN_SYSTEM.md).
+/* Ta3lim design tokens — single source of truth (design.md §3.2.6, docs/project/DESIGN_SYSTEM.md).
  * Every text colour reaches WCAG AA (≥ 4.5:1) on every surface of its theme (D-035); --c-accent is a
- * fill/decoration colour, text and icons on light backgrounds use --c-accent-text. */
+ * fill/decoration colour, text and icons on light backgrounds use --c-accent-text.
+ * Role palettes follow docs/design-references/reference-2.png (D-048). */
 :root {
 	color-scheme: light;
 	--c-bg: #fafaf9;
@@ -24,9 +25,68 @@
 	--c-warning-soft: #fdf1dc;
 	--c-success: #1a7842;
 	--c-success-soft: #e5f4ea;
-	--c-live: #d04246;
+	--c-live: #ee0010;
 	--c-focus: #2d7ff9;
 	--c-overlay: rgb(10 10 9 / 0.45);
+
+	/* design.md §3.2.6 — shared by every role */
+	--g-dir: 90deg; /* physical left → right, as drawn in RTL */
+	--c-ink: #04052e;
+	--c-live-soft: #f8d4e0;
+	--c-live-text: #c00000;
+	--c-notify: #ed0027;
+	--c-new-soft: #e1e4f4;
+	--c-new-text: #161c5e;
+	--c-rim: rgb(255 255 255 / 0.72);
+	--c-rim-inner: rgb(255 255 255 / 0.8);
+	--c-divider: rgb(4 5 46 / 0.06);
+
+	/* Role-only design tokens: neutral defaults for pages without a role (welcome, sign-in). */
+	--g-page: none;
+	--g-hero-card: none;
+	--g-revenue-card: none;
+	--g-chart-card: none;
+	--g-brand: none;
+	--g-brand-bright: var(--g-brand);
+	--g-gloss: none;
+	--g-logo: linear-gradient(180deg, var(--c-brand) 0%, var(--c-brand-strong) 100%);
+	--g-figure-revenue: none;
+	--c-surface-schedule: var(--c-surface);
+	--c-surface-alt: var(--c-surface);
+	--c-surface-row: var(--c-surface-2);
+	--c-tile-math: var(--c-surface-2);
+	--c-tile-physics: var(--c-surface-2);
+	--c-tile-video: var(--c-surface-3);
+	--c-chip-active: var(--c-brand-soft);
+	--c-chip-divider: var(--c-border);
+	--c-dot: var(--c-text-3);
+	--c-dot-active: var(--c-brand);
+	--c-chevron-bg: var(--c-brand-soft);
+	--c-field: var(--c-surface-2);
+	--c-ring-track: var(--c-surface-3);
+	--c-wordmark: var(--c-text);
+	--c-figure: var(--c-text);
+	--c-kpi-label: var(--c-text);
+	--c-row-title: var(--c-text);
+	--c-text-time: var(--c-text-2);
+	--c-ring-text: var(--c-text);
+	--c-day: var(--c-text-2);
+	--c-day-active: var(--c-text);
+	--c-axis: var(--c-text-2);
+	--c-legend: var(--c-text-2);
+	--c-amount: var(--c-brand);
+	--c-link: var(--c-brand);
+	--c-link-chevron: var(--c-link);
+	--c-growth: var(--c-success);
+	--c-accent-2: var(--c-accent);
+	--c-chart-1: var(--c-brand);
+	--c-chart-2: var(--c-accent);
+	--c-nav-bg: var(--c-surface);
+	--c-nav-line: var(--c-border);
+	--c-nav-text: var(--c-text-2);
+	--c-nav-active: var(--c-brand);
+	--c-nav-active-icon: var(--c-nav-active);
+	--c-nav-pill: var(--c-brand-soft);
 
 	--font: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
 	--t-display: 700 2.125rem/1.25 var(--font);
@@ -37,6 +97,22 @@
 	--t-callout: 500 0.9375rem/1.55 var(--font);
 	--t-footnote: 400 0.8125rem/1.5 var(--font);
 	--t-caption: 500 0.75rem/1.4 var(--font);
+	/* design.md §3.3.2 */
+	--t-hero: 700 1.625rem/1.3 var(--font);
+	--t-figure-xl: 700 1.5625rem/1.1 var(--font);
+	--t-wordmark: 700 1.3125rem/1 var(--font);
+	--t-figure-l: 700 1.3125rem/1.15 var(--font);
+	--t-figure-m: 700 1.25rem/1 var(--font);
+	--t-card-title: 700 1.0625rem/1.35 var(--font);
+	--t-button: 700 0.9375rem/1.2 var(--font);
+	--t-row-title: 700 0.9375rem/1.4 var(--font);
+	--t-section: 700 0.875rem/1.4 var(--font);
+	--t-subtitle: 400 0.8125rem/1.5 var(--font);
+	--t-label: 700 0.8125rem/1.3 var(--font);
+	--t-growth: 600 0.8125rem/1.2 var(--font);
+	--t-kpi-label: 700 0.75rem/1.3 var(--font);
+	--t-meta: 500 0.75rem/1.5 var(--font);
+	--t-axis: 500 0.6875rem/1.2 var(--font);
 
 	--s-1: 4px;
 	--s-2: 8px;
@@ -49,13 +125,16 @@
 	--s-14: 56px;
 	--s-18: 72px;
 
-	--r-sm: 8px;
+	--r-sm: 10px;
 	--r-md: 12px;
 	--r-lg: 18px;
 	--r-full: 999px;
 
 	--shadow-1: 0 1px 2px rgb(0 0 0 / 0.05);
 	--shadow-2: 0 6px 24px rgb(0 0 0 / 0.08);
+	--shadow-2-warm: var(--shadow-2);
+	--shadow-btn: none;
+	--shadow-nav: none;
 
 	--d-fast: 140ms;
 	--d-base: 220ms;
@@ -65,10 +144,16 @@
 	--page-pad: var(--s-4);
 	--content-max: 1200px;
 	--read-max: 720px;
-	--tabbar-h: 64px;
+	--tabbar-h: 56px;
+	--pill-h: 32px; /* visual height; the hit area stays var(--touch) through .touch */
 	--sidebar-w: 248px;
 	--control-h: 44px;
 	--touch: 44px;
+}
+
+/* The bright or warm end of horizontal gradients stays at inline-start in both directions. */
+:root[dir='ltr'] {
+	--g-dir: 270deg;
 }
 
 :root[data-theme='dark'] {
@@ -101,28 +186,59 @@
 	--shadow-2: 0 0 0 1px var(--c-border);
 }
 
-/* Student: airy glass surfaces with a blue, violet and mint study palette. */
+/* Student — Reference 2: royal blue and cyan on a pale sky gradient (design.md §3.9.1). */
 :root[data-role='student'] {
-	--c-bg: #f4f6ff;
-	--c-surface: rgb(255 255 255 / 0.82);
-	--c-surface-2: #edf0ff;
-	--c-surface-3: #dfe5ff;
-	--c-border: rgb(120 139 208 / 0.22);
-	--c-text: #1d2542;
-	--c-text-2: #4c5878;
-	--c-text-3: #5d6884;
-	--c-brand: #4356c5;
-	--c-brand-strong: #3445a8;
-	--c-brand-soft: #e7ebff;
+	--c-bg: #d6e5fd;
+	--g-page:
+		radial-gradient(70% 22% at 88% 9%, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0) 100%),
+		linear-gradient(180deg, #c0d6fd 0%, #cee0fd 32%, #dbe9fe 70%, #e2edfe 100%);
+	--c-surface: #f0f3fe;
+	--g-hero-card: linear-gradient(180deg, #deeafd 0%, #bce0fd 100%);
+	--c-surface-2: #ebf3fe;
+	--c-surface-3: #dfebfd;
+	--c-tile-math: #e9f1fd;
+	--c-tile-physics: #e8f7fc;
+	--c-chevron-bg: #d9e8fe;
+	--c-border: rgb(35 42 123 / 0.14);
+	--c-wordmark: #050645;
+	--c-text: #232a7b;
+	--c-text-2: #3f4c8c;
+	--c-text-3: #4d5c92;
+	--c-text-time: #23266a;
+	--c-brand: #0052ec;
+	--c-brand-strong: #0220ae;
+	--c-brand-soft: #d9e8fe;
 	--c-on-brand: #ffffff;
-	--c-accent: #1a9388;
-	--c-accent-text: #08766e;
-	--c-accent-soft: #def7f1;
-	--c-focus: #495de0;
-	--shadow-1: 0 8px 28px rgb(64 82 157 / 0.08);
-	--shadow-2: 0 16px 44px rgb(64 82 157 / 0.16);
-	--r-md: 18px;
+	--c-accent: #0c9ce9;
+	--c-accent-text: #005e9e;
+	--c-accent-soft: #dff2fc;
+	--c-danger: #aa2b23;
+	--c-warning: #834e00;
+	--c-success: #176839;
+	--c-ring-track: #c6d7fb;
+	--c-ring-text: #010346;
+	--g-logo: linear-gradient(180deg, #06919d 0%, #057590 100%);
+	--g-brand: linear-gradient(var(--g-dir), #0550e1 0%, #046ef0 50%, #0075e0 100%);
+	--g-brand-bright: linear-gradient(var(--g-dir), #025adb 0%, #007ac7 70%, #007fb0 100%);
+	--g-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0) 55%);
+	--c-nav-bg: #eaf2fd;
+	--c-nav-line: #d6e4fb;
+	--c-nav-text: #394c9b;
+	--c-nav-active: #0e2db2;
+	--c-nav-active-icon: #002ab1;
+	--c-nav-pill: transparent;
+	--c-focus: #0052ec;
+	--shadow-1: 0 2px 6px rgb(30 130 216 / 0.08);
+	--shadow-2:
+		inset 0 1px 0 var(--c-rim-inner), 0 10px 24px -8px rgb(30 130 216 / 0.28),
+		0 2px 6px rgb(30 130 216 / 0.08);
+	--shadow-btn: 0 8px 18px -6px rgb(2 90 219 / 0.55);
+	--shadow-nav: 0 -8px 24px rgb(30 130 216 / 0.08);
+	--r-md: 16px;
 	--r-lg: 26px;
+	--t-hero: 700 1.5rem/1.3 var(--font);
+	--t-section: 700 0.8125rem/1.4 var(--font);
+	--t-subtitle: 400 0.875rem/1.5 var(--font);
 }
 
 :root[data-theme='dark'][data-role='student'] {
@@ -146,29 +262,63 @@
 	--shadow-2: 0 16px 44px rgb(0 0 0 / 0.3);
 }
 
-/* Teacher: calm teal surfaces and a denser, modular workspace. */
+/* Teacher — Reference 2: teal on a misty green page (design.md §3.9.2). */
 :root[data-role='teacher'] {
-	--c-bg: #f1f8f7;
-	--c-surface: #ffffff;
-	--c-surface-2: #eaf4f2;
-	--c-surface-3: #d8e9e5;
-	--c-border: #d5e5e1;
-	--c-text: #172b2b;
-	--c-text-2: #465f5b;
-	--c-text-3: #5b716d;
-	--c-brand: #08796d;
-	--c-brand-strong: #075e55;
-	--c-brand-soft: #ddf2ed;
+	--c-bg: #e2eff0;
+	--g-page:
+		radial-gradient(75% 30% at 0% 0%, rgb(180 227 225 / 0.9) 0%, rgb(180 227 225 / 0) 100%),
+		linear-gradient(180deg, #dfeeef 0%, #e5eff0 100%);
+	--c-surface: #f3f5fc;
+	--c-surface-schedule: #f2f4fa;
+	--c-surface-alt: #f6f8f9;
+	--c-surface-2: #ebf3f4;
+	--c-surface-row: #f3f7f9;
+	--c-surface-3: #e9edf6;
+	--c-tile-video: #dbf5f2;
+	--c-chip-active: #d4f2f7;
+	--c-chip-divider: #e8f4f8;
+	--c-dot-active: #037e8e;
+	--c-dot: #769ebc;
+	--c-border: rgb(6 5 65 / 0.12);
+	--c-wordmark: #060541;
+	--c-text: #060541;
+	--c-text-2: #4f5a7e;
+	--c-text-3: #64668a;
+	--c-figure: #034a55;
+	--c-day: #444b78;
+	--c-day-active: #0f3554;
+	--c-brand: #057774;
+	--c-brand-strong: #025e6c;
+	--c-brand-soft: #d4f2f7;
 	--c-on-brand: #ffffff;
-	--c-accent: #20a78f;
-	--c-accent-text: #08766a;
-	--c-accent-soft: #def6ef;
-	--c-focus: #087f73;
-	--shadow-1: 0 4px 18px rgb(24 91 78 / 0.06);
-	--shadow-2: 0 12px 30px rgb(24 91 78 / 0.12);
-	--r-md: 16px;
+	--c-link: #00778b;
+	--c-accent: #02a7c0;
+	--c-accent-text: #00728a;
+	--c-accent-soft: #d9f3f6;
+	--g-logo: linear-gradient(180deg, #069386 0%, #057590 100%);
+	--g-brand:
+		radial-gradient(60% 120% at 0% 0%, rgb(6 183 134 / 0.55) 0%, rgb(6 183 134 / 0) 100%),
+		linear-gradient(var(--g-dir), #027d79 0%, #008477 45%, #00829a 100%);
+	--g-gloss: linear-gradient(180deg, rgb(255 255 255 / 0.18) 0%, rgb(255 255 255 / 0) 55%);
+	--c-nav-bg: #ebf5f4;
+	--c-nav-line: #d4e9e7;
+	--c-nav-text: #404573;
+	--c-nav-active: #07585f;
+	--c-nav-active-icon: #025e6c;
+	--c-nav-pill: #d1eff1;
+	--c-focus: #057774;
+	--shadow-1: 0 2px 6px rgb(33 136 149 / 0.06);
+	--shadow-2:
+		inset 0 1px 0 var(--c-rim-inner), 0 10px 24px -10px rgb(33 136 149 / 0.3),
+		0 2px 6px rgb(33 136 149 / 0.06);
+	--shadow-btn: 0 8px 18px -6px rgb(15 121 134 / 0.5);
+	--shadow-nav: 0 -8px 24px rgb(33 136 149 / 0.08);
+	--r-md: 14px;
 	--r-lg: 22px;
 	--sidebar-w: 272px;
+	--t-hero: 700 1.625rem/1.3 var(--font);
+	--t-section: 700 0.875rem/1.4 var(--font);
+	--t-subtitle: 400 0.8125rem/1.5 var(--font);
 }
 
 :root[data-theme='dark'][data-role='teacher'] {
@@ -192,29 +342,73 @@
 	--shadow-2: 0 12px 30px rgb(0 0 0 / 0.28);
 }
 
-/* Admin: crisp neutral canvas, navy controls and restrained elevation. */
+/* Admin — Reference 2: lavender and purple with gold, warm toward the bottom (design.md §3.9.3). */
 :root[data-role='admin'] {
-	--c-bg: #f4f6fa;
-	--c-surface: #ffffff;
-	--c-surface-2: #f1f3f7;
-	--c-surface-3: #e5e9f0;
-	--c-border: #dce1e9;
-	--c-text: #182235;
-	--c-text-2: #4a566b;
-	--c-text-3: #606c7e;
-	--c-brand: #344b77;
-	--c-brand-strong: #24395f;
-	--c-brand-soft: #e8edf6;
+	--c-bg: #e5dff5;
+	--g-page:
+		radial-gradient(70% 30% at 0% 4%, rgb(197 185 248 / 0.9) 0%, rgb(197 185 248 / 0) 100%),
+		radial-gradient(45% 16% at 45% 14%, rgb(242 226 224 / 0.9) 0%, rgb(242 226 224 / 0) 100%),
+		radial-gradient(110% 45% at 50% 100%, rgb(250 230 220 / 1) 0%, rgb(250 230 220 / 0) 100%),
+		linear-gradient(180deg, #e2dcf5 0%, #ebe4f5 55%, #f5e7e7 100%);
+	--c-surface: #f3f0fd;
+	--g-revenue-card: linear-gradient(180deg, #ebe6fc 0%, #f8eeea 100%);
+	--g-chart-card: linear-gradient(180deg, #f3f1fa 0%, #f5eeef 100%);
+	--c-surface-2: #f8ebed;
+	--c-surface-row: #f8eef1;
+	--c-surface-3: #f9e8d4;
+	--c-field: #f5f2f8;
+	--c-border: rgb(37 31 106 / 0.13);
+	--c-wordmark: #251f6a;
+	--c-text: #251f6a;
+	--c-text-2: #58538d;
+	--c-text-3: #665d77;
+	--c-kpi-label: #211e6a;
+	--c-figure: #0b0659;
+	--g-figure-revenue: linear-gradient(var(--g-dir), #1c164f 0%, #a46624 100%);
+	--c-growth: #00797a;
+	--c-axis: #302a6a;
+	--c-legend: #443f79;
+	--c-row-title: #2a2956;
+	--c-amount: #3b12c7;
+	--c-link: #3816cb;
+	--c-link-chevron: #d0810e;
+	--c-brand: #5530da;
+	--c-brand-strong: #3816cb;
+	--c-brand-soft: #ede7fc;
 	--c-on-brand: #ffffff;
-	--c-accent: #4a78ad;
-	--c-accent-text: #315c8d;
-	--c-accent-soft: #e7eef8;
-	--c-focus: #426db1;
-	--shadow-1: 0 1px 3px rgb(22 38 66 / 0.06);
-	--shadow-2: 0 8px 24px rgb(22 38 66 / 0.1);
-	--r-md: 10px;
+	--c-accent: #fbb515;
+	--c-accent-text: #8e5400;
+	--c-accent-soft: #fdf0d2;
+	--c-accent-2: #13a3cb;
+	--c-danger: #b72e26;
+	--c-warning: #8c5400;
+	--c-success: #18703d;
+	--c-chart-1: #754ce3;
+	--c-chart-2: #fbba28;
+	--g-logo: linear-gradient(180deg, #966c26 0%, #311f9a 100%);
+	--g-brand: linear-gradient(var(--g-dir), #3816cb 0%, #5530da 100%);
+	--c-nav-bg: #f6edef;
+	--c-nav-line: #ecdfe6;
+	--c-nav-text: #413971;
+	--c-nav-active: #a84b00;
+	--c-nav-active-icon: #c47300;
+	--c-nav-pill: #fde7d1;
+	--c-focus: #5530da;
+	--shadow-1: 0 2px 6px rgb(107 85 197 / 0.06);
+	--shadow-2:
+		inset 0 1px 0 var(--c-rim-inner), 0 10px 24px -10px rgb(107 85 197 / 0.28),
+		0 2px 6px rgb(107 85 197 / 0.06);
+	--shadow-2-warm:
+		inset 0 1px 0 var(--c-rim-inner), 0 10px 24px -10px rgb(148 65 118 / 0.18),
+		0 2px 6px rgb(148 65 118 / 0.05);
+	--shadow-btn: 0 8px 18px -6px rgb(85 48 218 / 0.45);
+	--shadow-nav: 0 -8px 24px rgb(107 85 197 / 0.08);
+	--r-md: 12px;
 	--r-lg: 14px;
 	--sidebar-w: 260px;
+	--t-hero: 700 1.625rem/1.3 var(--font);
+	--t-section: 700 0.9375rem/1.4 var(--font);
+	--t-subtitle: 400 0.8125rem/1.5 var(--font);
 }
 
 :root[data-theme='dark'][data-role='admin'] {
@@ -238,10 +432,73 @@
 	--shadow-2: 0 0 0 1px var(--c-border);
 }
 
+/* Dark theme keeps its existing look (design.md §3.11.4): the light-only design tokens above fall
+ * back to dark-safe values. Placed after the role blocks so it wins at equal specificity. */
+:root[data-theme='dark'],
+:root[data-theme='dark'][data-role] {
+	--c-danger: #f0645a;
+	--c-warning: #f0a63a;
+	--c-success: #4cc27f;
+	--g-page: none;
+	--g-hero-card: none;
+	--g-revenue-card: none;
+	--g-chart-card: none;
+	--g-brand: none;
+	--g-brand-bright: none;
+	--g-gloss: none;
+	--g-figure-revenue: none;
+	--c-ink: var(--c-text);
+	--c-rim: var(--c-border);
+	--c-rim-inner: transparent;
+	--c-divider: var(--c-border);
+	--c-live-soft: var(--c-danger-soft);
+	--c-live-text: var(--c-danger);
+	--c-new-soft: var(--c-brand-soft);
+	--c-new-text: var(--c-brand-strong);
+	--c-surface-schedule: var(--c-surface);
+	--c-surface-alt: var(--c-surface);
+	--c-surface-row: var(--c-surface-2);
+	--c-tile-math: var(--c-surface-2);
+	--c-tile-physics: var(--c-surface-2);
+	--c-tile-video: var(--c-surface-3);
+	--c-chip-active: var(--c-brand-soft);
+	--c-chip-divider: var(--c-border);
+	--c-dot: var(--c-text-3);
+	--c-dot-active: var(--c-brand);
+	--c-chevron-bg: var(--c-surface-3);
+	--c-field: var(--c-surface-2);
+	--c-ring-track: var(--c-surface-3);
+	--c-wordmark: var(--c-text);
+	--c-figure: var(--c-text);
+	--c-kpi-label: var(--c-text);
+	--c-row-title: var(--c-text);
+	--c-text-time: var(--c-text-2);
+	--c-ring-text: var(--c-text);
+	--c-day: var(--c-text-2);
+	--c-day-active: var(--c-text);
+	--c-axis: var(--c-text-2);
+	--c-legend: var(--c-text-2);
+	--c-amount: var(--c-brand);
+	--c-link: var(--c-brand);
+	--c-link-chevron: var(--c-brand);
+	--c-growth: var(--c-success);
+	--c-accent-2: var(--c-accent);
+	--c-chart-1: var(--c-brand);
+	--c-chart-2: var(--c-accent);
+	--c-nav-bg: var(--c-surface);
+	--c-nav-line: var(--c-border);
+	--c-nav-text: var(--c-text-2);
+	--c-nav-active: var(--c-brand);
+	--c-nav-active-icon: var(--c-brand);
+	--c-nav-pill: var(--c-brand-soft);
+	--shadow-2-warm: var(--shadow-2);
+	--shadow-btn: none;
+	--shadow-nav: none;
+}
+
 @media (max-width: 767px) {
-	:root[data-role='teacher'],
-	:root[data-role='admin'] {
-		--page-pad: 14px;
+	:root[data-role] {
+		--page-pad: 12px;
 	}
 }
 

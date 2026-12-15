@@ -47,12 +47,17 @@
 		border: 0;
 		border-radius: var(--r-full);
 		background: transparent;
-		color: var(--c-text);
+		color: var(--c-ink);
 		cursor: pointer;
 		transition: background var(--d-fast);
 	}
-	.icon-btn:hover {
-		background: var(--c-surface-2);
+	@media (hover: hover) {
+		.icon-btn:hover {
+			background: color-mix(in srgb, var(--c-brand) 10%, transparent);
+		}
+	}
+	.icon-btn:active :global(svg) {
+		transform: scale(0.92);
 	}
 	.icon-btn:disabled {
 		opacity: 0.4;
@@ -64,19 +69,19 @@
 	.danger {
 		color: var(--c-danger);
 	}
+	/* design.md §3.8.20: red count at the top inline-start corner of the glyph */
 	.dot {
 		position: absolute;
-		inset-block-start: 4px;
-		inset-inline-end: 2px;
-		min-inline-size: 18px;
+		inset-block-start: 7px;
+		inset-inline-start: 7px;
+		min-inline-size: 16px;
 		padding-inline: 4px;
-		block-size: 18px;
+		block-size: 16px;
 		border-radius: var(--r-full);
-		background: var(--c-danger);
+		background: var(--c-notify);
+		box-shadow: 0 0 0 2px var(--c-bg);
 		color: #fff;
-		font: var(--t-caption);
-		font-size: 0.6875rem;
-		line-height: 18px;
+		font: 700 0.6875rem/16px var(--font);
 		text-align: center;
 	}
 </style>

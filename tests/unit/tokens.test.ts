@@ -76,3 +76,92 @@ describe('design tokens contrast (WCAG AA)', () => {
 		});
 	}
 });
+
+/**
+ * design.md §3.2.5 / D-048: the Reference 2 role palettes keep the same AA guarantee. Each role's light
+ * tokens are checked on every surface of that role, plus the pairs the dashboards actually draw.
+ */
+function rawBlock(selector: string): string {
+	const start = css.indexOf(selector);
+	expect(start, `${selector} block`).toBeGreaterThanOrEqual(0);
+	return css.slice(css.indexOf('{', start) + 1, css.indexOf('\n}', start));
+}
+
+const ROLE_PAIRS: Record<string, [string, string][]> = {
+	student: [
+		['c-wordmark', 'c-bg'],
+		['c-text-time', 'c-surface'],
+		['c-ring-text', 'c-surface'],
+		['c-text-3', 'c-tile-math'],
+		['c-text-3', 'c-tile-physics'],
+		['c-nav-text', 'c-nav-bg'],
+		['c-nav-active', 'c-nav-bg'],
+		['c-on-brand', 'c-brand']
+	],
+	teacher: [
+		['c-wordmark', 'c-bg'],
+		['c-figure', 'c-surface'],
+		['c-day', 'c-surface-schedule'],
+		['c-day-active', 'c-chip-active'],
+		['c-text-3', 'c-surface-alt'],
+		['c-text-3', 'c-surface-row'],
+		['c-text', 'c-tile-video'],
+		['c-link', 'c-surface-alt'],
+		['c-link', 'c-surface-2'],
+		['c-nav-text', 'c-nav-bg'],
+		['c-nav-active', 'c-nav-bg'],
+		['c-nav-active', 'c-nav-pill'],
+		['c-on-brand', 'c-brand']
+	],
+	admin: [
+		['c-wordmark', 'c-bg'],
+		['c-kpi-label', 'c-surface'],
+		['c-figure', 'c-surface'],
+		['c-growth', 'c-surface'],
+		['c-axis', 'c-surface'],
+		['c-legend', 'c-surface-2'],
+		['c-row-title', 'c-surface-row'],
+		['c-text-3', 'c-surface-row'],
+		['c-amount', 'c-surface-row'],
+		['c-link', 'c-surface-2'],
+		['c-text-2', 'c-field'],
+		['c-nav-text', 'c-nav-bg'],
+		['c-nav-active', 'c-nav-bg'],
+		['c-nav-active', 'c-nav-pill'],
+		['c-on-brand', 'c-brand']
+	]
+};
+
+describe('role palettes contrast (WCAG AA, design.md §3.2.5)', () => {
+	it('shared badge pairs are ≥ 4.5:1', () => {
+		expect(contrast(light['c-live-text'], light['c-live-soft'])).toBeGreaterThanOrEqual(4.5);
+		expect(contrast(light['c-new-text'], light['c-new-soft'])).toBeGreaterThanOrEqual(4.5);
+		expect(contrast('#ffffff', light['c-notify'])).toBeGreaterThanOrEqual(4.5);
+	});
+
+	for (const [role, pairs] of Object.entries(ROLE_PAIRS)) {
+		const selector = `:root[data-role='${role}'] {`;
+		const tokens = { ...light, ...block(selector) };
+
+		it(`${role}: every text colour is ≥ 4.5:1 on its backgrounds`, () => {
+			const failing = [...PAIRS, ...pairs]
+				.filter(([fg, bg]) => {
+					expect(tokens[fg], `${role} --${fg}`).toMatch(/^#/);
+					expect(tokens[bg], `${role} --${bg}`).toMatch(/^#/);
+					return contrast(tokens[fg], tokens[bg]) < 4.5;
+				})
+				.map(([fg, bg]) => `--${fg} on --${bg}: ${contrast(tokens[fg], tokens[bg]).toFixed(2)}`);
+			expect(failing).toEqual([]);
+		});
+
+		it(`${role}: white button text is ≥ 4.5:1 on every brand gradient stop`, () => {
+			const body = rawBlock(selector);
+			const gradients = [...body.matchAll(/--g-brand(?:-bright)?:([^;]+);/g)].map((m) => m[1]);
+			expect(gradients.length, `${role} --g-brand`).toBeGreaterThan(0);
+			const stops = gradients.flatMap((g) => g.match(/#[0-9a-f]{6}/gi) ?? []);
+			expect(stops.length).toBeGreaterThan(1);
+			const failing = stops.filter((s) => contrast('#ffffff', s) < 4.5);
+			expect(failing).toEqual([]);
+		});
+	}
+});
