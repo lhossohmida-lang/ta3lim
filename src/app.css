@@ -50,14 +50,6 @@ a {
 	text-decoration: none;
 }
 
-:root[data-role='admin'] .admin-dashboard .tile {
-	border-radius: var(--r-md);
-	box-shadow: none;
-}
-:root[data-role='admin'] .admin-dashboard .card {
-	box-shadow: var(--shadow-1);
-}
-
 /* links inside running text are underlined: colour is not the only cue (WCAG 1.4.1) */
 p a:not([class]),
 li a:not([class]),

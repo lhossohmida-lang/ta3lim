@@ -115,6 +115,17 @@ test('admin navigation is independent and teacher editing lives under admin rout
 	await expect(page.locator('.sidebar a.active')).toHaveAttribute('href', '/admin');
 	await expect(page.getByRole('heading', { name: 'أحدث المستخدمين' })).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'دفعات معلقة' })).toBeVisible();
+	// design.md §3.9.3 order: KPI cards, platform chart, pending payments, then the older blocks
+	const headings = await page.getByRole('heading', { level: 2 }).allTextContents();
+	const order = ['إحصائيات المنصة', 'دفعات معلقة', 'أحدث المستخدمين'].map((h) =>
+		headings.findIndex((x) => x.includes(h))
+	);
+	expect(order.every((i) => i >= 0)).toBe(true);
+	expect([...order].sort((a, b) => a - b)).toEqual(order);
+	await expect(page.getByRole('link', { name: /الاشتراكات النشطة/ })).toBeVisible();
+	// the chart's text alternative: one row per month up to the current one, missing months are 0
+	const months = page.locator('figure table').filter({ hasText: 'الدخل حسب الشهر' }).locator('tr');
+	await expect(months.first()).toBeAttached();
 	await expect
 		.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
 		.toBe(true);

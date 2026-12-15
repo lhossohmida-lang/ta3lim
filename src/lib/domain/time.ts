@@ -29,3 +29,29 @@ export function countdownText(ms: number): string {
 	const hh = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 	return d > 0 ? `${d}d ${hh}` : hh;
 }
+
+/**
+ * Continuous monthly series, oldest first, from the earliest month in `rows` up to `until`
+ * (both `YYYY-MM`). The server returns only months that have an amount, so a missing month is a
+ * real zero. Keeps the latest `cap` months.
+ */
+export function monthSeries(
+	rows: readonly { month: string; amount: number | string }[],
+	until: string,
+	cap = 24
+): { month: string; value: number }[] {
+	if (!rows.length) return [];
+	const amount = new Map(rows.map((r) => [r.month, Number(r.amount)]));
+	const first = rows.reduce((a, r) => (r.month < a ? r.month : a), rows[0].month);
+	const last = rows.reduce((a, r) => (r.month > a ? r.month : a), until);
+	let [y, m] = first.split('-').map(Number);
+	if (!Number.isInteger(y) || !(m >= 1 && m <= 12)) return [];
+	const out: { month: string; value: number }[] = [];
+	for (let i = 0; i < 1200; i++) {
+		const key = `${y}-${String(m).padStart(2, '0')}`;
+		out.push({ month: key, value: amount.get(key) ?? 0 });
+		if (key >= last) break;
+		[y, m] = m === 12 ? [y + 1, 1] : [y, m + 1];
+	}
+	return out.slice(-cap);
+}

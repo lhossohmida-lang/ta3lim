@@ -11,7 +11,7 @@ import { licenseValid } from '../../src/lib/offline/crypto';
 import { guard, homeFor } from '../../src/lib/domain/routing';
 import { nextInDirection } from '../../src/lib/platform/spatial-nav';
 import { validNickname, outcome } from '../../src/lib/domain/games';
-import { countdownText, daysUntil } from '../../src/lib/domain/time';
+import { countdownText, daysUntil, monthSeries } from '../../src/lib/domain/time';
 import type { Me, QuizQuestion } from '../../src/lib/services/types';
 
 describe('versions & update decisions', () => {
@@ -185,5 +185,41 @@ describe('games & time helpers', () => {
 		expect(outcome(100, 100)).toBe('draw');
 		expect(countdownText(3_725_000)).toBe('01:02:05');
 		expect(daysUntil('2026-12-09T00:00:00Z', Date.parse('2026-11-29T00:00:00Z'))).toBe(10);
+	});
+});
+
+describe('monthly income series', () => {
+	const rows = [
+		{ month: '2026-10', amount: 4500 },
+		{ month: '2026-12', amount: '100' }
+	];
+
+	it('fills months without income with zeros', () => {
+		expect(monthSeries(rows, '2026-12')).toEqual([
+			{ month: '2026-10', value: 4500 },
+			{ month: '2026-11', value: 0 },
+			{ month: '2026-12', value: 100 }
+		]);
+	});
+
+	it('runs up to the current month and across a new year', () => {
+		const s = monthSeries([{ month: '2025-11', amount: 1 }], '2026-02');
+		expect(s.map((x) => x.month)).toEqual(['2025-11', '2025-12', '2026-01', '2026-02']);
+		expect(s.map((x) => x.value)).toEqual([1, 0, 0, 0]);
+	});
+
+	it('never drops a server month that is later than the device month', () => {
+		expect(monthSeries([{ month: '2027-01', amount: 5 }], '2026-12')).toEqual([
+			{ month: '2027-01', value: 5 }
+		]);
+	});
+
+	it('keeps the latest months when capped, and nothing without data', () => {
+		const s = monthSeries([{ month: '2020-01', amount: 1 }], '2026-12', 12);
+		expect(s).toHaveLength(12);
+		expect(s[0].month).toBe('2026-01');
+		expect(s[11].month).toBe('2026-12');
+		expect(monthSeries([], '2026-12')).toEqual([]);
+		expect(monthSeries([{ month: 'bad', amount: 1 }], '2026-12')).toEqual([]);
 	});
 });

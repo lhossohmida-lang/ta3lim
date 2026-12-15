@@ -918,7 +918,7 @@ Each shadow profile was read from the background just below a card edge:
 --shadow-2-student: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 24px -8px rgb(30 130 216 / 0.28), 0 2px 6px rgb(30 130 216 / 0.08);
 --shadow-2-teacher: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 24px -10px rgb(33 136 149 / 0.3), 0 2px 6px rgb(33 136 149 / 0.06);
 --shadow-2-admin:   inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 24px -10px rgb(107 85 197 / 0.28), 0 2px 6px rgb(107 85 197 / 0.06);
---shadow-2-admin-warm: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 24px -10px rgb(148 65 118 / 0.18), 0 2px 6px rgb(148 65 118 / 0.05);
+--shadow-2-warm: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 10px 24px -10px rgb(148 65 118 / 0.18), 0 2px 6px rgb(148 65 118 / 0.05);
 /* small elevation: rows inside cards, chips (= --shadow-1) */
 --shadow-1-student: 0 2px 6px rgb(30 130 216 / 0.08);
 --shadow-1-teacher: 0 2px 6px rgb(33 136 149 / 0.06);
@@ -936,7 +936,7 @@ Usage rules:
 
 - **Cards** use `--shadow-2`. **Rows inside a card** use `--shadow-1` or none: inner rows sit
   flat with only a tint.
-- **Admin cards in the lower, warm half** (chart card, payments) use `--shadow-2-admin-warm`.
+- **Admin cards in the lower, warm half** (chart card, payments) use `--shadow-2-warm`.
 - **3D illustrations** carry their own baked shadow. Never add a CSS shadow to an image.
 - **Badges and chips:** no shadow.
 - **Dark theme** keeps the existing `--shadow-1: none` / hairline approach (§3.11.4).
@@ -1128,7 +1128,7 @@ One pattern for homework, corrections, upcoming lessons and payments.
 |---|---|
 | Maps to | `ui/StatTile.svelte` (new `variant="kpi"` with an optional `series` prop) + a new `Sparkline.svelte` (inline SVG, no dependency) |
 | Grid | 2 × 2, gap 12; ≈ 177 × 87 |
-| Background | `--c-surface` `#f3f0fd`; revenue card `--g-revenue-card`; rim; `--r-md` 12; `--shadow-2` (revenue card `--shadow-2-admin-warm`); `overflow: hidden` so the sparkline area is clipped by the radius |
+| Background | `--c-surface` `#f3f0fd`; revenue card `--g-revenue-card`; rim; `--r-md` 12; `--shadow-2` (revenue card `--shadow-2-warm`); `overflow: hidden` so the sparkline area is clipped by the radius |
 | Row 1 | Inline-start: icon 20 px plus label (`--t-kpi-label`, `--c-kpi-label`), 8 px gap. Icons (M): subscriptions `CreditCard` `#5530da`; revenue `Coins` `#fba81c`; students `Users` `#592de8`; teachers `GraduationCap` `#048db4` inside a 28 px circle `#dcecf8` (E). |
 | Row 2 | Value `--t-figure-l` `--c-figure`, tabular. Revenue uses gradient text `--g-figure-revenue` with fallback colour `--c-figure`. |
 | Row 3 | Inline-end: growth «↑ +12%» (`--t-growth`, `--c-growth`, LTR isolate). Inline-start half: sparkline. |
@@ -1178,7 +1178,7 @@ One pattern for homework, corrections, upcoming lessons and payments.
 |---|---|
 | Maps to | `ui/Card.svelte` + new `LineChart.svelte` (inline SVG, no chart library: the project has none and needs none) + `ui/Select.svelte` |
 | Size | Full width; ≈ 365 × 177 |
-| Background | `--g-chart-card`; rim; `--r-md` 12; `--shadow-2-admin-warm` |
+| Background | `--g-chart-card`; rim; `--r-md` 12; `--shadow-2-warm` |
 | Header | Inline-start: `ChartColumn` 20 `#5436b6` + «إحصائيات المنصة». Inline-end: period select «آخر 30 يوماً». |
 | Period select | ≈ 26 px high, padding-inline 10, `--r-sm`, background `--c-field` `#f5f2f8`, 1 px `rgb(84 54 182 / .12)` (E), text `--t-caption` `--c-text-2`, `ChevronDown` 14 at inline-end; 44 px hit area |
 | Legend | Centred row under the header: «● الاشتراكات», then «● الإيرادات» in RTL order. 8 px dots in the series colours; text `--t-caption` `--c-legend`; 16 px between items. |
