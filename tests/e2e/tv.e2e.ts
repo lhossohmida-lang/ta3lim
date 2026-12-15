@@ -86,7 +86,12 @@ test('TV: D-pad moves a visible focus, Enter opens, Back returns', async ({ page
 		if (f.href?.startsWith('/subjects/')) card = f;
 	}
 	expect(card, `subject card reached: ${stops.join(' → ')}`).not.toBeNull();
-	expect(new Set(stops).size, 'ArrowDown visits distinct controls').toBeGreaterThan(1);
+	// counted from the entry point: one ArrowDown can be enough when a pill sits right above the
+	// subjects (e.g. «انضم الآن» while the seeded live lesson is on air)
+	expect(
+		new Set([intoContent.text, ...stops]).size,
+		'ArrowDown leaves the entry control for other controls'
+	).toBeGreaterThan(1);
 
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(new RegExp(`${card!.href}$`));

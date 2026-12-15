@@ -48,7 +48,8 @@
 
 ## 6. حماية API
 - PostgREST يكشف `public` فقط؛ الدوال المساعدة في `private`.
-- `revoke all on all tables in schema public from anon`؛ المجهول لا يقرأ إلا الإعدادات العامة.
+- الجداول: RLS مفعّل على كل جدول في `public` (يختبره `tests/db/migrations.test.ts`)؛ للزائر `anon` صلاحية SELECT على الجداول لكن السياسات لا تعيد له إلا الإعدادات العامة والإصدارات النشطة (`identity.test.ts`، `content.test.ts`).
+- الدوال (D-049، `0015_function_privileges.sql`): الزائر ينفّذ ثلاث دوال فقط — `server_time()`، `latest_release(text,text)`، `release_history(text,text)`؛ المسجَّل ينفّذ دوال API كلها عدا الداخلية (`run_scheduled_jobs`، `release_register`، `live_attach_stream`، نسخ `*_legacy`) التي تبقى لـ `service_role` والمالك. كل migration تنشئ أو تستبدل دالة في `public` تنتهي بـ `select private.apply_api_grants();`، و`migrations.test.ts` يقارن قائمة الزائر بالسماح حرفياً.
 - كل دالة `SECURITY DEFINER` تضبط `set search_path = ''` وتستعمل أسماء مؤهلة لمنع اختطاف المسار.
 - كل RPC تتحقق من `auth.uid()` والدور والمدخلات (أطوال، نطاقات، أنواع).
 - Edge Functions: التحقق من JWT (`verify_jwt = true`) + التحقق من الدور من القاعدة، CORS مقيد بنطاقات التطبيق.

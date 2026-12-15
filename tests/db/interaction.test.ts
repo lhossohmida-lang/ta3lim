@@ -137,7 +137,7 @@ describe('payments & subscriptions', () => {
 	});
 
 	it('scheduled jobs are service-only and send renewal reminders once', async () => {
-		await rejects(db.rpc(student, 'run_scheduled_jobs'), 'FORBIDDEN');
+		await rejects(db.rpc(student, 'run_scheduled_jobs'), 'permission denied');
 		const u = await db.createUser();
 		await db.sql(
 			`insert into public.subscriptions (user_id, starts_at, ends_at, source) values ($1, now() - interval '360 days', now() + interval '2 days', 'manual')`,
@@ -188,7 +188,7 @@ describe('live sessions', () => {
 				p_ingest: 'i',
 				p_key: 'k'
 			}),
-			'FORBIDDEN'
+			'permission denied'
 		);
 		await db.as(
 			null,

@@ -69,7 +69,9 @@ to `origin main` (§8).
   (`margin-inline-start`, `padding-inline`, `inset-inline-end`) — never left/right — so RTL works.
 - All user-visible text goes through `t()` (`src/lib/i18n`). Arabic (`ar`) default, French (`fr`) second.
 - Migrations: `supabase/migrations/NNNN_name.sql`, append-only. Never edit an applied migration;
-  add a new one.
+  add a new one. A migration that creates or replaces a function in `public` ends with
+  `select private.apply_api_grants();` (D-049): visitors (`anon`) may call only the allowlist that
+  `tests/db/migrations.test.ts` checks.
 - Commit style: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ## 7. Continuing after an interruption
