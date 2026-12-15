@@ -7,9 +7,10 @@ One shared Supabase backend (Postgres + Auth + Storage + Realtime + Edge Functio
 ## 1. Start of every session (mandatory, in this order)
 
 1. Read this file.
-2. Read `docs/project/PROGRESS.md` — it names the exact next task.
-3. Read `docs/project/IMPLEMENTATION_PLAN.md` for the current phase and its exit criteria.
-4. Run `git status` and `git log --oneline -15`.
+2. Run `git pull --rebase origin main` (another agent may have pushed; see §8), then `git status`
+   and `git log --oneline -15`.
+3. Read `docs/project/PROGRESS.md` — it names the exact next task.
+4. Read `docs/project/IMPLEMENTATION_PLAN.md` for the current phase and its exit criteria.
 5. Resume the first unfinished task. Do not re-plan from scratch.
 
 ## 2. Source of truth
@@ -58,7 +59,8 @@ One shared Supabase backend (Postgres + Auth + Storage + Realtime + Edge Functio
 ## 5. Quality gates (before every commit that closes a task)
 
 `pnpm verify` must pass (typecheck + lint + unit/DB tests). Tests must assert real behaviour —
-no always-green tests. Never claim a test passed without running it. Record results in `PROGRESS.md`.
+no always-green tests. Never claim a test passed without running it. Record results in `PROGRESS.md`. Then commit and push
+to `origin main` (§8).
 
 ## 6. Conventions
 
@@ -73,6 +75,31 @@ no always-green tests. Never claim a test passed without running it. Record resu
 ## 7. Continuing after an interruption
 
 `PROGRESS.md` always ends with a "Next step" section that is specific enough to act on without
-re-reading the whole conversation. Update it at the end of every task and commit.
+re-reading the whole conversation. Update it at the end of every task, commit and push.
 If a `/loop` is running, each iteration must finish one concrete task from `PROGRESS.md`, verify it,
-update docs and commit — never loop without progress.
+update docs, commit and push — never loop without progress.
+
+## 8. Several agents, one workflow
+
+The owner alternates between Claude Code on their PC and other AI agents (for example «دويت») while
+one tool's usage limit recharges. Every agent follows this file exactly; `AGENTS.md` routes other
+tools here. When §1, §5, §7 or §8 change, update `AGENTS.md` in the same commit (D-047).
+
+- **The loop.** Work without waiting for the owner, one task at a time from `PROGRESS.md`
+  «الخطوة التالية المحددة»: implement → test → `pnpm verify` → update `FEATURES.md` + `PROGRESS.md`
+  → commit → push to `origin main`. Do not ask for confirmation. Stop only when every completion
+  criterion is met, or a step needs a key or account only the owner can provide: document it in
+  `PROGRESS.md` and continue with another task.
+- **Owner first.** A task the owner gives in chat comes before the plan; `PROGRESS.md` item 1 says
+  what the owner currently wants. Talk to the owner in Arabic, briefly.
+- **GitHub `main` is the hand-over point.** Pull before starting, push after every task. Never
+  force-push or rewrite history. A tool that can only push a branch opens a pull request to `main`
+  and records it in `PROGRESS.md`; the next agent asks the owner before merging it.
+- **Usage hand-off.** Check the plan usage between tasks and before any long step (Claude Code:
+  `get_usage`). When the 5-hour or the weekly limit reaches 95%: start nothing new, finish or
+  safely park the current step, make «الخطوة التالية المحددة» specific enough to continue without
+  the conversation, commit, push, stop any auto-resume schedule, and tell the owner that the
+  repository is ready for the other agent.
+- **Same safety rules everywhere (§3).** No secrets in Git; each machine keeps its own gitignored
+  `.env.local`. Dev and tests need no keys (`PUBLIC_BACKEND=local`). Use only the Ta3lim Supabase
+  project recorded in `DECISIONS.md` D-046; never run SQL or migrations against any other project.
