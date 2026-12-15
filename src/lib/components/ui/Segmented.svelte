@@ -33,7 +33,8 @@
 		gap: 2px;
 		padding: 3px;
 		border-radius: var(--r-md);
-		background: var(--c-surface-2);
+		/* role field tint (design.md §3.2.6); surface-2 without a role */
+		background: var(--c-field);
 		overflow-x: auto;
 		scrollbar-width: none;
 	}

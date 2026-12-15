@@ -179,6 +179,15 @@ svg {
 	unicode-bidi: isolate;
 }
 
+/* A block-level .ltr box (a flex item in a column, say) inherits text-align: start,
+   which its own LTR direction turns into the left edge. On Arabic pages keep it on the
+   side of the surrounding text, so a phone number lines up under the name above it.
+   (text-align: match-parent would say this, but Chromium does not support it.)
+   :where() keeps the weight of a single class, so a component can still override it. */
+:where(:root[dir='rtl']) .ltr {
+	text-align: end;
+}
+
 @keyframes fade-in {
 	from {
 		opacity: 0;

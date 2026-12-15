@@ -33,7 +33,8 @@
 		padding-inline: var(--s-4);
 		border: 1px solid var(--c-border);
 		border-radius: var(--r-md);
-		background: var(--c-surface);
+		/* role field tint (design.md §3.2.6); surface-2 without a role */
+		background: var(--c-field);
 		color: var(--c-text);
 		font: var(--t-body);
 		transition: border-color var(--d-fast);

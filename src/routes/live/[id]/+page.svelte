@@ -347,6 +347,8 @@
 	}
 	.kv code {
 		flex: 1;
+		/* a URL or key box reads like an LTR input: start at its left edge */
+		text-align: start;
 		padding: var(--s-2) var(--s-3);
 		border-radius: var(--r-sm);
 		background: var(--c-surface-2);

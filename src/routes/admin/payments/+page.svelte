@@ -80,8 +80,7 @@
 						<div class="payment-person col">
 							<strong>{p.user_name || p.payer_name}</strong>
 							<span class="footnote muted ltr">
-								{p.user_phone ?? ''}
-								{p.transaction_ref ? `· ${p.transaction_ref}` : ''}
+								{[p.user_phone, p.transaction_ref].filter(Boolean).join(' · ')}
 							</span>
 							<span class="footnote faint">{fmtDateTime(p.created_at)}</span>
 							{#if p.reject_reason}<span class="footnote reject">{p.reject_reason}</span>{/if}

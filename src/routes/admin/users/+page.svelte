@@ -63,8 +63,7 @@
 				<a class="row line user-row" href="/admin/users/{u.id}">
 					<span class="spacer col">
 						<strong>{u.full_name || u.email}</strong><span class="footnote muted ltr">
-							{u.email}
-							{u.phone ?? ''}
+							{[u.email, u.phone].filter(Boolean).join(' · ')}
 						</span>
 					</span>
 					<Badge tone={u.role === 'admin' ? 'accent' : u.role === 'teacher' ? 'brand' : 'neutral'}>
