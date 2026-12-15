@@ -101,7 +101,7 @@
 ## متبقٍ
 1. اختبار APK على جهاز Android حقيقي أو تمكين تسريع المحاكي؛ صورة Android 36 وAVD جاهزان لكن المحاكي بقي offline. Android TV ما زال متحققاً في المتصفح فقط.
 2. بناء Windows (تثبيت Rust + Visual Studio Build Tools) ثم `pnpm keys:tauri` و`pnpm tauri:build`.
-3. تطبيق migrations على Supabase (`pnpm db:push`) ثم تجربة المشغل الحقيقي (`PUBLIC_BACKEND=supabase`).
+3. ✅ migrations `0001..0015` مطبقة على المشروع الإنتاجي `kxidwjjuqhohlxemxqab` عبر موصل Supabase (D-046، D-049)، والمشغل الحقيقي يصل إلى Auth. المتبقي: تجربة كاملة بحساب حقيقي (حساب المدير، «الخطوة التالية المحددة» البند 2).
 4. مفاتيح الخدمات الخارجية (الجدول أدناه) لتفعيل Push وAI والبث الحقيقي وGoogle وOTP.
 5. إصدار أول عبر `pnpm release` (يتطلب keystore + service role key).
 
@@ -112,7 +112,7 @@
 ## ينتظر من المالك (لا يوقف العمل)
 | المطلوب | أين يوضع | لماذا |
 |---------|---------|------|
-| رابط قاعدة Supabase (Session Pooler مع كلمة السر) | `.env.local` ⇐ `SUPABASE_DB_URL` | تطبيق migrations عبر `pnpm db:push`؛ جدول `subjects` غير موجود حالياً |
+| رابط قاعدة Supabase (Session Pooler مع كلمة السر) | `.env.local` ⇐ `SUPABASE_DB_URL` | اختياري: `pnpm db:push` من هذا الجهاز؛ الـ migrations الحالية مطبقة عبر موصل Supabase (D-046) |
 | مفتاح خدمة Supabase (service role/secret) | `.env.local` ⇐ `SUPABASE_SERVICE_ROLE_KEY` | أدوات النشر والعمليات الإدارية؛ لا تضعه في العميل |
 | مفتاح OpenRouter | `npx supabase secrets set OPENROUTER_API_KEY=…` | الذكاء الاصطناعي الحقيقي |
 | Firebase service account JSON + VAPID key | Edge secret `FCM_SERVICE_ACCOUNT_JSON` + `.env.local` ⇐ `PUBLIC_FIREBASE_VAPID_KEY` | الإشعارات الفورية |
