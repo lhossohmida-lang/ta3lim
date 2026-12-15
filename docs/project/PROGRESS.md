@@ -92,6 +92,10 @@
 - `.env.local` (غير مرفوع): `PUBLIC_SUPABASE_URL` والمفتاح العام و`PUBLIC_RELEASES_BASE_URL` للمشروع الجديد؛ `src-tauri/tauri.conf.json` و`supabase/config.toml` محدّثان.
 - مستشار الأمان: 4 جداول بلا سياسات (مقصود: لا وصول مباشر، فقط عبر دوال الخادم)؛ تحذيرات «دوال SECURITY DEFINER قابلة للتنفيذ» للزائر والمسجل (مقصودة: الدوال هي الـ API وتتحقق من الدور داخلياً). تقوية مقترحة: سحب EXECUTE من `anon` عن الدوال التي تتطلب الدخول (migration جديدة + اختبارات).
 
+## مراجع التصميم وVercel — 2026-12-15
+- سُحب `vercel.json` الذي أضافه المالك (PR #1) ونشر به الويب على Vercel.
+- مراجع التصميم الجديدة في `docs/design-references/`: `reference-1.png` (1254×1254، نماذج الواجهات والثيمات) و`reference-2.png` (1672×941، لوحات الأدوار الثلاثة). المرجع السابق باقٍ في `docs/design-reference/taallam-reference.png`.
+
 ## متبقٍ
 1. اختبار APK على جهاز Android حقيقي أو تمكين تسريع المحاكي؛ صورة Android 36 وAVD جاهزان لكن المحاكي بقي offline. Android TV ما زال متحققاً في المتصفح فقط.
 2. بناء Windows (تثبيت Rust + Visual Studio Build Tools) ثم `pnpm keys:tauri` و`pnpm tauri:build`.
@@ -167,11 +171,12 @@
 | 2026-12-13 | `pnpm test:e2e` + `pnpm verify` (تأجيل الطابور) | ✅ 63 ناجحة + 11 تخطياً مقصوداً · 84/84 · `/welcome` JS ثابت 91.8KB gzip |
 
 ## الخطوة التالية المحددة
-1. (المالك) سجّل حساب المدير في التطبيق المتصل بالمشروع الجديد (أو أعطني البريد بعد التسجيل) ⇐ أرقّيه إلى مدير عبر SQL، ثم يفعّل التحقق بخطوتين. واضبط في Supabase ⇐ Authentication ⇐ URL Configuration رابط الموقع النهائي عند توفره.
-2. (دون مفاتيح) migration `0015_function_privileges.sql` — الفحص تم (2026-12-14)، التنفيذ لم يبدأ:
+1. (أولوية المالك، 2026-12-15) تغيير شكل التطبيق حسب `docs/design-references/reference-1.png` (نماذج الواجهات والثيمات الستة: احترافي، وردي، منعش، داكن متطور، كلاي مورفيزم، غلاس مورفيزم) و`reference-2.png` (لوحات التلميذ والأستاذ والمدير). المالك يعطي المهام واحدة واحدة: نفّذها أولاً ولا تبدأ البنود التالية قبل أن ينهيها.
+2. (المالك) سجّل حساب المدير في التطبيق المتصل بالمشروع الجديد (أو أعطني البريد بعد التسجيل) ⇐ أرقّيه إلى مدير عبر SQL، ثم يفعّل التحقق بخطوتين. واضبط في Supabase ⇐ Authentication ⇐ URL Configuration رابط الموقع النهائي عند توفره.
+3. (دون مفاتيح) migration `0015_function_privileges.sql` — الفحص تم (2026-12-14)، التنفيذ لم يبدأ:
    - الزائر لا يستدعي أي RPC: `session.load` يتوقف بلا جلسة؛ صفحات الدخول/التسجيل/الاستعادة تستخدم Auth فقط؛ المحدّث يجلب JSON ثابتاً من التخزين.
    - الإنتاج: 92 دالة في `public` كلها ملك `postgres`؛ `anon` ينفّذ 88 (grant صريح في نهاية كل migration + EXECUTE الافتراضي لـ PUBLIC). المغلقة فقط: `teacher_dashboard()`، `admin_dashboard()` ونسختا `_legacy`.
    - لا تلمس `private`: سياستا الزائر `app_settings.settings_select` و`releases.releases_select` تستدعيان دوال `private`. مشغلات `auth.users` دوال `private` SECURITY DEFINER؛ `pg_trgm` في `extensions`؛ مهمة cron تعمل كـ `postgres`.
    - التصميم: دالة `private.apply_api_grants()` (لا تُمنح لأحد) تنفذ: `revoke execute on all functions in schema public from public, anon` ثم `grant ... to authenticated, service_role`؛ سحب `authenticated` عن الداخلية `run_scheduled_jobs()` و`release_register(text,text,text,integer,text,text,bigint,text,text)` و`live_attach_stream(uuid,text,text,text,text,text)`؛ منح `anon` فقط `server_time()` و`latest_release(text,text)` و`release_history(text,text)`. كل migration لاحقة تنشئ دوالاً تنتهي بـ `select private.apply_api_grants();` (وقاعدة في CLAUDE.md §6 + D-047).
    - الاختبارات: اختبار قاعدة يقارن دوال `public` القابلة للتنفيذ من `anon` بقائمة السماح بالضبط (يكشف أي migration تنسى السطر)، واستدعاء زائر لدالة تتطلب الدخول ⇐ `permission denied`؛ تحديث `tests/db/interaction.test.ts` (السطران ~140 و~183) لتتوقع `permission denied` بدل `FORBIDDEN`. ثم `pnpm verify` + e2e كاملة، ثم التطبيق على الإنتاج (`apply_migration`) وإعادة فحص المستشار.
-3. نشر الويب (يحتاج موافقة المالك على الاستضافة، مثلاً Vercel المربوط الآن) ونشر Edge Functions، ثم أسرار OpenRouter/FCM/Cloudflare.
+4. الويب: المالك نشره على Vercel بنفسه (`vercel.json`، PR #1). لم يُتحقق بعد من الرابط ولا من متغيرات البيئة في Vercel: بدون `PUBLIC_BACKEND=supabase` و`PUBLIC_SUPABASE_URL` و`PUBLIC_SUPABASE_PUBLISHABLE_KEY` يُبنى الموقع بالنسخة المحلية التجريبية. بعدها: رابط الموقع في Supabase ⇐ Authentication ⇐ URL Configuration، ونشر Edge Functions، ثم أسرار OpenRouter/FCM/Cloudflare.
