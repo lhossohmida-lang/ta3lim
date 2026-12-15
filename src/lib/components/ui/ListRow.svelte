@@ -12,6 +12,8 @@
 		trailing?: Snippet;
 		chevron?: boolean;
 		danger?: boolean;
+		/** `card`: a standalone row card (design.md §3.8.8); `plain`: a row inside a list card. */
+		variant?: 'plain' | 'card';
 	}
 	let {
 		href,
@@ -21,7 +23,8 @@
 		leading,
 		trailing,
 		chevron = !!href,
-		danger = false
+		danger = false,
+		variant = 'plain'
 	}: Props = $props();
 </script>
 
@@ -40,11 +43,13 @@
 {/snippet}
 
 {#if href}
-	<a class="row-item" {href}>{@render content()}</a>
+	<a class="row-item" class:row-card={variant === 'card'} {href}>{@render content()}</a>
 {:else if onclick}
-	<button type="button" class="row-item" {onclick}>{@render content()}</button>
+	<button type="button" class="row-item" class:row-card={variant === 'card'} {onclick}>
+		{@render content()}
+	</button>
 {:else}
-	<div class="row-item">{@render content()}</div>
+	<div class="row-item" class:row-card={variant === 'card'}>{@render content()}</div>
 {/if}
 
 <style>
@@ -69,7 +74,22 @@
 	}
 	a.row-item:hover,
 	button.row-item:hover {
-		background: var(--c-surface-2);
+		background: color-mix(in srgb, var(--c-brand-soft) 50%, transparent);
+	}
+	.row-card {
+		padding: 10px var(--s-3);
+		border: 1px solid var(--c-rim);
+		border-radius: var(--r-md);
+		background: var(--c-surface-row);
+		box-shadow: var(--shadow-1);
+	}
+	a.row-card:hover,
+	button.row-card:hover {
+		background: color-mix(in srgb, var(--c-brand-soft) 50%, var(--c-surface-row));
+	}
+	a.row-item:active,
+	button.row-item:active {
+		transform: scale(0.99);
 	}
 	.leading {
 		flex: none;
@@ -83,8 +103,12 @@
 		display: flex;
 		flex-direction: column;
 	}
+	.text {
+		gap: 2px;
+	}
 	.title {
-		font: var(--t-callout);
+		font: var(--t-row-title);
+		color: var(--c-row-title);
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
@@ -92,8 +116,8 @@
 		color: var(--c-danger);
 	}
 	.subtitle {
-		font: var(--t-footnote);
-		color: var(--c-text-2);
+		font: var(--t-meta);
+		color: var(--c-text-3);
 	}
 	.trailing {
 		flex: none;

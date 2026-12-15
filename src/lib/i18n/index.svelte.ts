@@ -101,6 +101,17 @@ export function fmtTime(d: string | Date | null | undefined): string {
 	return fmtDate(d, { timeStyle: 'short' });
 }
 
+/** Calendar day in the platform time zone, as `YYYY-MM-DD` (for grouping, not for display). */
+export function dayKey(d: string | Date): string {
+	return new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(d));
+}
+
+/** «اليوم - 12:59» for today in the platform time zone, the full date and time otherwise. */
+export function fmtWhen(d: string | Date | null | undefined, now: Date = new Date()): string {
+	if (!d) return '—';
+	return dayKey(d) === dayKey(now) ? `${t('common.today')} - ${fmtTime(d)}` : fmtDateTime(d);
+}
+
 export function fmtNumber(
 	n: number | string | null | undefined,
 	opts: Intl.NumberFormatOptions = {}

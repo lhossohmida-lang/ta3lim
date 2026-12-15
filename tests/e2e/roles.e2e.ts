@@ -29,6 +29,7 @@ test('teacher adds a chapter and a QCM lesson in their interface', async ({ page
 		.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
 		.toBe(true);
 	await page
+		.getByRole('region', { name: 'واجهاتي' })
 		.getByRole('link', { name: /الرياضيات/ })
 		.first()
 		.click();

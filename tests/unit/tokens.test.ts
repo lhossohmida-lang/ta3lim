@@ -90,6 +90,8 @@ function rawBlock(selector: string): string {
 const ROLE_PAIRS: Record<string, [string, string][]> = {
 	student: [
 		['c-wordmark', 'c-bg'],
+		['c-text-2', 'c-bg'],
+		['c-link', 'c-bg'],
 		['c-text-time', 'c-surface'],
 		['c-ring-text', 'c-surface'],
 		['c-text-3', 'c-tile-math'],

@@ -2,14 +2,23 @@ import { test, expect } from '@playwright/test';
 import { login } from './helpers';
 
 test.describe('student (subscribed)', () => {
-	test('home shows live circles, exam countdown, deadlines and a red overdue subject', async ({
+	test('home shows progress, the next live, live circles, exam countdown, deadlines and a red overdue subject', async ({
 		page
 	}) => {
 		await login(page, 'student');
 		await expect(page.getByRole('heading', { level: 1 })).toContainText('أمين');
+		await expect(page.getByRole('heading', { name: 'الواجبات القادمة' })).toBeVisible();
+		// design.md §3.9.1 order: progress, next live lesson, subjects, upcoming homework
+		const headings = await page.getByRole('heading', { level: 2 }).allTextContents();
+		const order = ['متابعة التعلّم', 'درس مباشر قادم', 'موادك الدراسية', 'الواجبات القادمة'].map(
+			(h) => headings.findIndex((x) => x.includes(h))
+		);
+		expect(order.every((i) => i >= 0)).toBe(true);
+		expect([...order].sort((a, b) => a - b)).toEqual(order);
+		await expect(page.getByRole('meter', { name: 'التقدم' })).toBeVisible();
 		await expect(page.getByRole('list', { name: 'البث المباشر' })).toBeVisible();
 		await expect(page.getByText('يوم على امتحان BAC')).toBeVisible();
-		await expect(page.getByRole('heading', { name: 'آجال قريبة' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'الواجبات القادمة' })).toBeVisible();
 		await expect(page.getByText('لديك عمل متأخر').first()).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
 	});

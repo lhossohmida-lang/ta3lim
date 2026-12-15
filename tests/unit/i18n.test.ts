@@ -99,3 +99,20 @@ describe('no Arabic UI text outside the dictionary', () => {
 		expect(offenders).toEqual([]);
 	});
 });
+
+describe('dates in the platform time zone', () => {
+	it('groups by the Algiers calendar day, not the device day', async () => {
+		const { dayKey } = await import('../../src/lib/i18n/index.svelte');
+		// 23:30 UTC is already 00:30 the next day in Algiers (UTC+1, no DST)
+		expect(dayKey('2026-12-15T23:30:00Z')).toBe('2026-12-16');
+		expect(dayKey('2026-12-15T22:59:00Z')).toBe('2026-12-15');
+	});
+
+	it('says «اليوم» only for today', async () => {
+		const { fmtWhen } = await import('../../src/lib/i18n/index.svelte');
+		const now = new Date('2026-12-15T10:00:00Z');
+		expect(fmtWhen('2026-12-15T14:30:00Z', now).startsWith('اليوم - ')).toBe(true);
+		expect(fmtWhen('2026-12-16T14:30:00Z', now)).not.toContain('اليوم');
+		expect(fmtWhen(null, now)).toBe('—');
+	});
+});

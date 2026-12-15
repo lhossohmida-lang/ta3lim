@@ -4,7 +4,7 @@
 	import Spinner from './Spinner.svelte';
 
 	interface Props extends Omit<HTMLButtonAttributes, 'children'> {
-		variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'tinted';
+		variant?: 'primary' | 'bright' | 'secondary' | 'ghost' | 'danger' | 'tinted';
 		size?: 'sm' | 'md' | 'lg' | 'pill';
 		loading?: boolean;
 		block?: boolean;
@@ -95,14 +95,19 @@
 		padding-inline: var(--s-6);
 		font-size: 1.0625rem;
 	}
-	.primary {
+	.primary,
+	.bright {
 		background-color: var(--c-brand);
 		background-image: var(--g-gloss), var(--g-brand);
 		color: var(--c-on-brand);
 		box-shadow: var(--shadow-btn);
 	}
+	.bright {
+		background-image: var(--g-gloss), var(--g-brand-bright);
+	}
 	@media (hover: hover) {
-		.primary:hover {
+		.primary:hover,
+		.bright:hover {
 			background-color: var(--c-brand-strong);
 			filter: brightness(1.06);
 		}

@@ -62,6 +62,8 @@
 	--c-dot: var(--c-text-3);
 	--c-dot-active: var(--c-brand);
 	--c-chevron-bg: var(--c-brand-soft);
+	--c-glyph-math: var(--c-brand);
+	--c-glyph-physics: var(--c-accent-text);
 	--c-field: var(--c-surface-2);
 	--c-ring-track: var(--c-surface-3);
 	--c-wordmark: var(--c-text);
@@ -199,6 +201,8 @@
 	--c-tile-math: #e9f1fd;
 	--c-tile-physics: #e8f7fc;
 	--c-chevron-bg: #d9e8fe;
+	--c-glyph-math: #056efa;
+	--c-glyph-physics: #03a2ba;
 	--c-border: rgb(35 42 123 / 0.14);
 	--c-wordmark: #050645;
 	--c-text: #232a7b;
@@ -212,6 +216,8 @@
 	--c-accent: #0c9ce9;
 	--c-accent-text: #005e9e;
 	--c-accent-soft: #dff2fc;
+	/* section links sit on the page gradient: ≥ 4.5:1 even at its top stop */
+	--c-link: #0220ae;
 	--c-danger: #aa2b23;
 	--c-warning: #834e00;
 	--c-success: #176839;
@@ -466,6 +472,8 @@
 	--c-dot: var(--c-text-3);
 	--c-dot-active: var(--c-brand);
 	--c-chevron-bg: var(--c-surface-3);
+	--c-glyph-math: var(--c-brand);
+	--c-glyph-physics: var(--c-accent-text);
 	--c-field: var(--c-surface-2);
 	--c-ring-track: var(--c-surface-3);
 	--c-wordmark: var(--c-text);
@@ -485,7 +493,7 @@
 	--c-accent-2: var(--c-accent);
 	--c-chart-1: var(--c-brand);
 	--c-chart-2: var(--c-accent);
-	--c-nav-bg: var(--c-surface);
+	--c-nav-bg: var(--c-surface-2); /* opaque: the student dark surface is translucent */
 	--c-nav-line: var(--c-border);
 	--c-nav-text: var(--c-text-2);
 	--c-nav-active: var(--c-brand);

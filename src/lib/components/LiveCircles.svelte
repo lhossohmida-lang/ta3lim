@@ -49,8 +49,12 @@
 		align-items: center;
 		gap: 6px;
 		inline-size: 76px;
-		color: var(--c-text);
+		color: var(--c-ink);
 		scroll-snap-align: start;
+	}
+	/* the default brand-soft avatar would vanish into the student page gradient */
+	.circle :global(.avatar) {
+		background: var(--c-surface);
 	}
 	.name {
 		max-inline-size: 76px;
@@ -61,16 +65,16 @@
 	}
 	.tag {
 		margin-block-start: -2px;
-		padding: 0 6px;
+		padding: 2px 8px;
 		border-radius: var(--r-full);
-		background: var(--c-surface-2);
-		color: var(--c-text-2);
-		font: var(--t-caption);
-		font-size: 0.6875rem;
+		background: var(--c-surface);
+		color: var(--c-text-time);
+		font: 700 0.6875rem/1.2 var(--font);
+		box-shadow: var(--shadow-1);
 	}
 	.tag.live {
-		background: var(--c-live);
-		color: #fff;
+		background: var(--c-live-soft);
+		color: var(--c-live-text);
 		animation: pulse 1.6s ease-in-out infinite;
 	}
 </style>
