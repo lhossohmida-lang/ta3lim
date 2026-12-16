@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BrandLogo from '#lib/components/BrandLogo.svelte';
 	import type { Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import {
@@ -135,10 +136,7 @@
 
 <div class="shell">
 	<aside class="sidebar" aria-label="navigation">
-		<a class="brand touch" href="/">
-			<span class="logo" aria-hidden="true"><GraduationCap size={22} /></span>
-			<span>{t('app.name')}</span>
-		</a>
+		<a class="brand touch" href="/"><BrandLogo height={56} alt={t('app.name')} /></a>
 		<nav>
 			{#each primary as item (item.href)}
 				{@const Icon = item.icon}
@@ -169,11 +167,7 @@
 
 	<div class="main">
 		<header class="topbar">
-			<a class="brand small touch" href="/">
-				<span class="logo" aria-hidden="true"><GraduationCap size={20} /></span><span>
-					{t('app.name')}
-				</span>
-			</a>
+			<a class="brand small touch" href="/"><BrandLogo height={40} alt={t('app.name')} /></a>
 			<div class="spacer"></div>
 			{#if session.role === 'student'}<IconButton label={t('nav.search')} href="/search">
 					<Search size={22} />
@@ -233,23 +227,11 @@
 		min-inline-size: 0;
 		padding-block-end: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 	}
-	/* design.md §3.8.1: logo tile + wordmark at inline-start, icon buttons at inline-end */
+	/* design.md §3.8.1: the logo at inline-start (the artwork carries the wordmark, D-051), icon
+	   buttons at inline-end */
 	.brand {
 		display: flex;
 		align-items: center;
-		gap: var(--s-2);
-		color: var(--c-wordmark);
-		font: var(--t-wordmark);
-	}
-	.logo {
-		display: grid;
-		place-items: center;
-		inline-size: 32px;
-		block-size: 32px;
-		border-radius: 8px;
-		background: var(--g-logo);
-		box-shadow: inset 0 0 0 1px var(--c-rim);
-		color: #ffffff;
 	}
 	/* The header sits on the page gradient and scrolls with the page, as drawn */
 	.topbar {

@@ -30,7 +30,7 @@
 
 قاعدة ذهبية: **قاعدة بيانات واحدة وخدمات مشتركة**؛ المستخدم يرى نفس بياناته على كل الأجهزة.
 
-تتدرج migrations حتى `0014_dashboard_metrics.sql`: `0013` يقفل عمليات وبيانات الألعاب على دور التلميذ، و`0014` يضيف ملخصات الأستاذ والمدير من PostgreSQL مع صلاحيات RPC مستقلة. التنقل والمسارات في `routing.ts` و`AppShell.svelte` منفصلة حسب الدور؛ حارس العميل يحسن التوجيه بينما RLS/RPC هو حد الصلاحية الفعلي.
+تتدرج migrations حتى `0016_rls_performance.sql`: `0013` يقفل عمليات وبيانات الألعاب على دور التلميذ، و`0014` يضيف ملخصات الأستاذ والمدير من PostgreSQL مع صلاحيات RPC مستقلة، و`0015` يحصر ما ينفّذه الزائر في ثلاث دوال (D-049)، و`0016` يجعل سياسات RLS تحسب `auth.uid()` ودوال الدور مرة لكل جملة، بسياسة إذن واحدة لكل عملية وفهرس لكل مفتاح أجنبي (D-050). التنقل والمسارات في `routing.ts` و`AppShell.svelte` منفصلة حسب الدور؛ حارس العميل يحسن التوجيه بينما RLS/RPC هو حد الصلاحية الفعلي.
 
 العرض: التطبيق SPA مع `index.html` كـ fallback للويب والمنصات الأصلية؛ `/welcome` تُعرض وتُولّد مسبقاً، والجذر `/` يعرض hero ثابتاً من `app.html` إلى أن تترطب SPA ثم تزيله (`D-041`). بقية الشاشات تظل على مسار SPA.
 
@@ -58,7 +58,7 @@ ta3lime/
 │  │  ├─ platform/               كشف المنصة, منع الالتقاط, التحديث, الإشعارات الأصلية
 │  │  └─ stores/                 session, connectivity, theme, toasts (*.svelte.ts)
 │  └─ routes/                    الشاشات (انظر §6)
-├─ static/                       manifest.webmanifest, icons, fonts
+├─ static/                       manifest.webmanifest, icons + brand (يولّدهما `pnpm icons` من docs/brand، D-051)
 ├─ supabase/
 │  ├─ migrations/NNNN_*.sql      المخطط + RLS + RPC (append-only)
 │  ├─ seed/dev_seed.sql          بيانات تجريبية (للتطوير فقط)

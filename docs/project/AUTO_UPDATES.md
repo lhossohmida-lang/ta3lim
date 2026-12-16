@@ -61,7 +61,7 @@ Plugin أصلي `AppUpdater` (Java) + منطق TS في `src/lib/platform/updater
 
 ## 5. PWA / Web
 - `src/service-worker.ts` يستعمل `version` من `$service-worker`: كاش `app-<version>` للأصول المبنية + كاش `runtime` للخطوط والصور.
-- `install`: تخزين الأصول مسبقاً. `activate`: حذف كاشات `app-*` القديمة **فقط** (لا يلمس IndexedDB ولا كاش `downloads`).
+- `install`: تخزين الأصول مسبقاً، عدا وسائط العرض التجريبي `/demo/` وأيقونات التثبيت `/icons/` (يجلبها المتصفح بنفسه، وكل إصدار يعيد تنزيل القائمة كلها، D-051). `activate`: حذف كاشات `app-*` القديمة **فقط** (لا يلمس IndexedDB ولا كاش `downloads`).
 - العميل (`components/UpdatePrompt.svelte`): عند وجود SW في حالة `waiting` ⇐ شريط «إصدار جديد متاح — تحديث» ⇐ `postMessage({type:'SKIP_WAITING'})` ⇐ إعادة التحميل عند `controllerchange`.
 - فحص التحديث عند العودة للتطبيق وكل ساعة (`registration.update()`).
 - `web.json` يحمل `minVersion` ⇐ إن كان الإصدار الحالي أقدم يُفرض التحديث.

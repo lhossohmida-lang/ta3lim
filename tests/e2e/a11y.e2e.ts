@@ -162,6 +162,20 @@ test.describe('dark theme', () => {
 		await page.goto('/login');
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 		await audit(page);
+		// axe cannot judge text on translucent glass: the sign-in panel must follow the theme
+		const contrast = await page.locator('.panel h1').evaluate((h1) => {
+			const luminance = (css: string) => {
+				const [r, g, b] = (css.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => {
+					const c = Number(v) / 255;
+					return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+			};
+			const fg = luminance(getComputedStyle(h1).color);
+			const bg = luminance(getComputedStyle(h1.closest('.panel') ?? h1).backgroundColor);
+			return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+		});
+		expect(contrast, 'sign-in title against its panel').toBeGreaterThan(4.5);
 		await login(page, 'student');
 		await audit(page);
 		for (const path of [

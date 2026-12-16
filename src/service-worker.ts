@@ -23,7 +23,11 @@ const FALLBACK = resolve('index.html');
 const PRECACHE = [
 	// every browser that runs a service worker supports woff2: the legacy .woff twins are dead weight
 	...immutable.map((a) => resolve(a.path)).filter((p) => !p.endsWith('.woff')),
-	...assets.map((a) => resolve(a.path)).filter((p) => !p.includes('/demo/')),
+	// not the demo media, nor the install icons: the browser fetches those itself, and every new
+	// version downloads the whole list again
+	...assets
+		.map((a) => resolve(a.path))
+		.filter((p) => !p.includes('/demo/') && !p.includes('/icons/')),
 	FALLBACK
 ];
 

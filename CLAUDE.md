@@ -72,6 +72,9 @@ to `origin main` (§8).
   add a new one. A migration that creates or replaces a function in `public` ends with
   `select private.apply_api_grants();` (D-049): visitors (`anon`) may call only the allowlist that
   `tests/db/migrations.test.ts` checks.
+- RLS policies (D-050): write `(select auth.uid())` and `(select private.is_admin())`, never the
+  bare call; one permissive policy per table, role and action (split `FOR ALL` writes); an index
+  for every foreign key. `tests/db/rls.test.ts` checks all three.
 - Commit style: Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ## 7. Continuing after an interruption

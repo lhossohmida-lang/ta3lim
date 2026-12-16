@@ -89,7 +89,7 @@ function rawBlock(selector: string): string {
 
 const ROLE_PAIRS: Record<string, [string, string][]> = {
 	student: [
-		['c-wordmark', 'c-bg'],
+		['c-text', 'c-bg'],
 		['c-text-2', 'c-bg'],
 		['c-link', 'c-bg'],
 		['c-text-time', 'c-surface'],
@@ -101,7 +101,7 @@ const ROLE_PAIRS: Record<string, [string, string][]> = {
 		['c-on-brand', 'c-brand']
 	],
 	teacher: [
-		['c-wordmark', 'c-bg'],
+		['c-text', 'c-bg'],
 		['c-figure', 'c-surface'],
 		['c-day', 'c-surface-schedule'],
 		['c-day-active', 'c-chip-active'],
@@ -116,7 +116,7 @@ const ROLE_PAIRS: Record<string, [string, string][]> = {
 		['c-on-brand', 'c-brand']
 	],
 	admin: [
-		['c-wordmark', 'c-bg'],
+		['c-text', 'c-bg'],
 		['c-kpi-label', 'c-surface'],
 		['c-figure', 'c-surface'],
 		['c-growth', 'c-surface'],

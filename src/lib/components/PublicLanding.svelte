@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { PlayCircle, ListChecks, Radio, Gamepad2, Library, WifiOff } from '@lucide/svelte';
 	import Button from '#lib/components/ui/Button.svelte';
+	import BrandLogo from '#lib/components/BrandLogo.svelte';
 	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import { isIos, isStandalone } from '#lib/platform/index.ts';
 
@@ -17,7 +18,7 @@
 <div class="welcome">
 	<!-- no entrance animation: the hero is the LCP element of the prerendered landing -->
 	<section class="hero">
-		<span class="logo" aria-hidden="true">ت</span>
+		<div class="logo"><BrandLogo height={112} alt={t('app.name')} /></div>
 		<h1>{t('auth.welcomeTitle')}</h1>
 		<p class="muted">{t('auth.welcomeBody')}</p>
 		<div class="cta">
@@ -83,15 +84,6 @@
 		gap: var(--s-4);
 	}
 	.logo {
-		display: grid;
-		place-items: center;
-		inline-size: 76px;
-		block-size: 76px;
-		border-radius: 24px;
-		background: var(--c-brand);
-		color: var(--c-on-brand);
-		font-size: 2.3rem;
-		font-weight: 700;
 		margin-block-end: var(--s-2);
 	}
 	h1 {
